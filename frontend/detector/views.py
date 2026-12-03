@@ -23,7 +23,7 @@ from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
 from django.db import close_old_connections
 from django.db.models import Q
-from django.http import FileResponse, HttpResponse, JsonResponse
+from django.http import Http404, FileResponse, HttpResponse, JsonResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from openpyxl import Workbook
 from pypdf import PdfReader
@@ -69,7 +69,21 @@ def _fastapi_error_message(response):
             return str(message)
     if isinstance(detail, str) and detail.strip():
         return detail.strip()
-    return f"Le service d'analyse a renvoyé une erreur HTTP {response.status_code}."
+    # Réponse non reconnue : ce n'est probablement pas l'API FastAPI du projet
+    # qui a répondu. On affiche l'URL appelée et le début de la réponse.
+    url = getattr(getattr(response, "request", None), "url", "") or getattr(response, "url", "")
+    body = " ".join((getattr(response, "text", "") or "").split())[:200]
+    message = f"Le service d'analyse a renvoyé une erreur HTTP {response.status_code}"
+    if url:
+        message += f" pour {url}"
+    if response.status_code == 404:
+        message += (
+            ". Cette adresse n'existe pas sur le service qui écoute à FASTAPI_URL : "
+            "vérifiez que c'est bien « uvicorn api.app:app --port 8000 » qui tourne sur ce port"
+        )
+    if body:
+        message += f". Réponse reçue : {body}"
+    return message + "."
 
 
 def _run_tdr_analysis_in_background(analysis_id, relative_path, document_name, content_type):
@@ -400,8 +414,9 @@ def dashboard(request):
     tdr_checks = Analysis.objects.filter(user=request.user, mode="duplicate").count()
     report_checks = Analysis.objects.filter(user=request.user, mode="plagiarism").count()
     registry_total = StudyDocument.objects.count()
-    registry_tdr = StudyDocument.objects.filter(document_type="TDR").count()
-    registry_rapport = StudyDocument.objects.filter(document_type="RAPPORT").count()
+    # Base documentaire unique : on ne distingue plus TDR et rapports.
+    registry_total = StudyDocument.objects.filter(is_reference=True).count()
+    registry_tdr = registry_rapport = None
     has_admin = get_user_model().objects.filter(is_staff=True, is_active=True).exists()
     return render(request, "dashboard.html", {
         "recent": page_obj.object_list, "page_obj": page_obj, "total_filtered": paginator.count,
@@ -481,7 +496,7 @@ def _read_saved_document(path):
 def _read_document_from_corpus(filename, mode):
     """Recherche le document analysé dans le corpus et retourne son texte complet."""
     root = Path(settings.BASE_DIR).resolve().parent
-    folder = root / "donnees" / ("TDR" if mode == "duplicate" else "Rapport d'etude")
+    folder = root / "donnees" / "documents"
     if not folder.exists():
         return ""
     target = Path(filename).name.strip().lower()
@@ -811,6 +826,16 @@ def analysis_detail(request, pk):
 
 
 @login_required
+def _tdr_without_match(analysis) -> bool:
+    """Vrai si le TDR ne correspond à aucune étude du registre.
+
+    L'ancien moteur enregistrait « DIFFERENT » ; le moteur RAG enregistre
+    l'identifiant du cas « CAS_3_Aucune correspondance… ».
+    """
+    decision = str(getattr(analysis, "decision", "") or "")
+    return decision == "DIFFERENT" or decision.startswith("CAS_3")
+
+
 def reception(request):
     if not _require_permission(request, "can_verify_tdr", "Votre profil ne dispose pas de l'accès à la vérification des TDR."):
         return redirect("detector:dashboard")
@@ -883,7 +908,7 @@ def reception(request):
     report_analysis = get_workflow_analysis("reception_report_analysis_id", "reception_report")
     validated_tdr = (
         tdr_analysis
-        if tdr_analysis and tdr_analysis.status == "success" and tdr_analysis.decision == "DIFFERENT"
+        if tdr_analysis and tdr_analysis.status == "success" and _tdr_without_match(tdr_analysis)
         else None
     )
 
@@ -924,7 +949,9 @@ def reception(request):
 def upload_report_for_tdr(request, pk):
     if not _require_permission(request, "can_analyze_report", "Votre profil ne dispose pas de l'accès à l'analyse des rapports."):
         return redirect("detector:dashboard")
-    tdr = get_object_or_404(Analysis, pk=pk, user=request.user, mode="duplicate", decision="DIFFERENT")
+    tdr = get_object_or_404(Analysis, pk=pk, user=request.user, mode="duplicate")
+    if not _tdr_without_match(tdr):
+        raise Http404("Ce TDR correspond à une étude existante : aucun rapport à déposer.")
     if request.method == "GET":
         return render(request, "report_upload.html", {"tdr": tdr})
     uploaded = _get_uploaded_docx(request)

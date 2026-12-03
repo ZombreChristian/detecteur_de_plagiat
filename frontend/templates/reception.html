@@ -22,7 +22,7 @@
   <div class="ctxbar"><div><h1>Vérification du TDR</h1><div class="lede">Doublon à la programmation, puis réception du rapport associé</div></div></div>
   <div class="page-pad">
     {% for message in messages %}<div class="alert">{{ message }}</div>{% endfor %}
-    <div class="engines" id="workflow-content">
+    <div class="engines" id="workflow-content" style="grid-template-columns:1fr;max-width:860px">
       <section class="panel national-bar-red">
         <div class="panel-head"><h2>Étape 1 — Vérifier le TDR</h2><span class="muted mono" style="font-size:12px">doublon</span></div>
         <div class="panel-body">
@@ -38,11 +38,11 @@
               {% if tdr_analysis.status == "running" %}
                 <div class="proc show" style="margin-top:12px"><div class="proc-head"><strong>Vérification du TDR en cours</strong><span class="pct task-percent">En cours</span></div><div class="proc-track"><span class="task-fill" style="width:8%"></span></div><div class="proc-steps"><div class="proc-step current"><span class="mark">›</span><span>Recherche des études de référence et analyse contextuelle.</span></div></div></div>
               {% elif tdr_analysis.status == "success" %}
-                <p style="margin:8px 0"><strong>État :</strong> Analyse terminée — {{ tdr_analysis.decision|default:"Résultat enregistré" }}</p>
+                <p style="margin:8px 0"><strong>État :</strong> Analyse terminée — {{ tdr_result.rag_analysis.case_title|default:tdr_analysis.decision|default:"Résultat enregistré" }}</p>
                 <p><strong>Durée :</strong> {{ tdr_duration_display }}</p>
                 {% if tdr_result.rag_analysis %}
-                  <h3>{% if tdr_result.rag_analysis.case_id == "CAS_1_CORRESPONDANCE_FORTE" %}Correspondance forte{% elif tdr_result.rag_analysis.case_id == "CAS_2_CORRESPONDANCE_PARTIELLE" %}Correspondance partielle{% elif tdr_result.rag_analysis.case_id == "CAS_4_AUCUNE_ETUDE_PERTINENTE" %}Aucune correspondance{% else %}Conclusion de l'analyse{% endif %}</h3>
-                  <p>{{ tdr_result.rag_analysis.explanation }}</p>
+                  <h3>{% if tdr_result.rag_analysis.case_id == "CAS_1_CORRESPONDANCE_FORTE" %}Correspondance forte{% elif tdr_result.rag_analysis.case_id == "CAS_2_CORRESPONDANCE_PARTIELLE" %}Correspondance partielle{% elif tdr_result.rag_analysis.case_id == "CAS_4_AUCUNE_ETUDE_PERTINENTE" %}Aucune correspondance{% else %}{{ tdr_result.rag_analysis.case_title|default:"Conclusion de l'analyse" }}{% endif %}</h3>
+                  {% if tdr_result.rag_analysis.explanation %}<p>{{ tdr_result.rag_analysis.explanation }}</p>{% endif %}
                   {% if tdr_result.rag_analysis.matched_references %}<h4>Étude(s) de référence</h4><ul>{% for ref in tdr_result.rag_analysis.matched_references %}<li><strong>{{ ref.source }}</strong>{% if ref.common_points %}<ul>{% for point in ref.common_points %}<li>{{ point }}</li>{% endfor %}</ul>{% endif %}</li>{% endfor %}</ul>{% endif %}
                   {% if tdr_result.rag_analysis.recommendation %}<p><strong>Recommandation :</strong> {{ tdr_result.rag_analysis.recommendation }}</p>{% endif %}
                 {% else %}<p>Le résultat détaillé est enregistré. Décision : {{ tdr_analysis.decision|default:"non renseignée" }}.</p>{% endif %}
@@ -51,9 +51,16 @@
               {% endif %}
             </div>
           {% endif %}
+          {% if validated_tdr_analysis %}
+            <div id="report-prompt" style="margin-top:18px;padding:14px 16px;border:1px solid #cfe3d4;border-radius:8px;background:rgba(0,122,51,.04);{% if show_report_analysis %}display:none{% endif %}">
+              <p style="margin:0 0 12px"><strong>Aucune correspondance</strong> avec une étude existante pour « {{ validated_tdr_analysis.document_name }} ». Voulez-vous vérifier le rapport d'étude associé ?</p>
+              <button type="button" id="open-report-step" class="btn btn-primary">Vérifier le rapport associé</button>
+            </div>
+          {% endif %}
         </div>
       </section>
-      <section class="panel national-bar-green" style="{% if not validated_tdr_analysis %}opacity:.6{% endif %}">
+      {% if validated_tdr_analysis %}
+      <section class="panel national-bar-green" id="report-step" style="{% if not show_report_analysis %}display:none{% endif %}">
         <div class="panel-head"><h2>Étape 2 — Analyser le rapport</h2><span class="muted mono" style="font-size:12px">plagiat</span></div>
         <div class="panel-body">
           {% if validated_tdr_analysis %}
@@ -62,7 +69,7 @@
             <form id="report-form" method="post" enctype="multipart/form-data">
               {% csrf_token %}<input type="hidden" name="mode" value="report">
               <div class="field"><label>Rapport d'étude (.docx ou .pdf)</label><input id="report-file" type="file" name="document" accept=".docx,.pdf" required></div>
-              <div class="field"><label for="report-threshold">Seuil de similarité avant analyse</label><div style="display:flex;gap:12px;align-items:center"><input id="report-threshold" type="range" name="threshold" min="1" max="100" value="55"><output id="report-threshold-value">55 %</output></div><small class="muted">Ajustez le seuil selon le niveau de proximité retenu.</small></div>
+              <div class="field"><label for="report-threshold">Seuil de similarité avant analyse</label><div style="display:flex;gap:12px;align-items:center"><input id="report-threshold" type="range" name="threshold" min="1" max="100" value="10"><output id="report-threshold-value">10 %</output></div><small class="muted">Ajustez le seuil selon le niveau de proximité retenu.</small></div>
               <button id="report-button" class="btn btn-primary" type="submit">Contrôler le rapport</button>
             </form>
             {% if report_analysis and show_report_analysis %}
@@ -73,19 +80,20 @@
                 {% elif report_analysis.status == "success" %}
                   <p style="margin:8px 0"><strong>État :</strong> Analyse terminée — {{ report_analysis.decision|default:"Résultat enregistré" }}</p>
                   <p><strong>Durée :</strong> {{ report_duration_display }}</p>
+                  {% if report_result.plagiarism_explanation %}<p>{{ report_result.plagiarism_explanation }}</p>{% endif %}
                   <p><strong>Score TF-IDF :</strong> {{ report_analysis.tfidf_score|default:"—" }} · <strong>Score sémantique :</strong> {{ report_analysis.semantic_score|default:"—" }} · <strong>Score hybride :</strong> {{ report_analysis.hybrid_score|default:"—" }}</p>
                   {% if report_result.sources %}
-                    <details style="margin-top:12px"><summary><strong>Consulter les sources et passages détectés ({{ report_result.sources|length }})</strong></summary>
-                      {% for source in report_result.sources|slice:":5" %}
+                    <details style="margin-top:12px"><summary><strong>Consulter le document similaire et les passages détectés</strong></summary>
+                      {% for source in report_result.sources|slice:":1" %}
                         <div style="padding:10px 0;border-bottom:1px solid var(--line,#ddd)">
                           <strong>{{ source.source }}</strong>
-                          <p class="muted" style="margin:4px 0">Similarité : {{ source.hybrid_score|default:"—" }} · Verdict : {{ source.contextual_verdict|default:"À examiner" }}</p>
-                          {% for group in source.evidence_groups %}
+                          <p class="muted" style="margin:4px 0">Similarité : {% widthratio source.hybrid_score 1 100 %} %</p>
+                          {% for group in report_result.matches %}{% if group.source == source.source %}
                             {% for match in group.matches|slice:":3" %}
                               <p style="margin:6px 0"><strong>Passage du rapport :</strong> {{ match.candidate_passage }}</p>
                               <p class="muted" style="margin:6px 0"><strong>Passage source :</strong> {{ match.source_passage }}</p>
                             {% endfor %}
-                          {% endfor %}
+                          {% endif %}{% endfor %}
                         </div>
                       {% endfor %}
                     </details>
@@ -95,11 +103,10 @@
                 {% endif %}
               </div>
             {% endif %}
-          {% else %}
-            <p class="muted" style="font-size:13.5px;line-height:1.6">Verrouillé — cette étape s'active après validation d'un TDR jugé différent de ceux déjà présents dans le registre.</p>
           {% endif %}
         </div>
       </section>
+      {% endif %}
     </div>
   </div>
 </main>
@@ -137,6 +144,13 @@ function attachPersistentForm(formId, fileId, buttonId) {
   });
 }
 attachPersistentForm('tdr-form','tdr-file','tdr-button');
+const openReportStep=document.getElementById('open-report-step');
+if(openReportStep)openReportStep.addEventListener('click',()=>{
+  const step=document.getElementById('report-step');
+  const prompt=document.getElementById('report-prompt');
+  if(step){step.style.display='';step.scrollIntoView({behavior:'smooth',block:'start'});}
+  if(prompt)prompt.style.display='none';
+});
 attachPersistentForm('report-form','report-file','report-button');
 
 document.querySelectorAll('.task-state[data-task-status="running"]').forEach(task=>{
@@ -160,7 +174,7 @@ document.querySelectorAll('.task-state[data-task-status="running"]').forEach(tas
         window.location.reload();
       }
     }catch(error){/* Le prochain cycle réessaie sans interrompre la tâche. */}
-  },3000);
+  },1500);
 });
 </script>
 </body></html>

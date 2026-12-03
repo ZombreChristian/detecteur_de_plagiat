@@ -28,9 +28,10 @@ from src.passages.passage_engine import analyze_document_pair, adjusted_hybrid_s
 from src.similarity.contextual_engine import analyze_context
 from src.preprocessing.clean_text import clean_text
 from src.similarity.model_manager import get_model, get_model_info
+from src.similarity.relative_similarity import RelativeIndex
 
 
-THRESHOLDS = {"plagiarism": 0.55}
+THRESHOLDS = {"plagiarism": 0.10}  # seuil indicatif du cahier des charges
 LEXICAL_WEIGHT = float(os.getenv("SIMILARITY_LEXICAL_WEIGHT", "0.30"))
 SEMANTIC_WEIGHT = float(os.getenv("SIMILARITY_SEMANTIC_WEIGHT", "0.70"))
 TOP_SOURCES = int(os.getenv("SIMILARITY_REFERENCE_TOP_K", "10"))
@@ -85,6 +86,15 @@ def _build_reference_runtime_index(kind: str):
         "vectorizer": vectorizer,
         "tfidf_matrix": matrix,
     }
+    if kind == "plagiarism":
+        # Index des passages de tous les rapports pour la similarité relative
+        # au corpus (vecteurs mis en cache disque : recalcul seulement si le
+        # registre change).
+        cached["relative"] = RelativeIndex(
+            [row.extracted_text or row.cleaned_text for row in rows],
+            get_model(),
+            cache_dir=ROOT / "modeles" / ".cache_passages",
+        )
     _REFERENCE_CACHE[kind] = cached
     return cached
 
@@ -243,6 +253,12 @@ def _contextual_explanation(contextual):
 
 
 
+def _structured_text(text: str) -> str:
+    """Nettoie chaque paragraphe en conservant les séparations entre paragraphes."""
+    paragraphs = [clean_text(p) for p in re.split(r"\n\s*\n+", text or "")]
+    return "\n\n".join(p for p in paragraphs if p)
+
+
 def run_detection(candidate_text: str, kind: str, threshold: float | None = None):
     candidate = clean_text(candidate_text)
     if not candidate:
@@ -303,63 +319,67 @@ def run_detection(candidate_text: str, kind: str, threshold: float | None = None
     if not 0.01 <= threshold <= 1.0:
         raise HTTPException(400, "Le seuil de décision doit être compris entre 1 % et 100 %.")
 
+    # ------------------------------------------------------------------
+    # Similarité relative au corpus : seul ce qui rapproche le rapport de
+    # CETTE référence plus que des autres compte. Les passages de gabarit
+    # communs à tous les rapports n'entrent plus dans le score.
+    # ------------------------------------------------------------------
+    index = _build_reference_runtime_index(kind)
+    rows = index["rows"]
+    lexical_all = cosine_similarity(
+        index["vectorizer"].transform([candidate]), index["tfidf_matrix"]
+    ).ravel()
+    relative = index["relative"].score(
+        _structured_text(candidate_text) or candidate,
+        get_model(),
+        lexical_all,
+        lexical_weight=LEXICAL_WEIGHT,
+        semantic_weight=SEMANTIC_WEIGHT,
+    )
+    scored = sorted(relative["documents"], key=lambda d: d["hybrid_score"], reverse=True)
+
     passage_groups = []
-    for item in ranked[:TOP_PASSAGE_SOURCES]:
-        document = item["_document"]
+    for item in scored[:TOP_PASSAGE_SOURCES]:
+        document = rows[item["index"]]
         source_text = document.extracted_text or document.cleaned_text
-        detail = analyze_document_pair(
-            candidate,
-            source_text,
-            top_k=8,
-            lexical_weight=LEXICAL_WEIGHT,
-            semantic_weight=SEMANTIC_WEIGHT,
-            document_lexical_score=item["tfidf_score"],
-        )
+        matches = item["matches"][:8]
+        for match in matches:
+            pair = index["vectorizer"].transform(
+                [match["candidate_passage"], match["source_passage"]]
+            )
+            match["tfidf_score"] = round(float(cosine_similarity(pair[0], pair[1])[0, 0]), 4)
 
         source_html = html.escape(source_text)
         candidate_html = html.escape(candidate)
-        unique_passages = []
-        for match in detail["matches"]:
-            passage = match["source_passage"]
-            if passage and passage not in unique_passages:
-                unique_passages.append(passage)
-
-        candidate_passages = []
-        for match in detail["matches"]:
-            passage = match["candidate_passage"]
-            if passage and passage not in candidate_passages:
-                candidate_passages.append(passage)
-
-        for passage in sorted(candidate_passages, key=len, reverse=True):
+        for passage in sorted({m["candidate_passage"] for m in matches}, key=len, reverse=True):
             escaped_passage = html.escape(passage)
             candidate_html = candidate_html.replace(
-                escaped_passage,
-                f'<mark class="docsec-evidence">{escaped_passage}</mark>',
+                escaped_passage, f'<mark class="docsec-evidence">{escaped_passage}</mark>'
             )
-
-        for passage in sorted(unique_passages, key=len, reverse=True):
+        for passage in sorted({m["source_passage"] for m in matches}, key=len, reverse=True):
             escaped_passage = html.escape(passage)
             source_html = source_html.replace(
-                escaped_passage,
-                f'<mark class="docsec-evidence">{escaped_passage}</mark>',
+                escaped_passage, f'<mark class="docsec-evidence">{escaped_passage}</mark>'
             )
 
         contextual = analyze_context(candidate, source_text)
         passage_groups.append(
             {
-                "source_id": item["id"],
-                "source": item["source"],
-                "document_score": detail["hybrid_score"],
-                "tfidf_score": detail["tfidf_score"],
-                "semantic_score": detail["semantic_score"],
-                "hybrid_score": detail["hybrid_score"],
-                "coverage": detail["coverage"],
-                "matches": detail["matches"],
+                "source_id": document.id,
+                "source": Path(document.file_path).name or document.title,
+                "document_score": item["hybrid_score"],
+                "tfidf_score": item["tfidf_score"],
+                "raw_tfidf_score": item["raw_tfidf_score"],
+                "semantic_score": item["semantic_score"],
+                "hybrid_score": item["hybrid_score"],
+                "coverage": item["coverage"],
+                "evidence_count": len(item["matches"]),
+                "matches": matches,
                 "contextual_analysis": contextual,
                 "contextual_verdict": contextual["verdict"],
                 "contextual_confidence": contextual["confidence"],
-                "passages_candidate": detail["passages_candidate"],
-                "passages_source": detail["passages_source"],
+                "passages_candidate": len(relative["candidate_passages"]),
+                "passages_source": len(index["relative"].passages[item["index"]]),
                 "source_document": source_text,
                 "source_document_html": source_html,
                 "candidate_document_html": candidate_html,
@@ -390,17 +410,45 @@ def run_detection(candidate_text: str, kind: str, threshold: float | None = None
         explanation_for_response = _contextual_explanation(contextual)
     else:
         final_decision = "DIFFERENT"
-        result_tfidf = result_semantic = result_hybrid = 0.0
-        result_source = best["source"]
-        result_source_id = best["id"]
+        closest = passage_groups[0] if passage_groups else None
+        result_tfidf = closest["tfidf_score"] if closest else 0.0
+        result_semantic = closest["semantic_score"] if closest else 0.0
+        result_hybrid = closest["hybrid_score"] if closest else 0.0
+        result_source = closest["source"] if closest else best["source"]
+        result_source_id = closest["source_id"] if closest else best["id"]
         contextual_for_response = None
         explanation_for_response = "Aucune correspondance de passages exploitable n'a été trouvée."
 
+    # Le document affiché en premier est toujours celui retenu pour la décision.
     displayed_sources = sorted(
         passage_groups,
-        key=lambda group: group.get("hybrid_score", 0.0),
+        key=lambda group: (group.get("source") == result_source, group.get("hybrid_score", 0.0)),
         reverse=True,
     )
+
+    # Explication courte et directe de la décision.
+    source_label = Path(str(result_source or "")).stem
+    score_pct = round(result_hybrid * 100)
+    threshold_pct = round(threshold * 100)
+    if final_decision == "DIFFERENT" or best_evidence is None:
+        plagiarism_explanation = (
+            f"Pas de plagiat détecté : aucun rapport du registre n'atteint le seuil de "
+            f"{threshold_pct} % (score le plus élevé : {score_pct} %)."
+        )
+    else:
+        count = best_evidence.get("evidence_count", len(best_evidence.get("matches", [])))
+        nature = (
+            "copie quasi littérale" if best_evidence.get("tfidf_score", 0.0) >= 0.60
+            else "reformulation (paraphrase)"
+        )
+        plagiarism_explanation = (
+            f"Plagiat probable par {nature} du rapport « {source_label} » : "
+            f"{count} passage(s) reprennent des contenus propres à ce rapport "
+            f"(sujet, zone, données), au-delà du modèle commun aux rapports du registre. "
+            f"Score de {score_pct} % pour un seuil de {threshold_pct} %."
+        )
+        if final_decision != "SIMILAIRE":
+            plagiarism_explanation += " Une vérification humaine est recommandée."
     return {
         "mode": kind,
         "decision": final_decision,
@@ -423,6 +471,7 @@ def run_detection(candidate_text: str, kind: str, threshold: float | None = None
         "novelty_score": round(max(0.0, 1 - result_hybrid), 4),
         "contextual_analysis": contextual_for_response,
         "contextual_explanation": explanation_for_response,
+        "plagiarism_explanation": plagiarism_explanation,
         "sources": displayed_sources[:TOP_SOURCES],
         "matches": passage_groups,
     }
@@ -443,14 +492,25 @@ async def lifespan(app: FastAPI):
         # thread évite l'erreur SynchronousOnlyOperation.
         stats = ensure_reference_index()
         _warm_reference_runtime_indexes()
+        try:
+            from src.tdr_rag.independent_engine import warm_reference_cache
+
+            warm = warm_reference_cache()
+            print(
+                f"[tdr-rag] Cache de recherche prêt : {warm.get('references', 0)} document(s), "
+                f"{warm.get('reference_cache_build_ms', 0)} ms."
+            )
+        except Exception as exc:
+            print(f"[tdr-rag] Préchauffage du cache impossible : {exc}")
         return stats
 
     try:
         stats = await run_in_threadpool(initialize_reference_data)
         print(
-            "[similarity] Références : "
-            f"{stats['created_or_updated']} préparée(s), "
-            f"{stats['skipped']} déjà indexée(s)."
+            "[similarity] Base documentaire : "
+            f"{stats.get('indexed', 0)} document(s) indexé(s) "
+            f"({stats['created_or_updated']} nouveau(x) ou modifié(s), {stats['skipped']} inchangé(s)), "
+            f"{stats.get('scanned', 0)} scanné(s) sans texte et {stats.get('duplicates', 0)} doublon(s) écarté(s)."
         )
     except Exception as exc:
         print(f"[similarity] Initialisation PostgreSQL/index impossible : {exc}")

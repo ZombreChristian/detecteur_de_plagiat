@@ -1,4 +1,5 @@
 from django.urls import path
+from django.views.generic import RedirectView
 from . import views
 
 app_name = "detector"
@@ -12,7 +13,8 @@ urlpatterns = [
     path("mon-compte/", views.account_settings, name="account_settings"),
     path("", views.dashboard, name="dashboard"),
     path("reception/", views.reception, name="reception"),
-    path("analyse-tdr-rag/", views.tdr_rag_independent, name="tdr_rag_independent"),
+    # Ancienne page « Analyse TDR — RAG complet » : redirigée vers la page d'analyse.
+    path("analyse-tdr-rag/", RedirectView.as_view(pattern_name="detector:analyser", permanent=False), name="tdr_rag_independent"),
     path("analyser/", views.analyser, name="analyser"),
     path("resultats/", views.resultats, name="resultats"),
     path("administration/", views.administration, name="administration"),

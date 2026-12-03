@@ -19,3 +19,6 @@ frontend/media/documents/*
 # OS
 .DS_Store
 Thumbs.db
+
+# Documents réels (registre) : ne pas publier
+donnees/documents/
