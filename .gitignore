@@ -20,5 +20,13 @@ frontend/media/documents/*
 .DS_Store
 Thumbs.db
 
-# Documents réels (registre) : ne pas publier
+# Documents réels de la base documentaire (PDF, textes OCR) : ne pas publier
 donnees/documents/
+
+# Secrets locaux (ne jamais publier)
+frontend/.env
+test_qwen_connection.py
+
+# Fichiers temporaires
+.pytest_cache/
+~$*

@@ -1,164 +1,158 @@
 # TDRDOC-SCAN — Détecteur de plagiat et de doublon d'études
 
-TDRDOC-SCAN est une application de contrôle documentaire destinée à comparer les termes de référence (TDR) et à détecter les ressemblances entre rapports d'études. Elle s'appuie sur une interface Django, une API FastAPI, PostgreSQL, une recherche lexicale et sémantique et un arbitrage par Qwen3.6-35B via un serveur distant compatible avec l'API OpenAI pour l'analyse des TDR.
+TDRDOC-SCAN est un outil interne de contrôle documentaire adossé au registre des études (PTBA). Il a deux fonctions :
+
+1. **Avant de lancer une étude** : vérifier si un TDR recoupe une étude déjà réalisée ou déjà commandée, pour éviter de payer deux fois la même étude.
+2. **À la réception d'un livrable** : mesurer la similarité du rapport avec les documents déjà enregistrés (seuil indicatif : 10 %).
+
+L'application s'appuie sur une interface Django, une API FastAPI, PostgreSQL, une recherche lexicale et sémantique (embeddings) et un arbitrage par un LLM Qwen accessible via un serveur distant compatible avec l'API OpenAI.
 
 > **Branche de développement suivie :** `feature/ollama-optimization-admin-testv1`.
 > Les modifications décrites dans cette branche ne doivent pas être fusionnées dans `main` sans autorisation explicite.
+
+## Base documentaire
+
+Depuis cette version, l'outil travaille sur des **documents réels** réunis dans une **base unique** : il n'y a plus de séparation entre TDR et rapports. TDR, rapports d'étude et livrables d'études sont rangés ensemble et servent de référence aux deux contrôles.
+
+- **Emplacement :** `donnees/documents/` (PDF ou DOCX).
+- **PDF scannés :** un PDF sans couche texte est lu à partir d'un fichier de texte OCR déposé à côté de lui, nommé `<nom du PDF>.ocr.txt`. Sans ce fichier, il est ignoré (message `Pas de texte exploitable` au démarrage).
+- **Doublons exacts :** deux fichiers au texte identique ne sont indexés qu'une fois.
+- **Documents confidentiels :** `donnees/documents/` est exclu de Git (`.gitignore`). Après un `git clone`, il faut y déposer les documents soi-même.
+- **Ancien corpus synthétique :** les TDR et rapports générés pour les premiers tests sont conservés dans `donnees/_archive_synthetique/`. Ils ne sont plus indexés.
+
+À chaque démarrage de l'API, l'index est vérifié : les nouveaux fichiers ou les fichiers modifiés sont indexés, et toute référence absente du dossier (fichier supprimé, ancien corpus synthétique) est désactivée dans PostgreSQL, sans être effacée. Un document soumis à l'analyse n'est jamais ajouté automatiquement à la base.
 
 ## Fonctionnalités
 
 ### Vérification des TDR (mode « Doublon »)
 
-1. Le texte du document DOCX ou PDF est extrait et préparé.
-2. Le moteur lexical et sémantique classe les documents de référence indexés dans PostgreSQL.
-3. Le moteur classe les TDR de référence et récupère les passages les plus pertinents à l'échelle des segments documentaires.
-4. Le LLM compare le contenu métier : objet, problématique, objectifs, activités, zone géographique, population cible, période, méthodologie et livrables, lorsque ces informations sont disponibles.
-5. Une correspondance forte ou partielle n'est acceptée que si une référence exacte du registre est identifiée et si au moins deux extraits cités sont vérifiés dans le texte source.
-6. Si les preuves sont insuffisantes ou invérifiables, l'analyse est signalée comme insuffisante ; aucun verdict de doublon n'est fabriqué.
-7. L'application présente une seule référence retenue, les éléments de preuve vérifiés, les points communs, les différences et une recommandation.
+1. Le texte du TDR (DOCX ou PDF) est extrait.
+2. Le moteur classe tous les documents de la base : TF-IDF sur les documents complets (30 %) et similarité sémantique sur des segments de 450 caractères (70 %), mesurée comme la part du TDR retrouvée dans chaque document.
+3. Le document le mieux classé est transmis au LLM. S'il est long (rapport de plusieurs dizaines de pages), seuls son début et ses passages les plus proches du TDR sont envoyés (environ 14 000 caractères).
+4. Le LLM compare le contenu métier : objet, objectifs, activités, zone, population cible, période, méthodologie et livrables.
+5. Une correspondance forte ou partielle n'est acceptée que si au moins deux phrases du document de référence sont citées et vérifiées dans le texte source. Le LLM cite les phrases par leur numéro ([S1], [S2]…), le serveur retrouve le texte exact.
+6. Si les preuves sont insuffisantes, l'analyse est signalée comme insuffisante (HTTP 422) ; si le LLM est indisponible, une erreur de service est renvoyée (HTTP 503). Aucun verdict n'est fabriqué à partir des seuls scores.
 
-Les PDF contenant uniquement des pages scannées (images) ne sont pas OCRisés par le moteur actuel. Si aucun texte n'est extrait, l'analyse est refusée comme document inexploitable : aucun verdict n'est produit.
+Niveaux de conclusion :
+- **Correspondance forte** : même étude ou étude quasi identique.
+- **Correspondance partielle** : des dimensions métier importantes se recoupent, avec des différences significatives.
+- **Aucune correspondance** : affichage volontairement court. L'interface propose alors de vérifier le rapport d'étude associé.
 
-Les scores TF-IDF, sémantiques et hybrides servent à **retrouver et classer les références candidates**. Ils ne doivent pas, à eux seuls, déterminer le verdict métier du TDR.
+**Niveau de confiance** (correspondances forte et partielle) : calculé par le serveur sur 5 à partir de l'avis du modèle, du nombre d'extraits vérifiés, de la cohérence entre le verdict et la proximité sémantique, et de l'écart avec le deuxième document le plus proche. Le détail est consultable sous « Sur quoi repose ce niveau de confiance ? ».
 
-Les niveaux de conclusion utilisés par le moteur RAG indépendant sont :
-- **Correspondance forte** : le TDR reprend la même étude ou une étude quasi identique.
-- **Correspondance partielle** : des dimensions métier importantes se recoupent, mais des différences significatives subsistent.
-- **Aucune étude pertinente** : aucune référence examinée ne présente de correspondance métier suffisante.
-
-Une zone géographique différente n'exclut pas automatiquement une correspondance partielle si les objectifs et la démarche se recoupent réellement.
-
-Si le fournisseur LLM est indisponible ou renvoie une réponse inexploitable, l'analyse signale une indisponibilité au lieu de fabriquer un verdict à partir des seuls scores de recherche. Si une référence ou les citations exactes nécessaires ne peuvent pas être vérifiées, l'API renvoie un statut « Analyse insuffisante » (HTTP 422), distinct d'une panne du fournisseur (HTTP 503).
+**Performance** : le raisonnement (« thinking ») de Qwen est désactivé par défaut et la sortie JSON est volontairement compacte. Un verdict déjà obtenu pour le même TDR et la même référence est réutilisé (cache mémoire). Le volet « Détail du temps d'analyse » de la page de résultat indique la durée de recherche, la durée du LLM et le débit en jetons par seconde.
 
 ### Analyse des rapports (mode « Plagiat »)
 
-Le parcours des rapports conserve la recherche lexicale et sémantique, l'analyse des passages et le mécanisme de décision par seuil du mode plagiat. Les poids par défaut de la recherche hybride sont de 30 % pour le lexical et de 70 % pour le sémantique.
+Les rapports d'un même registre partagent souvent des formulations types (introduction, méthodologie, recommandations). Une similarité brute les rapproche tous les uns des autres. Le moteur utilise donc une **similarité relative au corpus** (`src/similarity/relative_similarity.py`) :
 
-### Registre et index de référence
+- pour chaque passage du rapport, on mesure sa proximité avec le document de référence, puis on retranche le « bruit de fond », c'est-à-dire la proximité habituelle de ce passage avec les autres documents de la base ;
+- seul l'excédent compte : les formulations communes à tous les documents ne pèsent plus, tandis qu'un contenu propre à la référence (sujet, zone, chiffres) est détecté même reformulé ;
+- le même principe est appliqué au score TF-IDF ; le score hybride reste 30 % lexical + 70 % sémantique.
 
-Les documents de référence TDR sont préparés et indexés séparément. Un document candidat soumis à l'analyse ne doit pas être ajouté automatiquement au registre. À chaque vérification de l'index, les empreintes de contenu et le nom du modèle d'embedding sont contrôlés ; les références supprimées du corpus source sont désactivées.
+Le seuil par défaut est de **10 %**. La page de résultat présente **un seul document similaire**, les passages repris et une explication courte : copie quasi littérale ou reformulation (paraphrase), nombre de passages, score et seuil. Sans plagiat, elle indique simplement le score le plus élevé obtenu.
 
 ## Architecture technique
 
-- **Interface web :** Django, dans `frontend/`.
+- **Interface web :** Django, dans `frontend/` (application `frontend/detector/`).
 - **API :** FastAPI, dans `api/app.py`.
-- **Application Django :** `frontend/detector/`.
-- **Moteur RAG TDR indépendant :** `src/tdr_rag/independent_engine.py`.
-- **Recherche documentaire :** TF-IDF sur les documents et similarité sémantique sur des segments chevauchants, puis sélection des trois références candidates. Les scores servent uniquement à la récupération, jamais au verdict métier.
+- **Indexation de la base documentaire :** `src/indexing/reference_index.py`.
+- **Contrôle des TDR (RAG) :** `src/tdr_rag/independent_engine.py`.
+- **Plagiat des rapports :** `src/similarity/relative_similarity.py`.
 - **Base de données :** PostgreSQL.
-- **Modèle d'embeddings par défaut :** `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`.
-- **LLM TDR :** fournisseur distant compatible OpenAI, configuré par `TDR_LLM_PROVIDER`, `TDR_LLM_BASE_URL`, `TDR_LLM_MODEL` et `TDR_LLM_API_KEY`.
+- **Modèle d'embeddings :** `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`, stocké localement dans `modeles/`. Ce modèle tronque les textes au-delà de 128 jetons : les documents sont donc découpés en segments d'environ 450 caractères.
+- **Caches :** les vecteurs des segments sont enregistrés **par document** dans `modeles/.cache_passages/`. Ajouter ou modifier un document ne recalcule que ce document.
+- **LLM :** fournisseur distant compatible OpenAI, configuré dans `frontend/.env`.
 
 ## Prérequis
 
 - Python 3.10 ou version compatible avec les dépendances du projet ;
 - PostgreSQL ;
 - Git ;
-- un accès réseau au serveur LLM distant compatible avec l'API OpenAI ;
-- le modèle Qwen3.6-35B disponible sur ce serveur.
+- un accès réseau au serveur LLM distant compatible avec l'API OpenAI, avec un modèle Qwen disponible.
 
 ## Installation sous Windows
 
-Depuis PowerShell, se placer à la racine du dépôt :
+Depuis PowerShell, à la racine du dépôt :
 
 ```powershell
 cd C:\Users\Leslie\Desktop\Plagiat\detecteur_de_plagiat
-```
-
-### 1. Créer ou activer l'environnement virtuel
-
-Pour créer l'environnement :
-
-```powershell
 python -m venv venv
 .\venv\Scripts\Activate.ps1
-```
-
-Pour réactiver un environnement existant :
-
-```powershell
-.\venv\Scripts\Activate.ps1
-```
-
-### 2. Installer les dépendances
-
-```powershell
 pip install -r requirements.txt
-```
-
-### 3. Configurer l'environnement
-
-Créer le fichier local `frontend/.env` à partir du modèle :
-
-```powershell
 Copy-Item frontend/.env.example frontend/.env
 ```
 
-Adapter ensuite les paramètres PostgreSQL, Django et les paramètres des services. **Ne jamais committer ni publier le vrai fichier `.env`**, car il peut contenir des mots de passe, clés ou autres secrets. Le fichier `.env.example` ne doit contenir que des valeurs fictives ou non sensibles.
+Adapter ensuite `frontend/.env` (PostgreSQL, Django, LLM). **Ne jamais committer ni publier le vrai fichier `.env`.**
 
-Configuration LLM utilisée pour cette branche :
+### Paramètres du LLM
 
 ```dotenv
 TDR_LLM_PROVIDER=openai_compatible
-TDR_LLM_BASE_URL=https://meyer-variable-halo-labeled.trycloudflare.com/api
-TDR_LLM_MODEL=qwen3.6-35b
-TDR_LLM_API_KEY=
+TDR_LLM_BASE_URL=https://<serveur>/api
+TDR_LLM_MODEL=<nom du modèle Qwen>
+TDR_LLM_API_KEY=<clé si le serveur l'exige>
 ```
 
-Le moteur RAG indépendant utilise exclusivement ce fournisseur distant compatible OpenAI. Le serveur doit être accessible depuis la machine qui exécute l'application et accepter le modèle indiqué. La clé API peut rester vide uniquement si le serveur n'exige aucune authentification.
+Paramètres facultatifs (valeurs par défaut indiquées) :
 
-Les paramètres de recherche documentaire peuvent être définis séparément :
+```dotenv
+TDR_LLM_DISABLE_THINKING=1          # 0 pour réactiver le raisonnement de Qwen (plus lent)
+TDR_LLM_OUTPUT_TOKENS=4096          # budget maximal de la réponse
+TDR_LLM_TIMEOUT_SECONDS=300
+TDR_LLM_REFERENCE_MAX_CHARS=14000   # texte de référence envoyé au LLM
+TDR_LLM_CANDIDATE_MAX_CHARS=20000   # texte du TDR candidat envoyé au LLM
+TDR_LLM_CACHE_SIZE=256              # nombre de verdicts gardés en mémoire
+```
+
+### Paramètres de recherche
 
 ```dotenv
 SIMILARITY_LEXICAL_WEIGHT=0.30
 SIMILARITY_SEMANTIC_WEIGHT=0.70
 SIMILARITY_REFERENCE_TOP_K=10
-SIMILARITY_PASSAGE_TOP_K=3
+SIMILARITY_PASSAGE_TOP_K=5
 ```
 
-Ne publiez jamais le fichier local `.env`. Le README et `.env.example` ne doivent contenir aucune clé, aucun mot de passe ni autre secret réel.
+## Préparer la base documentaire
 
-## Préparer l'index documentaire
-
-Depuis la racine du dépôt :
+1. Déposer les documents (PDF ou DOCX) dans `donnees/documents/`.
+2. Pour chaque PDF scanné, déposer son texte OCR à côté : `<nom du PDF>.ocr.txt` (OCR en français, par exemple avec Tesseract `-l fra`).
+3. Appliquer les migrations :
 
 ```powershell
 cd frontend
 python manage.py migrate
+```
+
+L'indexation se fait automatiquement au démarrage de l'API. Elle peut aussi être lancée à la main :
+
+```powershell
 python manage.py prepare_reference_index
+python manage.py prepare_reference_index --force   # réindexation complète, uniquement si nécessaire
 ```
 
-Cette commande prépare les documents de référence attendus par le projet, extrait leur contenu et calcule les données nécessaires à la recherche. Ne relancez pas une réindexation forcée à chaque analyse.
+**Premier démarrage :** la lecture des PDF et le calcul des segments prennent environ 20 à 25 minutes sur CPU pour une centaine de documents. Les démarrages suivants prennent quelques secondes. Pour ce premier lancement, démarrer uvicorn **sans `--reload`** et ne modifier aucun fichier avant le message `Application startup complete`.
 
-Pour forcer une réindexation complète, uniquement si nécessaire :
+Messages attendus au démarrage :
 
-```powershell
-python manage.py prepare_reference_index --force
 ```
-
-### Tests des garde-fous RAG TDR
-
-Depuis la racine du dépôt :
-
-```powershell
-python -m pytest tests/test_tdr_rag_guards.py -q
+[tdr-rag] Cache de recherche prêt : 104 document(s), … ms.
+[similarity] Base documentaire : 104 document(s) indexé(s) (… nouveau(x) ou modifié(s), … inchangé(s)), 0 scanné(s) sans texte et 0 doublon(s) écarté(s).
+INFO:     Application startup complete.
 ```
-
-Ces tests vérifient le découpage sémantique, la sélection d'extraits et le rejet des citations absentes du document source.
 
 ## Démarrer les services
 
-Lancer les services dans des terminaux PowerShell distincts, avec l'environnement virtuel activé.
+Dans deux terminaux PowerShell distincts, environnement virtuel activé.
 
-### Terminal 1 — API FastAPI
-
-Depuis la racine du dépôt :
+**Terminal 1 — API FastAPI (port 8000)**, depuis la racine du dépôt :
 
 ```powershell
 uvicorn api.app:app --reload --port 8000
 ```
 
-### Terminal 2 — Interface Django
+**Terminal 2 — Interface Django (port 8001)** :
 
 ```powershell
 cd frontend
@@ -166,45 +160,59 @@ python manage.py runserver 127.0.0.1:8001
 ```
 
 Adresses locales :
-- Interface Django : http://127.0.0.1:8001/
+- Interface : http://127.0.0.1:8001/
 - Santé de l'API : http://127.0.0.1:8000/api/health
 - Documentation FastAPI : http://127.0.0.1:8000/docs
 
-## Configuration VS Code
+## Parcours dans l'interface
 
-Le dépôt contient `.vscode/settings.json` pour aider Pylance à résoudre les imports Django du dossier `frontend/`, notamment `detector.models`.
+- **Vérifier un TDR** : seule l'étape 1 (TDR) est affichée. Si le TDR ne correspond à aucune étude existante, un bouton « Vérifier le rapport associé » fait apparaître l'étape 2 (contrôle du rapport).
+- **Nouvelle analyse** : contrôle libre d'un TDR ou d'un rapport.
+- **Tableau de bord** : nombre de documents dans la base et historique des vérifications.
 
-Après récupération des changements Git, si Pylance affiche encore une erreur d'import :
-1. vérifier que VS Code a ouvert la racine du dépôt ;
-2. sélectionner l'interpréteur Python de l'environnement virtuel `venv` ;
-3. exécuter **Python: Restart Language Server** depuis la palette de commandes.
+## Commandes utiles
 
-Cette configuration aide l'analyse statique de VS Code ; elle ne remplace pas l'installation des dépendances ni la configuration Django.
+Supprimer les plus anciennes analyses (par défaut une simulation, rien n'est supprimé sans `--confirm`) :
+
+```powershell
+cd frontend
+python manage.py purge_analyses 170 --user leslie            # simulation
+python manage.py purge_analyses 170 --user leslie --confirm  # suppression définitive
+```
+
+Tests des garde-fous du contrôle TDR, depuis la racine du dépôt :
+
+```powershell
+python -m pytest tests/test_tdr_rag_guards.py -q
+```
 
 ## Dépannage
 
-**Le fournisseur LLM distant ne répond pas**
-- Vérifier que la machine dispose d'un accès réseau au serveur configuré dans `TDR_LLM_BASE_URL`.
-- Vérifier que l'URL se termine par le chemin API attendu par le serveur.
-- Vérifier que `TDR_LLM_MODEL` correspond au modèle disponible sur le serveur.
-- Si le serveur exige une authentification, renseigner `TDR_LLM_API_KEY` dans le fichier local `.env`.
-- Consulter le message d'erreur renvoyé par l'API.
+**« Le service d'analyse a renvoyé une erreur HTTP 404 » et la réponse contient une page Django**
+Un serveur Django occupe le port 8000 à la place de l'API. Vérifier avec `netstat -ano | findstr :8000`, arrêter ce processus (`taskkill /PID <pid> /F`), puis relancer uvicorn sur le port 8000. Django doit tourner sur le port 8001.
 
-**Aucune référence n'est disponible**
-- Vérifier que PostgreSQL est démarré et que les paramètres de connexion sont corrects.
-- Vérifier la présence des documents de référence dans les emplacements prévus.
-- Exécuter les migrations puis `python manage.py prepare_reference_index` depuis `frontend/`.
+**`File is not a zip file` au démarrage**
+Un fichier verrou de Word (`~$…docx`) se trouvait dans le dossier des documents. Ces fichiers sont désormais ignorés ; fermer Word et relancer l'API si le message persiste.
+
+**Le démarrage de l'API est très long**
+C'est normal au premier démarrage ou après l'ajout de nombreux documents (calcul des segments). Ne pas modifier de fichier pendant ce temps si uvicorn est lancé avec `--reload`, sinon il redémarre. Les documents déjà calculés restent en cache.
+
+**Un PDF est ignoré (« Pas de texte exploitable »)**
+Le PDF est scanné. Déposer son texte OCR à côté de lui sous le nom `<nom du PDF>.ocr.txt`, puis redémarrer l'API.
+
+**L'analyse d'un TDR est lente**
+Consulter « Détail du temps d'analyse » sur la page de résultat. Si « Raisonnement caché du modèle » est élevé, le serveur ignore la désactivation du raisonnement : la couper dans la configuration du modèle côté serveur. Un modèle de type MoE (par exemple « A3B ») génère nettement plus vite qu'un modèle dense.
+
+**Le fournisseur LLM ne répond pas**
+Vérifier l'accès réseau au serveur `TDR_LLM_BASE_URL`, le nom du modèle (`TDR_LLM_MODEL`) et la clé (`TDR_LLM_API_KEY`).
 
 **Pylance ne trouve pas `detector.models`**
-- Ouvrir la racine du dépôt dans VS Code.
-- Vérifier l'interpréteur Python sélectionné.
-- Vérifier les chemins `python.analysis.extraPaths` dans `.vscode/settings.json`.
-- Redémarrer le serveur de langage Python.
+Ouvrir la racine du dépôt dans VS Code, sélectionner l'interpréteur du `venv`, puis exécuter **Python: Restart Language Server**.
 
 ## Sécurité
 
-- Ne jamais committer `frontend/.env`, les mots de passe, clés API ou jetons d'accès.
-- Si un secret a déjà été publié dans Git, le révoquer ou le renouveler. Le retirer dans un nouveau commit ne l'efface pas de l'historique Git.
+- Ne jamais committer `frontend/.env`, les mots de passe, clés API ou jetons d'accès. Si un secret a été publié dans Git, le révoquer ou le renouveler : le retirer dans un nouveau commit ne l'efface pas de l'historique.
+- Ne pas publier les documents réels de `donnees/documents/` (certains sont marqués confidentiels).
 - Utiliser une valeur sécurisée pour `DJANGO_SECRET_KEY` hors environnement de développement.
 - Conserver uniquement des valeurs fictives dans `.env.example`.
 
