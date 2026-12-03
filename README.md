@@ -2,52 +2,128 @@
 
 TDRDOC-SCAN est un outil interne de contrôle documentaire adossé au registre des études (PTBA). Il a deux fonctions :
 
-1. **Avant de lancer une étude** : vérifier si un TDR recoupe une étude déjà réalisée ou déjà commandée, pour éviter de payer deux fois la même étude.
-2. **À la réception d'un livrable** : mesurer la similarité du rapport avec les documents déjà enregistrés (seuil indicatif : 10 %).
+1. **Avant de lancer une étude** : vérifier si un TDR (termes de référence) recoupe une étude déjà réalisée ou déjà commandée, pour éviter de payer deux fois la même étude.
+2. **À la réception d'un livrable** : mesurer la similarité du rapport reçu avec les documents déjà enregistrés (seuil indicatif : 10 %).
 
-L'application s'appuie sur une interface Django, une API FastAPI, PostgreSQL, une recherche lexicale et sémantique (embeddings) et un arbitrage par un LLM Qwen accessible via un serveur distant compatible avec l'API OpenAI.
+L'application se compose d'une **interface web** (Django), d'une **API d'analyse** (FastAPI), d'une **base de données** (PostgreSQL), d'un **moteur de recherche lexicale et sémantique** (embeddings) et d'un **LLM Qwen** accessible via un serveur distant compatible avec l'API OpenAI.
 
 > **Branche de développement suivie :** `feature/ollama-optimization-admin-testv1`.
 > Les modifications de cette branche ne doivent pas être fusionnées dans `main` sans autorisation explicite.
+
+Ce guide s'adresse à une personne qui récupère le dépôt pour la première fois : il décrit **tout** ce qu'il faut faire, dans l'ordre, jusqu'aux tests.
 
 ---
 
 ## Sommaire
 
-1. [Installation pas à pas](#installation-pas-à-pas-windows)
-2. [Tester l'application](#tester-lapplication)
-3. [Fonctionnement](#fonctionnement)
-4. [Configuration](#configuration)
-5. [Commandes utiles](#commandes-utiles)
-6. [Dépannage](#dépannage)
-7. [Sécurité](#sécurité)
+1. [Avant de commencer](#1-avant-de-commencer)
+2. [Organisation des dossiers du projet](#2-organisation-des-dossiers-du-projet)
+3. [Installation pas à pas](#3-installation-pas-à-pas)
+4. [Utilisation au quotidien](#4-utilisation-au-quotidien)
+5. [Tester l'application](#5-tester-lapplication)
+6. [Gérer la base documentaire](#6-gérer-la-base-documentaire)
+7. [Où sont stockées les données](#7-où-sont-stockées-les-données)
+8. [Mettre à jour le projet](#8-mettre-à-jour-le-projet)
+9. [Fonctionnement des analyses](#9-fonctionnement-des-analyses)
+10. [Commandes utiles](#10-commandes-utiles)
+11. [Dépannage](#11-dépannage)
+12. [Sécurité](#12-sécurité)
 
 ---
 
-## Installation pas à pas (Windows)
+## 1. Avant de commencer
 
-Les commandes sont à saisir dans **PowerShell**. Compter environ 30 minutes, hors premier démarrage de l'API (voir étape 8).
+Rassembler les éléments suivants **avant** de commencer l'installation :
 
-### Étape 1 — Installer les prérequis
-
-| Outil | Version | Remarque |
+| Élément | Détail | Où l'obtenir |
 |---|---|---|
-| [Python](https://www.python.org/downloads/) | 3.12 (3.10 minimum) | Cocher « Add python.exe to PATH » à l'installation |
-| [Git](https://git-scm.com/download/win) | récente | |
-| PostgreSQL | 16 | Soit [PostgreSQL](https://www.postgresql.org/download/windows/) installé directement, soit [Docker Desktop](https://www.docker.com/products/docker-desktop/) (voir étape 4) |
+| Un PC sous Windows 10 ou 11 | 8 Go de mémoire vive conseillés, **6 Go d'espace disque libre** (environnement Python ≈ 4 Go, documents ≈ 350 Mo, modèle ≈ 500 Mo, caches ≈ 200 Mo) | — |
+| Des droits d'installation | Pour installer Python, Git et PostgreSQL | Service informatique si besoin |
+| Une connexion Internet | Nécessaire à l'installation (bibliothèques Python) et au **premier démarrage** (téléchargement du modèle d'embeddings) | — |
+| **Le dossier des documents** | 114 fichiers (104 PDF + 10 fichiers `.ocr.txt`), ≈ 350 Mo. **Il n'est pas dans Git** car certains documents sont confidentiels. La liste complète est dans [`donnees/LISTE_DOCUMENTS.md`](donnees/LISTE_DOCUMENTS.md) | L'équipe projet (clé USB, dossier partagé…) |
+| **L'accès au serveur LLM** | L'adresse du serveur (`…/api`), le nom du modèle Qwen et la clé API | L'équipe projet |
 
-Il faut aussi :
-- un **accès Internet** au premier démarrage, pour télécharger les bibliothèques Python et le modèle d'embeddings (environ 500 Mo) ;
-- un **accès au serveur LLM** (Qwen, compatible OpenAI) et sa clé, à demander à l'équipe. Sans LLM, le contrôle des rapports fonctionne, mais pas la vérification des TDR.
+Sans le dossier des documents, on peut tout de même installer et tester l'application avec le **jeu de démonstration** fourni dans le dépôt (voir étape 6, option B).
+Sans accès au LLM, le contrôle des rapports (plagiat) fonctionne, mais pas la vérification des TDR.
 
-Vérifier les installations :
+---
+
+## 2. Organisation des dossiers du projet
+
+Après l'installation complète, le dossier du projet ressemble à ceci. La colonne de droite indique d'où vient chaque élément :
+
+```
+detecteur_de_plagiat\                    ← racine du dépôt (créée par git clone)
+│
+├── api\
+│   └── app.py                           ← API FastAPI (moteur d'analyse)            [Git]
+├── frontend\                            ← interface web Django                      [Git]
+│   ├── manage.py                        ← commandes Django (migrate, runserver…)    [Git]
+│   ├── .env.example                     ← modèle de configuration                   [Git]
+│   ├── .env                             ← VOTRE configuration (secrets)             [à créer, étape 5]
+│   ├── frontend\settings.py             ← réglages Django                           [Git]
+│   ├── detector\                        ← application : vues, modèles, commandes    [Git]
+│   │   ├── migrations\                  ← structure de la base de données           [Git]
+│   │   └── management\commands\         ← commandes promote_user, purge_analyses…  [Git]
+│   ├── templates\  static\              ← pages HTML, styles, scripts               [Git]
+│   └── media\documents\                 ← fichiers déposés dans l'interface         [créé automatiquement]
+├── src\                                 ← moteurs d'analyse                          [Git]
+│   ├── indexing\reference_index.py      ← indexation de la base documentaire
+│   ├── tdr_rag\independent_engine.py    ← vérification des TDR (LLM)
+│   └── similarity\relative_similarity.py← détection de plagiat des rapports
+├── donnees\
+│   ├── documents\                       ← LA BASE DOCUMENTAIRE (104 PDF + 10 .ocr.txt) [à copier, étape 6]
+│   ├── LISTE_DOCUMENTS.md               ← liste des fichiers attendus dans documents\  [Git]
+│   └── _archive_synthetique\            ← ancien corpus généré = jeu de démonstration  [Git]
+│       ├── TDR\                         ← 60 TDR fictifs (.docx)
+│       └── Rapport d'etude\             ← 60 rapports fictifs (.docx)
+├── modeles\
+│   ├── paraphrase-multilingual-MiniLM-L12-v2\  ← modèle d'embeddings               [téléchargé au 1er démarrage]
+│   └── .cache_passages\                 ← calculs mis en cache (1 fichier par document) [créé automatiquement]
+├── tests\                               ← tests automatiques                         [Git]
+├── venv\                                ← environnement Python                       [à créer, étape 3]
+├── docker-compose.yml                   ← PostgreSQL via Docker (option)             [Git]
+├── requirements.txt                     ← bibliothèques Python à installer           [Git]
+└── README.md                            ← ce guide                                   [Git]
+```
+
+Ne jamais déplacer ni renommer `api\`, `frontend\`, `src\`, `donnees\` ou `modeles\` : l'application les cherche à ces emplacements exacts, relativement à la racine du dépôt.
+
+---
+
+## 3. Installation pas à pas
+
+Toutes les commandes sont à saisir dans **Windows PowerShell** (menu Démarrer → « PowerShell »). Chaque étape indique le résultat attendu ; ne passer à la suivante que s'il est obtenu.
+
+Dans les exemples, le projet est installé sur le Bureau : `C:\Users\<votre nom>\Desktop\detecteur_de_plagiat`. Si vous l'installez ailleurs, adaptez les chemins.
+
+### Étape 1 — Installer les logiciels nécessaires
+
+**1.a — Python 3.12**
+1. Télécharger Python 3.12 sur https://www.python.org/downloads/windows/ (« Windows installer (64-bit) »).
+2. Lancer l'installateur et **cocher « Add python.exe to PATH »** en bas de la première fenêtre, puis « Install Now ».
+
+**1.b — Git**
+1. Télécharger Git sur https://git-scm.com/download/win.
+2. Installer en gardant les options proposées par défaut.
+
+**1.c — PostgreSQL 16** (choisir **une** des deux solutions)
+- **Solution 1 : PostgreSQL installé sur Windows.** Télécharger l'installateur sur https://www.postgresql.org/download/windows/ (version 16). Pendant l'installation :
+  - garder le port proposé : **5432** ;
+  - choisir un **mot de passe** pour l'utilisateur `postgres` et **le noter** : il servira à l'étape 5 ;
+  - à la fin, décocher « Stack Builder » (inutile).
+- **Solution 2 : Docker Desktop.** Installer Docker Desktop depuis https://www.docker.com/products/docker-desktop/ et le lancer. La base sera créée à l'étape 4.
+
+**Vérification** : fermer puis rouvrir PowerShell, puis taper :
 
 ```powershell
 python --version
 git --version
 ```
 
-### Étape 2 — Récupérer le dépôt
+Résultat attendu : `Python 3.12.x` et `git version 2.x`. Si `python` n'est pas reconnu, réinstaller Python en cochant bien « Add python.exe to PATH ».
+
+### Étape 2 — Télécharger le projet (dépôt Git)
 
 ```powershell
 cd $HOME\Desktop
@@ -55,9 +131,17 @@ git clone -b feature/ollama-optimization-admin-testv1 https://github.com/ZombreC
 cd detecteur_de_plagiat
 ```
 
-Toutes les commandes suivantes partent de ce dossier, la **racine du dépôt**, sauf indication contraire.
+Résultat attendu : un dossier `detecteur_de_plagiat` est créé sur le Bureau, et PowerShell est placé dedans. C'est la **racine du dépôt** : sauf indication contraire, toutes les commandes suivantes s'exécutent depuis ce dossier.
 
-### Étape 3 — Créer l'environnement Python
+Vérifier la branche :
+
+```powershell
+git branch --show-current
+```
+
+Résultat attendu : `feature/ollama-optimization-admin-testv1`.
+
+### Étape 3 — Créer l'environnement Python et installer les bibliothèques
 
 ```powershell
 python -m venv venv
@@ -66,72 +150,127 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-L'installation prend plusieurs minutes (PyTorch est volumineux). `(venv)` doit apparaître au début de la ligne de commande.
+- La première commande crée le dossier `venv\` (environnement Python propre au projet).
+- La deuxième l'**active** : `(venv)` apparaît au début de la ligne de commande.
+- L'installation des bibliothèques prend **5 à 15 minutes** (PyTorch, Transformers, Django…).
 
-> Si PowerShell refuse d'activer l'environnement (« l'exécution de scripts est désactivée »), lancer une fois :
-> `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, puis recommencer.
-
-À chaque nouvelle fenêtre PowerShell, se replacer dans le dossier et réactiver l'environnement : `.\venv\Scripts\Activate.ps1`.
-
-### Étape 4 — Préparer la base PostgreSQL
-
-**Option A — avec Docker Desktop (le plus simple).** Docker Desktop doit être lancé :
+Si PowerShell affiche « l'exécution de scripts est désactivée sur ce système », taper une seule fois :
 
 ```powershell
-docker compose up -d
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 ```
 
-Une base `detecteur_plagiat` est créée (utilisateur `postgres`, mot de passe `postgres`, port 5432).
+puis relancer `.\venv\Scripts\Activate.ps1`.
 
-**Option B — avec PostgreSQL installé sur Windows.** Créer la base (le mot de passe demandé est celui choisi à l'installation de PostgreSQL) :
+**Important** : à chaque nouvelle fenêtre PowerShell, il faut se replacer dans le projet et réactiver l'environnement :
+
+```powershell
+cd $HOME\Desktop\detecteur_de_plagiat
+.\venv\Scripts\Activate.ps1
+```
+
+### Étape 4 — Créer la base de données
+
+**Si PostgreSQL est installé sur Windows (solution 1)** :
 
 ```powershell
 & "C:\Program Files\PostgreSQL\16\bin\psql.exe" -U postgres -c "CREATE DATABASE detecteur_plagiat;"
 ```
 
-### Étape 5 — Configurer l'application
+Saisir le mot de passe choisi à l'étape 1.c (rien ne s'affiche pendant la frappe, c'est normal). Résultat attendu : `CREATE DATABASE`.
+
+**Si vous utilisez Docker Desktop (solution 2)** — Docker Desktop doit être ouvert :
+
+```powershell
+docker compose up -d
+```
+
+Résultat attendu : `Container detecteur_plagiat_postgres Started`. La base `detecteur_plagiat` est créée avec l'utilisateur `postgres` et le mot de passe `postgres`.
+
+### Étape 5 — Configurer l'application (`frontend\.env`)
+
+Créer le fichier de configuration à partir du modèle, puis l'ouvrir :
 
 ```powershell
 Copy-Item frontend\.env.example frontend\.env
 notepad frontend\.env
 ```
 
-Renseigner au minimum :
+Modifier les valeurs indiquées ci-dessous, enregistrer (Ctrl+S) et fermer le Bloc-notes. Le fichier final doit se trouver exactement ici : `detecteur_de_plagiat\frontend\.env`.
 
-```dotenv
-DJANGO_SECRET_KEY=une-longue-chaine-aleatoire
-DJANGO_DEBUG=True
+| Variable | Valeur à mettre | Rôle |
+|---|---|---|
+| `DJANGO_SECRET_KEY` | une longue chaîne aléatoire (ex. 50 caractères mélangés) | clé de sécurité de Django |
+| `DJANGO_DEBUG` | `True` (utilisation locale) | mode développement |
+| `DJANGO_ALLOWED_HOSTS` | `127.0.0.1,localhost` | adresses autorisées |
+| `POSTGRES_DB` | `detecteur_plagiat` | nom de la base créée à l'étape 4 |
+| `POSTGRES_USER` | `postgres` | utilisateur PostgreSQL |
+| `POSTGRES_PASSWORD` | le mot de passe de l'étape 1.c (ou `postgres` avec Docker) | mot de passe PostgreSQL |
+| `POSTGRES_HOST` / `POSTGRES_PORT` | `127.0.0.1` / `5432` | emplacement de PostgreSQL |
+| `FASTAPI_URL` | `http://127.0.0.1:8000` | adresse de l'API (ne pas changer) |
+| `PUBLIC_APP_URL` | `http://127.0.0.1:8001` | adresse de l'interface, utilisée dans les liens des e-mails |
+| `TDR_LLM_PROVIDER` | `openai_compatible` | type de serveur LLM (ne pas changer) |
+| `TDR_LLM_BASE_URL` | adresse fournie par l'équipe, se terminant par `/api` | serveur LLM |
+| `TDR_LLM_MODEL` | nom du modèle Qwen fourni par l'équipe | modèle utilisé |
+| `TDR_LLM_API_KEY` | clé fournie par l'équipe | authentification au serveur LLM |
+| `EMAIL_BACKEND` | `django.core.mail.backends.console.EmailBackend` pour un usage local | voir ci-dessous |
 
-POSTGRES_DB=detecteur_plagiat
-POSTGRES_USER=postgres
-POSTGRES_PASSWORD=<mot de passe PostgreSQL>
-POSTGRES_HOST=127.0.0.1
-POSTGRES_PORT=5432
+Les autres variables peuvent garder leur valeur :
+- `SIMILARITY_MODEL_NAME`, `SIMILARITY_MODEL_DIR` : nom et dossier du modèle d'embeddings ;
+- `SIMILARITY_*_WEIGHT`, `SIMILARITY_*_TOP_K` : réglages de la recherche ;
+- `HF_TOKEN` : facultatif, uniquement si le téléchargement du modèle est refusé ;
+- `TDR_LLM_TIMEOUT_SECONDS`, `TDR_LLM_DISABLE_THINKING`, `TDR_LLM_OUTPUT_TOKENS`, `TDR_LLM_REFERENCE_MAX_CHARS`, `TDR_LLM_CANDIDATE_MAX_CHARS`, `TDR_LLM_CACHE_SIZE` : réglages du LLM (voir [section 9](#9-fonctionnement-des-analyses)) ;
+- `EMAIL_*`, `DEFAULT_FROM_EMAIL` : envoi réel des e-mails par un serveur SMTP ;
+- `ALLOW_ADMIN_BOOTSTRAP` : `False` (récupération d'un accès administrateur hors mode développement).
 
-FASTAPI_URL=http://127.0.0.1:8000
+**À propos des e-mails** : l'interface envoie un e-mail pour réinitialiser un mot de passe. Avec `EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend`, aucun e-mail n'est envoyé : son contenu s'affiche dans la fenêtre PowerShell de l'interface (étape 10). Pour un envoi réel, garder le backend SMTP et renseigner les variables `EMAIL_*`.
 
-TDR_LLM_PROVIDER=openai_compatible
-TDR_LLM_BASE_URL=https://<adresse du serveur LLM>/api
-TDR_LLM_MODEL=<nom du modèle Qwen>
-TDR_LLM_API_KEY=<clé fournie par l'équipe>
-```
-
-Les autres lignes peuvent garder leur valeur. **Ce fichier contient des secrets : il est exclu de Git et ne doit jamais être publié.**
+**Ce fichier contient des secrets : il est exclu de Git et ne doit jamais être envoyé, copié dans un e-mail ni publié.**
 
 ### Étape 6 — Mettre en place la base documentaire
 
-Les documents de référence sont placés dans `donnees/documents/`. **Ils ne sont pas dans Git** (documents réels, certains confidentiels). Deux possibilités :
+La base documentaire est le dossier :
 
-**Option A — documents réels (utilisation normale).** Récupérer auprès de l'équipe projet le dossier des documents (104 PDF et 10 fichiers `.ocr.txt`), puis le copier :
-
-```powershell
-New-Item -ItemType Directory -Force donnees\documents
-Copy-Item "<chemin du dossier reçu>\*" donnees\documents\
+```
+detecteur_de_plagiat\donnees\documents\
 ```
 
-Les fichiers `<nom>.ocr.txt` sont le texte des PDF scannés : ils doivent rester à côté du PDF du même nom.
+soit, avec l'installation sur le Bureau : `C:\Users\<votre nom>\Desktop\detecteur_de_plagiat\donnees\documents\`.
 
-**Option B — jeu de démonstration (sans les documents réels).** Le dépôt contient un corpus synthétique dans `donnees/_archive_synthetique/`. La commande suivante en copie une partie dans la base, en mettant volontairement de côté les documents qui serviront aux tests de l'étape « Tester l'application » :
+Tous les documents de référence (TDR, rapports d'étude et livrables) vont **ensemble, dans ce même dossier**. Il n'y a pas de sous-dossier « TDR » ou « Rapports » : l'application ne fait plus la distinction.
+
+**Option A — avec les documents réels (utilisation normale)**
+
+1. Récupérer auprès de l'équipe projet le dossier des documents (114 fichiers).
+2. Créer le dossier et y copier **tous** les fichiers reçus (PDF et `.ocr.txt`) :
+
+   ```powershell
+   New-Item -ItemType Directory -Force donnees\documents
+   Copy-Item "<chemin du dossier reçu>\*" donnees\documents\
+   ```
+
+   Exemple, si le dossier reçu est sur une clé USB `E:` : `Copy-Item "E:\documents\*" donnees\documents\`.
+   On peut aussi faire glisser les fichiers avec l'Explorateur Windows.
+
+3. Vérifier le contenu :
+
+   ```powershell
+   (Get-ChildItem donnees\documents\*.pdf).Count        # attendu : 104
+   (Get-ChildItem donnees\documents\*.ocr.txt).Count    # attendu : 10
+   ```
+
+   Si un nombre ne correspond pas, comparer avec [`donnees/LISTE_DOCUMENTS.md`](donnees/LISTE_DOCUMENTS.md), qui liste chaque fichier attendu.
+
+Règles à respecter dans `donnees\documents\` :
+- **Formats acceptés** : `.pdf` et `.docx`. Les autres fichiers sont ignorés.
+- **Ne pas renommer les fichiers**, même ceux dont le nom contient des caractères étranges (`Ã©`…) : ce sont les noms d'origine.
+- **Fichiers `.ocr.txt`** : chacun contient le texte d'un PDF scanné (un PDF qui n'est qu'une suite d'images). Il doit rester **dans le même dossier** que son PDF et porter **le même nom** suivi de `.ocr.txt`. Exemple : `SNPLL 2021-2025-Scanne_1.pdf` et `SNPLL 2021-2025-Scanne_1.ocr.txt`. Sans lui, le PDF scanné est ignoré.
+- **Ne pas y déposer** les documents à contrôler : un TDR ou un rapport à vérifier se dépose dans l'interface, pas dans ce dossier.
+- Fermer Word avant de démarrer l'API : un document ouvert crée un fichier temporaire `~$…`, qui est ignoré mais peut perturber la lecture.
+
+**Option B — avec le jeu de démonstration (sans les documents réels)**
+
+Le dépôt contient un corpus fictif dans `donnees\_archive_synthetique\`. Les commandes suivantes en copient une partie dans la base, en **mettant de côté** les documents qui serviront aux tests de la [section 5](#5-tester-lapplication) :
 
 ```powershell
 New-Item -ItemType Directory -Force donnees\documents
@@ -140,11 +279,14 @@ Get-ChildItem donnees\_archive_synthetique\TDR\*.docx |
   Copy-Item -Destination donnees\documents\
 Get-ChildItem "donnees\_archive_synthetique\Rapport d'etude\Rapport_0[01]*.docx", "donnees\_archive_synthetique\Rapport d'etude\Rapport_020_*.docx" |
   Copy-Item -Destination donnees\documents\
+(Get-ChildItem donnees\documents\*.docx).Count       # attendu : 79
 ```
 
-La base contient alors 59 TDR et les 20 rapports originaux (`Rapport_001` à `Rapport_020`).
+La base contient alors 59 TDR fictifs et les 20 rapports originaux (`Rapport_001` à `Rapport_020`).
 
-### Étape 7 — Créer les tables
+Ne pas mélanger les deux options : pour passer de l'une à l'autre, vider d'abord `donnees\documents\`, puis redémarrer l'API (les anciennes références sont alors désactivées automatiquement).
+
+### Étape 7 — Créer les tables de la base de données
 
 ```powershell
 cd frontend
@@ -152,7 +294,9 @@ python manage.py migrate
 cd ..
 ```
 
-### Étape 8 — Démarrer l'API (terminal 1)
+Résultat attendu : une série de lignes `Applying … OK`, puis le retour à l'invite. En cas d'erreur de connexion, vérifier l'étape 4 et les variables `POSTGRES_*` de l'étape 5.
+
+### Étape 8 — Démarrer l'API d'analyse (fenêtre PowerShell n° 1)
 
 Depuis la racine du dépôt, environnement activé :
 
@@ -160,21 +304,28 @@ Depuis la racine du dépôt, environnement activé :
 uvicorn api.app:app --port 8000
 ```
 
-Au **premier démarrage**, l'API télécharge le modèle d'embeddings, lit tous les documents et calcule leurs segments. Avec les 104 documents réels, compter **20 à 25 minutes** (quelques minutes avec le jeu de démonstration). Ne pas fermer la fenêtre avant d'obtenir :
+Au **premier démarrage**, l'API :
+1. télécharge le modèle d'embeddings (≈ 500 Mo) dans `modeles\paraphrase-multilingual-MiniLM-L12-v2\` ;
+2. lit tous les documents de `donnees\documents\` et les enregistre dans PostgreSQL ;
+3. découpe chaque document en segments et calcule leurs vecteurs, mis en cache dans `modeles\.cache_passages\`.
+
+Avec les 104 documents réels, cela prend **20 à 25 minutes** (quelques minutes avec le jeu de démonstration). **Ne pas fermer la fenêtre** et attendre ces lignes :
 
 ```
 [tdr-rag] Cache de recherche prêt : 104 document(s), … ms.
-[similarity] Base documentaire : 104 document(s) indexé(s) (…), 0 scanné(s) sans texte et 0 doublon(s) écarté(s).
+[similarity] Base documentaire : 104 document(s) indexé(s) (104 nouveau(x) ou modifié(s), 0 inchangé(s)), 0 scanné(s) sans texte et 0 doublon(s) écarté(s).
 INFO:     Application startup complete.
 ```
 
-Les calculs sont conservés dans `modeles/.cache_passages/` : les démarrages suivants prennent quelques secondes. Ensuite, on peut démarrer avec `--reload` pendant le développement (`uvicorn api.app:app --reload --port 8000`).
+(Avec le jeu de démonstration : `79 document(s)`.)
 
-Vérifier dans un navigateur : http://127.0.0.1:8000/api/health doit afficher un JSON avec `"status": "ok"`.
+**Vérification** : ouvrir http://127.0.0.1:8000/api/health dans un navigateur. Résultat attendu : un texte JSON contenant `"status": "ok"`.
 
-### Étape 9 — Démarrer l'interface (terminal 2)
+Les démarrages suivants ne prennent que quelques secondes, car les calculs sont réutilisés.
 
-Ouvrir une **deuxième** fenêtre PowerShell :
+### Étape 9 — Démarrer l'interface web (fenêtre PowerShell n° 2)
+
+Laisser la fenêtre n° 1 ouverte et ouvrir une **deuxième** fenêtre PowerShell :
 
 ```powershell
 cd $HOME\Desktop\detecteur_de_plagiat
@@ -183,27 +334,66 @@ cd frontend
 python manage.py runserver 127.0.0.1:8001
 ```
 
-L'interface est disponible sur **http://127.0.0.1:8001/**. Attention : l'interface est sur le port **8001**, l'API sur le port **8000**.
+Résultat attendu : `Starting development server at http://127.0.0.1:8001/`.
 
-### Étape 10 — Créer son compte
+> **Attention aux ports** : l'API utilise le port **8000**, l'interface le port **8001**. Lancer `runserver` sans préciser `127.0.0.1:8001` démarre l'interface sur le port 8000, à la place de l'API, et les analyses échouent (voir [Dépannage](#11-dépannage)).
 
-1. Ouvrir http://127.0.0.1:8001/inscription/ et créer un compte.
-2. Donner à ce compte le rôle Administrateur (dans un troisième terminal, environnement activé) :
+### Étape 10 — Créer son compte et devenir administrateur
 
-```powershell
-cd frontend
-python manage.py promote_user <nom_utilisateur>
-```
+1. Ouvrir http://127.0.0.1:8001/inscription/ et créer un compte (nom d'utilisateur, e-mail, mot de passe).
+2. Dans une **troisième** fenêtre PowerShell, donner le rôle Administrateur à ce compte :
 
-3. Se connecter sur http://127.0.0.1:8001/. Le menu **Administration** permet ensuite de gérer les autres comptes et leurs droits.
+   ```powershell
+   cd $HOME\Desktop\detecteur_de_plagiat
+   .\venv\Scripts\Activate.ps1
+   cd frontend
+   python manage.py promote_user <votre_nom_utilisateur>
+   ```
+
+   Résultat attendu : `Le compte « … » est maintenant Administrateur et actif.`
+3. Se connecter sur http://127.0.0.1:8001/.
+
+L'installation est terminée. Le menu **Administration** permet ensuite de créer d'autres comptes, de les activer ou désactiver et de leur attribuer les rôles « Utilisateur » ou « Administrateur ».
 
 ---
 
-## Tester l'application
+## 4. Utilisation au quotidien
 
-### 1. Tests automatiques
+**Démarrer** (toujours dans cet ordre) :
+1. Vérifier que PostgreSQL tourne (service Windows démarré automatiquement, ou Docker Desktop ouvert).
+2. Fenêtre n° 1 : `cd $HOME\Desktop\detecteur_de_plagiat`, `.\venv\Scripts\Activate.ps1`, `uvicorn api.app:app --port 8000`, puis attendre `Application startup complete`.
+3. Fenêtre n° 2 : `cd $HOME\Desktop\detecteur_de_plagiat`, `.\venv\Scripts\Activate.ps1`, `cd frontend`, `python manage.py runserver 127.0.0.1:8001`.
+4. Ouvrir http://127.0.0.1:8001/.
 
-Depuis la racine du dépôt, environnement activé (l'API n'a pas besoin de tourner) :
+**Arrêter** : dans chaque fenêtre PowerShell, appuyer sur **Ctrl+C**.
+
+**Adresses** :
+
+| Adresse | Contenu |
+|---|---|
+| http://127.0.0.1:8001/ | Interface (tableau de bord) |
+| http://127.0.0.1:8000/api/health | État de l'API |
+| http://127.0.0.1:8000/docs | Documentation technique de l'API |
+
+**Pages de l'interface** :
+
+| Menu | Rôle |
+|---|---|
+| Tableau de bord | Nombre de documents dans la base, vérifications récentes |
+| Vérifier un TDR | Étape 1 : contrôle d'un TDR. Si aucune étude existante ne correspond, un bouton « Vérifier le rapport associé » affiche l'étape 2 (contrôle du rapport) |
+| Nouvelle analyse | Contrôle libre d'un TDR (« Doublon ») ou d'un rapport (« Plagiat », avec choix du seuil) |
+| Historique | Toutes les analyses, avec export Excel et PDF |
+| Administration | Comptes et droits (administrateurs uniquement) |
+
+Formats acceptés pour les documents à contrôler : **.docx** et **.pdf** (un PDF scanné sans texte ne peut pas être analysé).
+
+---
+
+## 5. Tester l'application
+
+### 5.1 Tests automatiques
+
+Depuis la racine du dépôt, environnement activé (l'API et l'interface n'ont pas besoin de tourner) :
 
 ```powershell
 python -m pytest tests -q
@@ -211,111 +401,51 @@ python -m pytest tests -q
 
 Résultat attendu : `5 passed`. Ces tests vérifient le découpage des documents, la sélection d'extraits et le rejet des citations inventées par le LLM.
 
-### 2. Tests fonctionnels avec le jeu de démonstration
+### 5.2 Tests fonctionnels avec le jeu de démonstration
 
-Base préparée avec l'option B de l'étape 6, API et interface démarrées, seuil de 10 %.
+Prérequis : base préparée avec l'option B de l'étape 6, API et interface démarrées, compte connecté. Les fichiers à déposer se trouvent dans `donnees\_archive_synthetique\` (ils ont été volontairement laissés hors de la base).
 
-| N° | Menu | Fichier à déposer | Résultat attendu |
+| N° | Où | Fichier à déposer | Résultat attendu |
 |---|---|---|---|
-| 1 | Vérifier un TDR | `donnees\_archive_synthetique\TDR\TDR_002_…docx` | **Correspondance forte** avec `TDR_001` (même étude, reformulée) |
-| 2 | Vérifier un TDR | un TDR inventé sur un tout autre sujet (ex. un TDR sur la sécurité routière) | **Aucune correspondance**, puis le bouton « Vérifier le rapport associé » |
-| 3 | Nouvelle analyse › Plagiat | `donnees\_archive_synthetique\Rapport d'etude\Rapport_021_COPIE_LITTERALE_001.docx` | **SIMILAIRE** avec `Rapport_001`, « copie quasi littérale » |
-| 4 | Nouvelle analyse › Plagiat | `…\Rapport_041_PARAPHRASE_001.docx` | **SIMILAIRE** avec `Rapport_001` |
-| 5 | Nouvelle analyse › Plagiat | `…\Rapport_056_CAS_DIFFICILE_01.docx` | Cas limite : passages récurrents et proximité thématique, score intermédiaire |
+| 1 | Vérifier un TDR | `TDR\TDR_002_Diagnostic_des_cha_nes_de_valeur_du_ma_s_dans_les_commu.docx` | **Correspondance forte** avec `TDR_001` (même étude, reformulée) |
+| 2 | Vérifier un TDR | un TDR rédigé sur un tout autre sujet (ex. sécurité routière) | **Aucune correspondance**, puis le bouton « Vérifier le rapport associé » |
+| 3 | Nouvelle analyse › Plagiat, seuil 10 % | `Rapport d'etude\Rapport_021_COPIE_LITTERALE_001.docx` | **SIMILAIRE**, document similaire `Rapport_001`, « copie quasi littérale » |
+| 4 | Nouvelle analyse › Plagiat, seuil 10 % | `Rapport d'etude\Rapport_041_PARAPHRASE_001.docx` | **SIMILAIRE**, document similaire `Rapport_001` |
+| 5 | Nouvelle analyse › Plagiat, seuil 10 % | `Rapport d'etude\Rapport_056_CAS_DIFFICILE_01.docx` | Cas limite (passages récurrents et proximité thématique) : score intermédiaire |
 
-Les tests 1 et 2 nécessitent l'accès au serveur LLM ; les tests 3 à 5 n'en ont pas besoin.
+Les tests 1 et 2 nécessitent l'accès au serveur LLM ; les tests 3 à 5 non.
 
-### 3. Tests avec les documents réels
+### 5.3 Tests avec les documents réels
 
-Base préparée avec l'option A de l'étape 6.
+Prérequis : base préparée avec l'option A de l'étape 6.
 
-- **Vérifier un TDR** avec un des TDR de la base, par exemple `donnees\documents\TDR_Etude_faisabilite_PNA_adressage.pdf` : résultat attendu, **correspondance forte**. Les TDR réels sont extraits des annexes des rapports : la référence retenue est le TDR lui-même ou le rapport dont il provient (`Etude de faisabilité PNA.pdf`).
-- **Nouvelle analyse › Plagiat** avec un rapport de la base, par exemple `Rapport REC-REM VF.pdf` : le rapport est retrouvé à 100 % (il est dans la base), ce qui confirme que la chaîne fonctionne. Pour un vrai test, utiliser un nouveau rapport qui n'est pas dans `donnees\documents\`.
+| N° | Où | Fichier à déposer | Résultat attendu |
+|---|---|---|---|
+| 1 | Vérifier un TDR | `donnees\documents\TDR_Etude_faisabilite_PNA_adressage.pdf` | **Correspondance forte** avec ce TDR ou avec le rapport dont il provient, `Etude de faisabilité PNA.pdf` |
+| 2 | Vérifier un TDR | `donnees\documents\TDR_Etude_PICP_secteur_postal.pdf` (PDF scanné) | **Correspondance forte** avec ce TDR ou avec `Etude PICP.pdf`. Remarque : un PDF scanné **déposé dans l'interface** n'est pas lisible ; ce test fonctionne seulement si l'on dépose une version texte (par exemple le contenu du `.ocr.txt` collé dans un fichier Word) |
+| 3 | Nouvelle analyse › Plagiat | `donnees\documents\Rapport REC-REM VF.pdf` | **SIMILAIRE** à 100 % avec lui-même (le rapport est dans la base) : confirme que la chaîne fonctionne |
+| 4 | Nouvelle analyse › Plagiat | un nouveau rapport **absent** de la base | Vrai contrôle de plagiat |
 
-Sur chaque page de résultat, le volet **« Détail du temps d'analyse »** indique la durée de la recherche et du LLM.
-
----
-
-## Fonctionnement
-
-### Base documentaire
-
-- **Base unique** : TDR, rapports d'étude et livrables d'études sont rangés ensemble dans `donnees/documents/` (PDF ou DOCX) et servent de référence aux deux contrôles.
-- **PDF scannés** : un PDF sans texte est lu à partir du fichier `<nom du PDF>.ocr.txt` déposé à côté de lui. Sans ce fichier, il est ignoré (message `Pas de texte exploitable` au démarrage).
-- **Doublons exacts** : deux fichiers au texte identique ne sont indexés qu'une fois.
-- **Mise à jour** : à chaque démarrage de l'API, les fichiers nouveaux ou modifiés sont indexés et les références absentes du dossier sont désactivées dans PostgreSQL, sans être effacées. Un document soumis à l'analyse n'est jamais ajouté à la base.
-- **Ancien corpus synthétique** : les documents générés pour les premiers tests sont conservés dans `donnees/_archive_synthetique/` (jeu de démonstration).
-
-### Vérification des TDR (mode « Doublon »)
-
-1. Le moteur classe tous les documents de la base : TF-IDF sur les documents (30 %) et similarité sémantique sur des segments de 450 caractères (70 %).
-2. Le document le mieux classé est transmis au LLM ; pour un long rapport, seuls son début et ses passages les plus proches du TDR sont envoyés (environ 14 000 caractères).
-3. Le LLM compare l'objet, les objectifs, les activités, la zone, la population cible, la période, la méthodologie et les livrables.
-4. Une correspondance n'est retenue que si au moins deux phrases du document de référence sont citées et vérifiées mot pour mot. Sinon, l'analyse est déclarée insuffisante (HTTP 422). Si le LLM est indisponible : HTTP 503.
-
-Résultats possibles : **correspondance forte**, **correspondance partielle** ou **aucune correspondance**. Pour les deux premiers, un **niveau de confiance sur 5** est calculé à partir de l'avis du modèle, des extraits vérifiés, de la proximité sémantique et de l'écart avec le deuxième document.
-
-### Analyse des rapports (mode « Plagiat »)
-
-Les rapports d'un même registre partagent des formulations types : une similarité brute les rapprocherait tous. Le moteur utilise une **similarité relative au corpus** (`src/similarity/relative_similarity.py`) : pour chaque passage du rapport, seule la proximité avec la référence **au-delà** de sa proximité habituelle avec le reste de la base est comptée. Les formulations communes ne pèsent plus ; un contenu propre à la référence est détecté même reformulé.
-
-Seuil par défaut : **10 %**. La page de résultat présente un seul document similaire, les passages repris et une explication courte (copie quasi littérale ou paraphrase).
-
-### Architecture
-
-| Élément | Emplacement |
-|---|---|
-| Interface web (Django) | `frontend/`, application `frontend/detector/` |
-| API (FastAPI) | `api/app.py` |
-| Indexation de la base documentaire | `src/indexing/reference_index.py` |
-| Vérification des TDR (RAG) | `src/tdr_rag/independent_engine.py` |
-| Plagiat des rapports | `src/similarity/relative_similarity.py` |
-| Modèle d'embeddings | `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`, téléchargé dans `modeles/` |
-| Caches des segments (par document) | `modeles/.cache_passages/` |
-| Base de données | PostgreSQL |
+Sur chaque page de résultat, le volet **« Détail du temps d'analyse »** indique la durée de la recherche et celle du LLM.
 
 ---
 
-## Configuration
+## 6. Gérer la base documentaire
 
-Tous les paramètres sont dans `frontend/.env` (modèle : `frontend/.env.example`).
+Toutes les modifications se font dans `donnees\documents\`, **API arrêtée**, puis on redémarre l'API pour qu'elles soient prises en compte.
 
-Paramètres facultatifs du LLM (valeurs par défaut) :
+| Action | Procédure | Ce que fait l'API au redémarrage |
+|---|---|---|
+| **Ajouter un document** | Copier le PDF ou le DOCX dans `donnees\documents\` | Indexe uniquement ce document (quelques secondes à quelques minutes) |
+| **Retirer un document** | Supprimer le fichier du dossier | Le désactive dans la base (il n'est plus utilisé, l'historique est conservé) |
+| **Remplacer un document** | Remplacer le fichier (même nom) | Le réindexe |
+| **Ajouter un PDF scanné** | Copier le PDF, puis son texte OCR sous `<nom du PDF>.ocr.txt` (voir ci-dessous) | Indexe le texte OCR |
 
-```dotenv
-TDR_LLM_DISABLE_THINKING=1          # 0 pour réactiver le raisonnement de Qwen (plus lent)
-TDR_LLM_OUTPUT_TOKENS=4096          # taille maximale de la réponse
-TDR_LLM_TIMEOUT_SECONDS=300
-TDR_LLM_REFERENCE_MAX_CHARS=14000   # texte de référence envoyé au LLM
-TDR_LLM_CANDIDATE_MAX_CHARS=20000   # texte du TDR envoyé au LLM
-TDR_LLM_CACHE_SIZE=256              # verdicts gardés en mémoire
-```
+Messages au démarrage :
+- `Pas de texte exploitable (PDF scanné sans fichier ….ocr.txt), document ignoré` : le PDF est scanné et son `.ocr.txt` manque.
+- `Doublon exact de A, ignoré : B` : B a le même texte que A ; il n'est pas indexé (on peut le supprimer).
 
-Paramètres de recherche :
-
-```dotenv
-SIMILARITY_LEXICAL_WEIGHT=0.30
-SIMILARITY_SEMANTIC_WEIGHT=0.70
-SIMILARITY_REFERENCE_TOP_K=10
-SIMILARITY_PASSAGE_TOP_K=5
-```
-
----
-
-## Commandes utiles
-
-Toutes depuis le dossier `frontend/`, environnement activé.
-
-| Commande | Rôle |
-|---|---|
-| `python manage.py migrate` | Créer ou mettre à jour les tables |
-| `python manage.py prepare_reference_index` | Indexer la base documentaire sans démarrer l'API (`--force` pour tout recalculer) |
-| `python manage.py promote_user <nom>` | Donner le rôle Administrateur à un compte |
-| `python manage.py purge_analyses 170 --user <nom>` | Simuler la suppression des 170 analyses les plus anciennes ; ajouter `--confirm` pour supprimer réellement |
-
-**Ajouter un document à la base** : le copier dans `donnees/documents/`, puis redémarrer l'API. Seul ce document est calculé.
-
-**Ajouter un PDF scanné** : produire son texte par OCR en français et l'enregistrer à côté du PDF sous `<nom du PDF>.ocr.txt`. Exemple avec [Tesseract](https://github.com/UB-Mannheim/tesseract/wiki) (langue française installée) et les outils [Poppler](https://github.com/oschwartz10612/poppler-windows) :
+**Produire le texte OCR d'un PDF scanné** avec [Tesseract](https://github.com/UB-Mannheim/tesseract/wiki) (installer la langue **French**) et [Poppler pour Windows](https://github.com/oschwartz10612/poppler-windows/releases) (ajouter son dossier `bin` au PATH). Depuis la racine du dépôt :
 
 ```powershell
 pdftoppm -r 200 -gray -png "donnees\documents\Mon document.pdf" page
@@ -323,38 +453,117 @@ Get-ChildItem page-*.png | Sort-Object Name | ForEach-Object { tesseract $_.Full
 Remove-Item page-*.png
 ```
 
----
-
-## Dépannage
-
-**`Le service d'analyse a renvoyé une erreur HTTP 404`, avec une page Django dans la réponse**
-Un serveur Django occupe le port 8000 à la place de l'API. `netstat -ano | findstr :8000` donne le numéro du processus ; l'arrêter avec `taskkill /PID <numéro> /F`, puis relancer uvicorn sur le port 8000. Django doit être sur le port 8001.
-
-**`could not connect to server` / erreur de connexion PostgreSQL**
-PostgreSQL n'est pas démarré (Docker Desktop fermé, ou service Windows arrêté), ou les paramètres `POSTGRES_*` de `frontend/.env` sont incorrects.
-
-**Le démarrage de l'API est très long**
-Normal au premier démarrage ou après l'ajout de nombreux documents. Avec `--reload`, ne modifier aucun fichier pendant ce temps, sinon l'API redémarre (les documents déjà calculés restent en cache).
-
-**`Pas de texte exploitable (PDF scanné …)` au démarrage**
-Le PDF n'a pas de texte : ajouter son fichier `.ocr.txt` (voir « Ajouter un PDF scanné »).
-
-**`File is not a zip file` au démarrage**
-Un fichier verrou de Word (`~$…`) traîne dans `donnees/documents/`. Fermer Word et relancer l'API.
-
-**La vérification d'un TDR échoue (erreur 503) ou est lente**
-Vérifier `TDR_LLM_BASE_URL`, `TDR_LLM_MODEL`, `TDR_LLM_API_KEY` et l'accès réseau au serveur. Si c'est lent, consulter « Détail du temps d'analyse » : un « raisonnement caché » élevé signifie que le serveur ignore la désactivation du raisonnement (à couper côté serveur). Un modèle de type MoE (« A3B ») est nettement plus rapide qu'un modèle dense.
-
-**Pylance (VS Code) ne trouve pas `detector.models`**
-Ouvrir la racine du dépôt, sélectionner l'interpréteur du `venv`, puis **Python: Restart Language Server**.
+**Repartir de zéro** (rarement utile) : arrêter l'API, supprimer le dossier `modeles\.cache_passages\`, puis lancer `python manage.py prepare_reference_index --force` depuis `frontend\` et redémarrer l'API (compter à nouveau 20 à 25 minutes).
 
 ---
 
-## Sécurité
+## 7. Où sont stockées les données
 
-- Ne jamais committer `frontend/.env`, les mots de passe, clés API ou jetons. Si un secret a été publié, le révoquer : le retirer dans un commit ne l'efface pas de l'historique Git.
-- Les documents de `donnees/documents/` sont exclus de Git (certains sont marqués confidentiels) : ils se transmettent hors du dépôt.
-- Utiliser une valeur sécurisée pour `DJANGO_SECRET_KEY` et `DJANGO_DEBUG=False` hors développement.
+| Donnée | Emplacement | Dans Git ? |
+|---|---|---|
+| Documents de référence | `donnees\documents\` | Non (transmis à part) |
+| Liste des documents attendus | `donnees\LISTE_DOCUMENTS.md` | Oui |
+| Jeu de démonstration | `donnees\_archive_synthetique\` | Oui |
+| Texte extrait des documents, comptes, analyses et résultats | Base PostgreSQL `detecteur_plagiat` | Non |
+| Fichiers déposés dans l'interface | `frontend\media\documents\` | Non |
+| Modèle d'embeddings | `modeles\paraphrase-multilingual-MiniLM-L12-v2\` | Non (téléchargé) |
+| Calculs en cache (1 fichier par document) | `modeles\.cache_passages\` | Non |
+| Configuration et secrets | `frontend\.env` | Non |
+
+**Installer sans Internet** : copier depuis un poste déjà installé le dossier `modeles\paraphrase-multilingual-MiniLM-L12-v2\` (et éventuellement `modeles\.cache_passages\` pour éviter les 20 minutes de calcul), au même emplacement. L'installation des bibliothèques (étape 3) nécessite tout de même Internet.
+
+---
+
+## 8. Mettre à jour le projet
+
+Quand une nouvelle version est publiée sur la branche :
+
+```powershell
+cd $HOME\Desktop\detecteur_de_plagiat
+.\venv\Scripts\Activate.ps1
+git pull
+pip install -r requirements.txt
+cd frontend
+python manage.py migrate
+cd ..
+```
+
+Puis redémarrer l'API et l'interface (section 4). Les fichiers `frontend\.env` et `donnees\documents\` ne sont jamais modifiés par `git pull`.
+
+---
+
+## 9. Fonctionnement des analyses
+
+### Vérification des TDR (mode « Doublon »)
+
+1. Le moteur classe tous les documents de la base : TF-IDF sur les documents (30 %) et similarité sémantique sur des segments de 450 caractères (70 %).
+2. Le document le mieux classé est transmis au LLM ; pour un long rapport, seuls son début et ses passages les plus proches du TDR sont envoyés (≈ 14 000 caractères, réglable par `TDR_LLM_REFERENCE_MAX_CHARS`).
+3. Le LLM compare l'objet, les objectifs, les activités, la zone, la population cible, la période, la méthodologie et les livrables.
+4. Une correspondance n'est retenue que si au moins deux phrases du document de référence sont citées et vérifiées mot pour mot. Sinon, l'analyse est déclarée insuffisante (HTTP 422). Si le LLM est indisponible : HTTP 503.
+
+Résultats possibles : **correspondance forte**, **correspondance partielle**, **aucune correspondance**. Pour les deux premiers, un **niveau de confiance sur 5** est calculé à partir de l'avis du modèle, des extraits vérifiés, de la proximité sémantique et de l'écart avec le deuxième document.
+
+Le raisonnement (« thinking ») de Qwen est désactivé par défaut (`TDR_LLM_DISABLE_THINKING=1`) pour accélérer l'analyse, et un verdict déjà obtenu pour le même TDR est réutilisé.
+
+### Analyse des rapports (mode « Plagiat »)
+
+Les rapports d'un même registre partagent des formulations types : une similarité brute les rapprocherait tous. Le moteur utilise une **similarité relative au corpus** : pour chaque passage du rapport, seule la proximité avec la référence **au-delà** de sa proximité habituelle avec le reste de la base est comptée. Les formulations communes ne pèsent plus ; un contenu propre à la référence est détecté même reformulé. Score hybride : 30 % lexical + 70 % sémantique.
+
+Seuil par défaut : **10 %**. La page de résultat présente un seul document similaire, les passages repris et une explication courte (copie quasi littérale ou paraphrase).
+
+---
+
+## 10. Commandes utiles
+
+Depuis le dossier `frontend\`, environnement activé :
+
+| Commande | Rôle |
+|---|---|
+| `python manage.py migrate` | Créer ou mettre à jour les tables |
+| `python manage.py promote_user <nom>` | Donner le rôle Administrateur à un compte |
+| `python manage.py prepare_reference_index` | Indexer la base documentaire sans démarrer l'API (`--force` pour tout recalculer) |
+| `python manage.py purge_analyses 170 --user <nom>` | Simuler la suppression des 170 analyses les plus anciennes de ce compte |
+| `python manage.py purge_analyses 170 --user <nom> --confirm` | Les supprimer réellement (définitif) |
+
+Depuis la racine du dépôt :
+
+| Commande | Rôle |
+|---|---|
+| `uvicorn api.app:app --port 8000` | Démarrer l'API |
+| `uvicorn api.app:app --reload --port 8000` | Démarrer l'API en mode développement (redémarre à chaque modification de code) |
+| `python -m pytest tests -q` | Lancer les tests automatiques |
+| `docker compose up -d` / `docker compose down` | Démarrer / arrêter PostgreSQL (solution Docker) |
+
+---
+
+## 11. Dépannage
+
+| Symptôme | Cause | Solution |
+|---|---|---|
+| `python` n'est pas reconnu | Python absent du PATH | Réinstaller Python en cochant « Add python.exe to PATH », rouvrir PowerShell |
+| « L'exécution de scripts est désactivée » | Politique PowerShell | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` |
+| `could not connect to server` / `password authentication failed` | PostgreSQL arrêté ou mauvais paramètres | Démarrer PostgreSQL (ou Docker Desktop) ; vérifier `POSTGRES_*` dans `frontend\.env` |
+| `database "detecteur_plagiat" does not exist` | Base non créée | Refaire l'étape 4 |
+| `Le service d'analyse a renvoyé une erreur HTTP 404` avec une page Django | L'interface tourne sur le port 8000 à la place de l'API | `netstat -ano \| findstr :8000` pour trouver le processus, `taskkill /PID <numéro> /F`, puis relancer l'API sur 8000 et l'interface sur 8001 |
+| Erreur de connexion à `127.0.0.1:8000` lors d'une analyse | L'API n'est pas démarrée ou pas encore prête | Démarrer l'API et attendre `Application startup complete` |
+| Démarrage de l'API très long | Premier démarrage ou nombreux documents ajoutés | Normal (20 à 25 min pour 104 documents) ; ne pas fermer la fenêtre |
+| L'API redémarre seule pendant le calcul | Lancée avec `--reload` et un fichier a été modifié | Lancer sans `--reload` pour un premier démarrage ; les documents déjà calculés restent en cache |
+| `Pas de texte exploitable (PDF scanné …)` | PDF scanné sans son `.ocr.txt` | Ajouter le fichier OCR (section 6) |
+| `File is not a zip file` | Fichier temporaire Word `~$…` dans `donnees\documents\` | Fermer Word, supprimer le fichier `~$…`, relancer |
+| Nombre de documents indexés inférieur à 104 | Fichiers manquants | Comparer `donnees\documents\` avec `donnees\LISTE_DOCUMENTS.md` |
+| Vérification de TDR en erreur 503 | Serveur LLM inaccessible ou mauvaise configuration | Vérifier `TDR_LLM_BASE_URL`, `TDR_LLM_MODEL`, `TDR_LLM_API_KEY` et l'accès réseau |
+| Vérification de TDR lente | Génération du LLM | Consulter « Détail du temps d'analyse » ; un « raisonnement caché » élevé signifie que le serveur ignore la désactivation du raisonnement. Un modèle MoE (« A3B ») est plus rapide qu'un modèle dense |
+| Téléchargement du modèle refusé | Accès à Hugging Face bloqué | Renseigner `HF_TOKEN`, ou copier le dossier du modèle depuis un autre poste (section 7) |
+| L'e-mail de réinitialisation n'arrive pas | Pas de serveur SMTP configuré | En local, utiliser `EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend` : le lien s'affiche dans la fenêtre de l'interface |
+| Pylance (VS Code) ne trouve pas `detector.models` | Mauvais interpréteur | Ouvrir la racine du dépôt, choisir l'interpréteur du `venv`, puis « Python: Restart Language Server » |
+
+---
+
+## 12. Sécurité
+
+- Ne jamais committer ni partager `frontend\.env` (mots de passe, clés API). Si un secret a été publié, le révoquer : le retirer dans un commit ne l'efface pas de l'historique Git.
+- Les documents de `donnees\documents\` sont exclus de Git (certains sont marqués confidentiels) : les transmettre uniquement par un canal interne.
+- Hors utilisation locale : `DJANGO_DEBUG=False`, une `DJANGO_SECRET_KEY` longue et secrète, et des `DJANGO_ALLOWED_HOSTS` adaptés.
 - Ne laisser que des valeurs fictives dans `.env.example`.
 
 ## Branche de développement
