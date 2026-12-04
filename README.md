@@ -210,36 +210,56 @@ Copy-Item frontend\.env.example frontend\.env
 notepad frontend\.env
 ```
 
-Modifier les valeurs indiquées ci-dessous, enregistrer (Ctrl+S) et fermer le Bloc-notes. Le fichier final doit se trouver exactement ici : `detecteur_de_plagiat\frontend\.env`.
+Le fichier commence par **13 lignes obligatoires**. C'est exactement la configuration utilisée par l'équipe, secrets retirés : seules **3 valeurs** sont à compléter. Tout le reste du fichier (partie « FACULTATIF ») est en commentaire et peut être ignoré.
 
-| Variable | Valeur à mettre | Rôle |
+Après modification, la partie obligatoire doit ressembler à ceci :
+
+```dotenv
+# Django (interface web)
+DJANGO_SECRET_KEY=une-longue-chaine-aleatoire        ← À COMPLÉTER
+DJANGO_DEBUG=True
+DJANGO_ALLOWED_HOSTS=127.0.0.1,localhost
+
+# Base de données PostgreSQL (étape 4 du README)
+POSTGRES_DB=detecteur_plagiat
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=mot-de-passe-postgresql             ← À COMPLÉTER
+POSTGRES_HOST=127.0.0.1
+POSTGRES_PORT=5432
+
+# Adresse de l'API d'analyse (ne pas changer)
+FASTAPI_URL=http://127.0.0.1:8000
+
+# Modèle Qwen du serveur Elite IT (Open WebUI).
+TDR_LLM_PROVIDER=openai_compatible
+TDR_LLM_BASE_URL=https://elite-it.taild986eb.ts.net/api
+TDR_LLM_MODEL=qwen3.8-27b
+TDR_LLM_API_KEY=sk-votre-cle-personnelle             ← À COMPLÉTER (étape 5.b)
+```
+
+(Ne pas recopier les mentions « ← À COMPLÉTER » : elles indiquent seulement les lignes à modifier. Pas d'espace ni de guillemets autour des valeurs.)
+
+| Variable | Valeur | Rôle |
 |---|---|---|
-| `DJANGO_SECRET_KEY` | une longue chaîne aléatoire (ex. 50 caractères mélangés) | clé de sécurité de Django |
-| `DJANGO_DEBUG` | `True` (utilisation locale) | mode développement |
+| `DJANGO_SECRET_KEY` | **à compléter** : une chaîne aléatoire (lettres et chiffres, 30 caractères ou plus) | clé de sécurité de Django |
+| `DJANGO_DEBUG` | `True` | mode développement (utilisation locale) |
 | `DJANGO_ALLOWED_HOSTS` | `127.0.0.1,localhost` | adresses autorisées |
 | `POSTGRES_DB` | `detecteur_plagiat` | nom de la base créée à l'étape 4 |
 | `POSTGRES_USER` | `postgres` | utilisateur PostgreSQL |
-| `POSTGRES_PASSWORD` | le mot de passe de l'étape 1.c (ou `postgres` avec Docker) | mot de passe PostgreSQL |
+| `POSTGRES_PASSWORD` | **à compléter** : le mot de passe choisi à l'étape 1.c (`postgres` avec Docker) | mot de passe PostgreSQL |
 | `POSTGRES_HOST` / `POSTGRES_PORT` | `127.0.0.1` / `5432` | emplacement de PostgreSQL |
 | `FASTAPI_URL` | `http://127.0.0.1:8000` | adresse de l'API (ne pas changer) |
-| `PUBLIC_APP_URL` | `http://127.0.0.1:8001` | adresse de l'interface, utilisée dans les liens des e-mails |
 | `TDR_LLM_PROVIDER` | `openai_compatible` | type de serveur LLM (ne pas changer) |
-| `TDR_LLM_BASE_URL` | `https://elite-it.taild986eb.ts.net/api` | serveur LLM (avec `/api` à la fin) |
-| `TDR_LLM_MODEL` | `qwen3.8-27b` | modèle utilisé |
-| `TDR_LLM_API_KEY` | **votre** clé, créée à l'étape 5.b (commence par `sk-`) | authentification au serveur LLM |
-| `EMAIL_BACKEND` | `django.core.mail.backends.console.EmailBackend` pour un usage local | voir ci-dessous |
+| `TDR_LLM_BASE_URL` | `https://elite-it.taild986eb.ts.net/api` | serveur Qwen d'Elite IT (ne pas changer) |
+| `TDR_LLM_MODEL` | `qwen3.8-27b` | modèle utilisé (ne pas changer) |
+| `TDR_LLM_API_KEY` | **à compléter** : votre clé personnelle, créée à l'étape 5.b (commence par `sk-`) | authentification au serveur LLM |
 
-Les autres variables peuvent garder leur valeur :
-- `SIMILARITY_MODEL_NAME`, `SIMILARITY_MODEL_DIR` : nom et dossier du modèle d'embeddings ;
-- `SIMILARITY_*_WEIGHT`, `SIMILARITY_*_TOP_K` : réglages de la recherche ;
-- `HF_TOKEN` : facultatif, uniquement si le téléchargement du modèle est refusé ;
-- `TDR_LLM_TIMEOUT_SECONDS`, `TDR_LLM_DISABLE_THINKING`, `TDR_LLM_OUTPUT_TOKENS`, `TDR_LLM_REFERENCE_MAX_CHARS`, `TDR_LLM_CANDIDATE_MAX_CHARS`, `TDR_LLM_CACHE_SIZE` : réglages du LLM (voir [section 9](#9-fonctionnement-des-analyses)) ;
-- `TESSERACT_CMD` : chemin complet de `tesseract.exe`, à renseigner **seulement** si Tesseract n'est pas installé dans `C:\Program Files\Tesseract-OCR` (exemple : `TESSERACT_CMD=D:\Outils\Tesseract-OCR\tesseract.exe`) ;
-- `OCR_LANG` (`fra`) et `OCR_DPI` (`200`) : langue et résolution de l'OCR ;
-- `EMAIL_*`, `DEFAULT_FROM_EMAIL` : envoi réel des e-mails par un serveur SMTP ;
-- `ALLOW_ADMIN_BOOTSTRAP` : `False` (récupération d'un accès administrateur hors mode développement).
+La clé API se crée à l'étape suivante (5.b) : on peut laisser `TDR_LLM_API_KEY` vide pour l'instant, enregistrer (Ctrl+S) et y revenir.
 
-**À propos des e-mails** : l'interface envoie un e-mail pour réinitialiser un mot de passe. Avec `EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend`, aucun e-mail n'est envoyé : son contenu s'affiche dans la fenêtre PowerShell de l'interface (étape 10). Pour un envoi réel, garder le backend SMTP et renseigner les variables `EMAIL_*`.
+**Partie « FACULTATIF »** (en commentaire, avec un `#` au début de chaque ligne) : les valeurs indiquées sont celles utilisées par défaut. Pour en changer une, retirer le `#` et modifier la valeur. Les plus utiles :
+- `EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend` : affiche les e-mails de réinitialisation de mot de passe dans la fenêtre de l'interface, au lieu de les envoyer (sans cette ligne, un serveur SMTP doit être configuré avec les variables `EMAIL_*`) ;
+- `TESSERACT_CMD` : chemin de `tesseract.exe`, seulement si Tesseract n'est pas installé dans `C:\Program Files\Tesseract-OCR` ;
+- `TDR_LLM_*`, `SIMILARITY_*`, `OCR_*` : réglages avancés du LLM, de la recherche et de l'OCR (voir [section 9](#9-fonctionnement-des-analyses)).
 
 **Ce fichier contient des secrets : il est exclu de Git et ne doit jamais être envoyé, copié dans un e-mail ni publié.**
 
