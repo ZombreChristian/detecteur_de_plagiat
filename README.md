@@ -41,7 +41,7 @@ Rassembler les éléments suivants **avant** de commencer l'installation :
 | Des droits d'installation | Pour installer Python, Git, PostgreSQL et Tesseract (OCR) | Service informatique si besoin |
 | Une connexion Internet | Nécessaire à l'installation (bibliothèques Python) et au **premier démarrage** (téléchargement du modèle d'embeddings) | — |
 | **Les documents** | Le fichier **`documents_TDRDOC-SCAN.zip`** (≈ 320 Mo) : 104 PDF + 10 fichiers `.ocr.txt`. À défaut, les 104 PDF seuls suffisent : l'application refait l'OCR des PDF scannés (étape 1.d). **Ils ne sont pas dans Git** car certains documents sont confidentiels. Liste complète : [`donnees/LISTE_DOCUMENTS.md`](donnees/LISTE_DOCUMENTS.md) | L'équipe projet (clé USB, dossier partagé…) |
-| **L'accès au serveur LLM** | L'adresse du serveur (`…/api`), le nom du modèle Qwen et la clé API | L'équipe projet |
+| **Un compte sur le serveur LLM** | Le serveur Qwen d'Elite IT (https://elite-it.taild986eb.ts.net). Chacun crée son compte et sa propre clé API : voir l'étape 5.b | Soi-même, en quelques minutes |
 
 Sans le dossier des documents, on peut tout de même installer et tester l'application avec le **jeu de démonstration** fourni dans le dépôt (voir étape 6, option B).
 Sans accès au LLM, le contrôle des rapports (plagiat) fonctionne, mais pas la vérification des TDR.
@@ -81,6 +81,7 @@ detecteur_de_plagiat\                    ← racine du dépôt (créée par git 
 ├── modeles\
 │   ├── paraphrase-multilingual-MiniLM-L12-v2\  ← modèle d'embeddings               [téléchargé au 1er démarrage]
 │   └── .cache_passages\                 ← calculs mis en cache (1 fichier par document) [créé automatiquement]
+├── scripts\test_connexion_llm.py       ← test de connexion au serveur LLM           [Git]
 ├── tests\                               ← tests automatiques                         [Git]
 ├── venv\                                ← environnement Python                       [à créer, étape 3]
 ├── docker-compose.yml                   ← PostgreSQL via Docker (option)             [Git]
@@ -223,9 +224,9 @@ Modifier les valeurs indiquées ci-dessous, enregistrer (Ctrl+S) et fermer le Bl
 | `FASTAPI_URL` | `http://127.0.0.1:8000` | adresse de l'API (ne pas changer) |
 | `PUBLIC_APP_URL` | `http://127.0.0.1:8001` | adresse de l'interface, utilisée dans les liens des e-mails |
 | `TDR_LLM_PROVIDER` | `openai_compatible` | type de serveur LLM (ne pas changer) |
-| `TDR_LLM_BASE_URL` | adresse fournie par l'équipe, se terminant par `/api` | serveur LLM |
-| `TDR_LLM_MODEL` | nom du modèle Qwen fourni par l'équipe | modèle utilisé |
-| `TDR_LLM_API_KEY` | clé fournie par l'équipe | authentification au serveur LLM |
+| `TDR_LLM_BASE_URL` | `https://elite-it.taild986eb.ts.net/api` | serveur LLM (avec `/api` à la fin) |
+| `TDR_LLM_MODEL` | `qwen3.8-27b` | modèle utilisé |
+| `TDR_LLM_API_KEY` | **votre** clé, créée à l'étape 5.b (commence par `sk-`) | authentification au serveur LLM |
 | `EMAIL_BACKEND` | `django.core.mail.backends.console.EmailBackend` pour un usage local | voir ci-dessous |
 
 Les autres variables peuvent garder leur valeur :
@@ -241,6 +242,68 @@ Les autres variables peuvent garder leur valeur :
 **À propos des e-mails** : l'interface envoie un e-mail pour réinitialiser un mot de passe. Avec `EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend`, aucun e-mail n'est envoyé : son contenu s'affiche dans la fenêtre PowerShell de l'interface (étape 10). Pour un envoi réel, garder le backend SMTP et renseigner les variables `EMAIL_*`.
 
 **Ce fichier contient des secrets : il est exclu de Git et ne doit jamais être envoyé, copié dans un e-mail ni publié.**
+
+### Étape 5.b — Se connecter au modèle Qwen (serveur Elite IT) et créer sa clé API
+
+La vérification des TDR utilise le modèle **Qwen** hébergé par Elite IT sur un serveur **Open WebUI**. Chaque personne utilise **son propre compte et sa propre clé API** : ne jamais partager sa clé.
+
+**1. Créer son compte**
+1. Ouvrir dans un navigateur : **https://elite-it.taild986eb.ts.net/**
+2. Cliquer sur **« S'inscrire »** (ou « Sign up »), puis saisir son nom, son adresse e-mail et un mot de passe.
+3. Se connecter. Si le message « compte en attente d'activation » s'affiche, l'administrateur du serveur doit d'abord valider le compte : le contacter, puis se reconnecter après validation.
+
+**2. Vérifier que le modèle est disponible**
+Dans la page de discussion, ouvrir la liste des modèles en haut de l'écran : **`qwen3.8-27b`** doit y figurer. On peut lui poser une question pour vérifier qu'il répond.
+
+**3. Créer sa clé API**
+1. Cliquer sur son **nom** ou son **avatar** (en bas à gauche, ou en haut à droite selon la version).
+2. Ouvrir **Paramètres** (Settings), puis l'onglet **Compte** (Account).
+3. Dans la partie **Clés API** (API Keys), cliquer sur **Afficher** puis sur **Créer une nouvelle clé secrète** (Create new secret key).
+4. **Copier** la clé : elle commence par `sk-`.
+
+Si la partie « Clés API » n'apparaît pas, la création de clés n'est pas activée pour votre compte : demander à l'administrateur du serveur de l'autoriser.
+
+**4. Mettre la clé dans la configuration**
+Ouvrir `frontend\.env` (`notepad frontend\.env`) et renseigner :
+
+```dotenv
+TDR_LLM_PROVIDER=openai_compatible
+TDR_LLM_BASE_URL=https://elite-it.taild986eb.ts.net/api
+TDR_LLM_MODEL=qwen3.8-27b
+TDR_LLM_API_KEY=sk-...votre clé...
+```
+
+Attention : l'adresse se termine par **`/api`** (et non par `/` seul). Ne pas mettre d'espace ni de guillemets autour des valeurs.
+
+**5. Tester la connexion**
+Depuis la racine du dépôt, environnement activé :
+
+```powershell
+python scripts\test_connexion_llm.py
+```
+
+Résultat attendu :
+
+```
+Serveur : https://elite-it.taild986eb.ts.net/api
+Modèle  : qwen3.8-27b
+Clé     : sk-xx… (35 caractères)
+Modèles disponibles : …, qwen3.8-27b, …
+Réponse du modèle : 'Connexion réussie.' (… s)
+SUCCÈS : la connexion au LLM fonctionne.
+```
+
+En cas d'échec, le script indique la cause :
+
+| Message | Cause | Solution |
+|---|---|---|
+| `Error code: 401` | Clé API invalide ou mal copiée | Recréer une clé (point 3) et la recopier entièrement |
+| `Error code: 403` | Compte en attente ou clés API non autorisées | Contacter l'administrateur du serveur |
+| `Error code: 404` ou `Expecting value` | Adresse incorrecte | Vérifier que `TDR_LLM_BASE_URL` se termine par `/api` |
+| `le modèle « … » n'existe pas sur ce serveur` | Nom de modèle incorrect | Recopier exactement un des noms affichés dans `TDR_LLM_MODEL` |
+| `Connection error` / délai dépassé | Serveur inaccessible | Vérifier l'accès Internet ; ouvrir l'adresse du serveur dans un navigateur ; contacter l'administrateur si le site ne s'ouvre pas |
+
+**Sécurité de la clé** : elle permet d'utiliser le serveur à votre nom. Elle ne doit figurer que dans `frontend\.env` (exclu de Git). Ne jamais la coller dans un e-mail, un message ou un fichier du projet. En cas de doute, la supprimer dans Open WebUI (Paramètres → Compte → Clés API) et en créer une nouvelle.
 
 ### Étape 6 — Mettre en place la base documentaire
 
@@ -551,6 +614,7 @@ Depuis la racine du dépôt :
 |---|---|
 | `uvicorn api.app:app --port 8000` | Démarrer l'API |
 | `uvicorn api.app:app --reload --port 8000` | Démarrer l'API en mode développement (redémarre à chaque modification de code) |
+| `python scripts\test_connexion_llm.py` | Tester la connexion au serveur LLM (clé, adresse, modèle) |
 | `python -m pytest tests -q` | Lancer les tests automatiques |
 | `docker compose up -d` / `docker compose down` | Démarrer / arrêter PostgreSQL (solution Docker) |
 
@@ -575,7 +639,7 @@ Depuis la racine du dépôt :
 | `File is not a zip file` | Fichier temporaire Word `~$…` dans `donnees\documents\` | Fermer Word, supprimer le fichier `~$…`, relancer |
 | Nombre de documents indexés inférieur à 104 | Fichiers manquants, ou PDF scannés non lus (OCR impossible) | Comparer `donnees\documents\` avec `donnees\LISTE_DOCUMENTS.md` ; vérifier les messages `OCR impossible` |
 | Fichiers dans `donnees\documents\documents\` | Zip décompressé dans le mauvais dossier | Déplacer les fichiers d'un niveau vers le haut, dans `donnees\documents\` |
-| Vérification de TDR en erreur 503 | Serveur LLM inaccessible ou mauvaise configuration | Vérifier `TDR_LLM_BASE_URL`, `TDR_LLM_MODEL`, `TDR_LLM_API_KEY` et l'accès réseau |
+| Vérification de TDR en erreur 503 | Serveur LLM inaccessible ou mauvaise configuration | Lancer `python scripts\test_connexion_llm.py` : il indique la cause (clé, adresse, modèle). Voir l'étape 5.b |
 | Vérification de TDR lente | Génération du LLM | Consulter « Détail du temps d'analyse » ; un « raisonnement caché » élevé signifie que le serveur ignore la désactivation du raisonnement. Un modèle MoE (« A3B ») est plus rapide qu'un modèle dense |
 | Téléchargement du modèle refusé | Accès à Hugging Face bloqué | Renseigner `HF_TOKEN`, ou copier le dossier du modèle depuis un autre poste (section 7) |
 | L'e-mail de réinitialisation n'arrive pas | Pas de serveur SMTP configuré | En local, utiliser `EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend` : le lien s'affiche dans la fenêtre de l'interface |

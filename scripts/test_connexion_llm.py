@@ -1,0 +1,81 @@
+"""Teste la connexion au serveur LLM (Qwen) avec les paramètres de frontend/.env.
+
+Utilisation, depuis la racine du dépôt, environnement activé :
+    python scripts/test_connexion_llm.py
+
+La clé API est lue dans frontend/.env : elle n'est jamais écrite dans ce script.
+"""
+import os
+import sys
+import time
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+ROOT = Path(__file__).resolve().parents[1]
+ENV_FILE = ROOT / "frontend" / ".env"
+
+
+def main() -> int:
+    if not ENV_FILE.is_file():
+        print(f"ÉCHEC : fichier de configuration introuvable : {ENV_FILE}")
+        print("Créez-le avec : Copy-Item frontend\\.env.example frontend\\.env")
+        return 1
+    load_dotenv(ENV_FILE)
+
+    base_url = os.getenv("TDR_LLM_BASE_URL", "").strip().rstrip("/")
+    model = os.getenv("TDR_LLM_MODEL", "").strip()
+    api_key = os.getenv("TDR_LLM_API_KEY", "").strip()
+
+    missing = [
+        name for name, value in (
+            ("TDR_LLM_BASE_URL", base_url),
+            ("TDR_LLM_MODEL", model),
+            ("TDR_LLM_API_KEY", api_key),
+        ) if not value
+    ]
+    if missing:
+        print("ÉCHEC : à renseigner dans frontend\\.env : " + ", ".join(missing))
+        return 1
+
+    print(f"Serveur : {base_url}")
+    print(f"Modèle  : {model}")
+    print(f"Clé     : {api_key[:5]}… ({len(api_key)} caractères)")
+
+    from openai import OpenAI
+
+    client = OpenAI(base_url=base_url, api_key=api_key, timeout=120, max_retries=0)
+
+    try:
+        available = [m.id for m in client.models.list().data]
+    except Exception as exc:
+        print(f"\nÉCHEC à la lecture de la liste des modèles : {exc}")
+        print("→ Vérifiez l'adresse (elle doit se terminer par /api) et la clé API.")
+        return 1
+    print(f"Modèles disponibles : {', '.join(available) or 'aucun'}")
+    if model not in available:
+        print(f"\nÉCHEC : le modèle « {model} » n'existe pas sur ce serveur.")
+        print("→ Recopiez exactement un des noms ci-dessus dans TDR_LLM_MODEL.")
+        return 1
+
+    started = time.perf_counter()
+    try:
+        response = client.chat.completions.create(
+            model=model,
+            messages=[{"role": "user", "content": "Réponds uniquement : Connexion réussie."}],
+            temperature=0,
+            max_tokens=50,
+            extra_body={"chat_template_kwargs": {"enable_thinking": False}, "think": False},
+        )
+    except Exception as exc:
+        print(f"\nÉCHEC lors de l'appel au modèle : {exc}")
+        return 1
+    answer = (response.choices[0].message.content or "").strip()
+    print(f"\nRéponse du modèle : {answer!r} ({time.perf_counter() - started:.1f} s)")
+    print("SUCCÈS : la connexion au LLM fonctionne." if answer else
+          "ATTENTION : le modèle a répondu sans texte (raisonnement non désactivé côté serveur ?).")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
