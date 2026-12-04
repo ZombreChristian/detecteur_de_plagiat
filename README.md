@@ -38,9 +38,9 @@ Rassembler les éléments suivants **avant** de commencer l'installation :
 | Élément | Détail | Où l'obtenir |
 |---|---|---|
 | Un PC sous Windows 10 ou 11 | 8 Go de mémoire vive conseillés, **6 Go d'espace disque libre** (environnement Python ≈ 4 Go, documents ≈ 350 Mo, modèle ≈ 500 Mo, caches ≈ 200 Mo) | — |
-| Des droits d'installation | Pour installer Python, Git et PostgreSQL | Service informatique si besoin |
+| Des droits d'installation | Pour installer Python, Git, PostgreSQL et Tesseract (OCR) | Service informatique si besoin |
 | Une connexion Internet | Nécessaire à l'installation (bibliothèques Python) et au **premier démarrage** (téléchargement du modèle d'embeddings) | — |
-| **Le dossier des documents** | 114 fichiers (104 PDF + 10 fichiers `.ocr.txt`), ≈ 350 Mo. **Il n'est pas dans Git** car certains documents sont confidentiels. La liste complète est dans [`donnees/LISTE_DOCUMENTS.md`](donnees/LISTE_DOCUMENTS.md) | L'équipe projet (clé USB, dossier partagé…) |
+| **Les documents** | Le fichier **`documents_TDRDOC-SCAN.zip`** (≈ 320 Mo) : 104 PDF + 10 fichiers `.ocr.txt`. À défaut, les 104 PDF seuls suffisent : l'application refait l'OCR des PDF scannés (étape 1.d). **Ils ne sont pas dans Git** car certains documents sont confidentiels. Liste complète : [`donnees/LISTE_DOCUMENTS.md`](donnees/LISTE_DOCUMENTS.md) | L'équipe projet (clé USB, dossier partagé…) |
 | **L'accès au serveur LLM** | L'adresse du serveur (`…/api`), le nom du modèle Qwen et la clé API | L'équipe projet |
 
 Sans le dossier des documents, on peut tout de même installer et tester l'application avec le **jeu de démonstration** fourni dans le dépôt (voir étape 6, option B).
@@ -69,10 +69,11 @@ detecteur_de_plagiat\                    ← racine du dépôt (créée par git 
 │   └── media\documents\                 ← fichiers déposés dans l'interface         [créé automatiquement]
 ├── src\                                 ← moteurs d'analyse                          [Git]
 │   ├── indexing\reference_index.py      ← indexation de la base documentaire
+│   ├── extraction\ocr.py                ← OCR des PDF scannés (Tesseract)
 │   ├── tdr_rag\independent_engine.py    ← vérification des TDR (LLM)
 │   └── similarity\relative_similarity.py← détection de plagiat des rapports
 ├── donnees\
-│   ├── documents\                       ← LA BASE DOCUMENTAIRE (104 PDF + 10 .ocr.txt) [à copier, étape 6]
+│   ├── documents\                       ← LA BASE DOCUMENTAIRE (104 PDF + 10 .ocr.txt) [à décompresser, étape 6]
 │   ├── LISTE_DOCUMENTS.md               ← liste des fichiers attendus dans documents\  [Git]
 │   └── _archive_synthetique\            ← ancien corpus généré = jeu de démonstration  [Git]
 │       ├── TDR\                         ← 60 TDR fictifs (.docx)
@@ -114,6 +115,14 @@ Dans les exemples, le projet est installé sur le Bureau : `C:\Users\<votre nom>
   - à la fin, décocher « Stack Builder » (inutile).
 - **Solution 2 : Docker Desktop.** Installer Docker Desktop depuis https://www.docker.com/products/docker-desktop/ et le lancer. La base sera créée à l'étape 4.
 
+**1.d — Tesseract OCR (lecture des PDF scannés)**
+
+Certains documents sont des PDF scannés : des images de pages, sans texte. Tesseract permet à l'application de lire leur texte (OCR). Il est **indispensable** si vous n'avez reçu que les PDF (sans les fichiers `.ocr.txt`), et pour analyser un TDR ou un rapport scanné déposé dans l'interface. Il est recommandé dans tous les cas.
+
+1. Télécharger l'installateur Windows sur https://github.com/UB-Mannheim/tesseract/wiki (lien « tesseract-ocr-w64-setup-….exe »).
+2. Pendant l'installation, à l'écran « Choose Components », déplier **Additional language data (download)** et cocher **French**. C'est indispensable : sans la langue française, l'OCR est refusé.
+3. Garder le dossier proposé : `C:\Program Files\Tesseract-OCR`. L'application le trouve alors automatiquement (sinon, indiquer le chemin dans `TESSERACT_CMD`, étape 5).
+
 **Vérification** : fermer puis rouvrir PowerShell, puis taper :
 
 ```powershell
@@ -121,7 +130,11 @@ python --version
 git --version
 ```
 
-Résultat attendu : `Python 3.12.x` et `git version 2.x`. Si `python` n'est pas reconnu, réinstaller Python en cochant bien « Add python.exe to PATH ».
+```powershell
+& "C:\Program Files\Tesseract-OCR\tesseract.exe" --list-langs
+```
+
+Résultat attendu : `Python 3.12.x`, `git version 2.x`, et une liste de langues contenant **`fra`**. Si `python` n'est pas reconnu, réinstaller Python en cochant bien « Add python.exe to PATH ». Si `fra` est absent, relancer l'installateur de Tesseract et cocher la langue French.
 
 ### Étape 2 — Télécharger le projet (dépôt Git)
 
@@ -220,6 +233,8 @@ Les autres variables peuvent garder leur valeur :
 - `SIMILARITY_*_WEIGHT`, `SIMILARITY_*_TOP_K` : réglages de la recherche ;
 - `HF_TOKEN` : facultatif, uniquement si le téléchargement du modèle est refusé ;
 - `TDR_LLM_TIMEOUT_SECONDS`, `TDR_LLM_DISABLE_THINKING`, `TDR_LLM_OUTPUT_TOKENS`, `TDR_LLM_REFERENCE_MAX_CHARS`, `TDR_LLM_CANDIDATE_MAX_CHARS`, `TDR_LLM_CACHE_SIZE` : réglages du LLM (voir [section 9](#9-fonctionnement-des-analyses)) ;
+- `TESSERACT_CMD` : chemin complet de `tesseract.exe`, à renseigner **seulement** si Tesseract n'est pas installé dans `C:\Program Files\Tesseract-OCR` (exemple : `TESSERACT_CMD=D:\Outils\Tesseract-OCR\tesseract.exe`) ;
+- `OCR_LANG` (`fra`) et `OCR_DPI` (`200`) : langue et résolution de l'OCR ;
 - `EMAIL_*`, `DEFAULT_FROM_EMAIL` : envoi réel des e-mails par un serveur SMTP ;
 - `ALLOW_ADMIN_BOOTSTRAP` : `False` (récupération d'un accès administrateur hors mode développement).
 
@@ -241,16 +256,14 @@ Tous les documents de référence (TDR, rapports d'étude et livrables) vont **e
 
 **Option A — avec les documents réels (utilisation normale)**
 
-1. Récupérer auprès de l'équipe projet le dossier des documents (114 fichiers).
-2. Créer le dossier et y copier **tous** les fichiers reçus (PDF et `.ocr.txt`) :
+1. Récupérer auprès de l'équipe projet le fichier **`documents_TDRDOC-SCAN.zip`** et le copier à la racine du dépôt (dans `detecteur_de_plagiat\`).
+2. Le décompresser dans `donnees\` :
 
    ```powershell
-   New-Item -ItemType Directory -Force donnees\documents
-   Copy-Item "<chemin du dossier reçu>\*" donnees\documents\
+   Expand-Archive documents_TDRDOC-SCAN.zip -DestinationPath donnees\ -Force
    ```
 
-   Exemple, si le dossier reçu est sur une clé USB `E:` : `Copy-Item "E:\documents\*" donnees\documents\`.
-   On peut aussi faire glisser les fichiers avec l'Explorateur Windows.
+   Le zip contient un dossier `documents\` : après décompression, les fichiers se trouvent directement dans `donnees\documents\` (et non dans `donnees\documents\documents\`). On peut aussi faire clic droit sur le zip → « Extraire tout… » → choisir le dossier `donnees`.
 
 3. Vérifier le contenu :
 
@@ -261,10 +274,14 @@ Tous les documents de référence (TDR, rapports d'étude et livrables) vont **e
 
    Si un nombre ne correspond pas, comparer avec [`donnees/LISTE_DOCUMENTS.md`](donnees/LISTE_DOCUMENTS.md), qui liste chaque fichier attendu.
 
+4. Le zip peut ensuite être supprimé (il est de toute façon exclu de Git).
+
+**Si vous n'avez reçu que les PDF** (sans les 10 fichiers `.ocr.txt`) : copier les 104 PDF dans `donnees\documents\`. Au premier démarrage de l'API (étape 8), l'application repère les 10 PDF scannés, en fait l'OCR avec Tesseract (étape 1.d) et crée elle-même les fichiers `.ocr.txt` à côté des PDF. Compter environ **10 à 20 minutes de plus** au premier démarrage (≈ 450 pages scannées). Sans Tesseract, ces 10 documents sont ignorés et le message `OCR impossible` s'affiche.
+
 Règles à respecter dans `donnees\documents\` :
 - **Formats acceptés** : `.pdf` et `.docx`. Les autres fichiers sont ignorés.
 - **Ne pas renommer les fichiers**, même ceux dont le nom contient des caractères étranges (`Ã©`…) : ce sont les noms d'origine.
-- **Fichiers `.ocr.txt`** : chacun contient le texte d'un PDF scanné (un PDF qui n'est qu'une suite d'images). Il doit rester **dans le même dossier** que son PDF et porter **le même nom** suivi de `.ocr.txt`. Exemple : `SNPLL 2021-2025-Scanne_1.pdf` et `SNPLL 2021-2025-Scanne_1.ocr.txt`. Sans lui, le PDF scanné est ignoré.
+- **Fichiers `.ocr.txt`** : chacun contient le texte d'un PDF scanné (un PDF qui n'est qu'une suite d'images). Il doit rester **dans le même dossier** que son PDF et porter **le même nom** suivi de `.ocr.txt`. Exemple : `SNPLL 2021-2025-Scanne_1.pdf` et `SNPLL 2021-2025-Scanne_1.ocr.txt`. S'il manque, l'application le crée automatiquement par OCR (si Tesseract est installé). Ne pas le modifier à la main.
 - **Ne pas y déposer** les documents à contrôler : un TDR ou un rapport à vérifier se dépose dans l'interface, pas dans ce dossier.
 - Fermer Word avant de démarrer l'API : un document ouvert crée un fichier temporaire `~$…`, qui est ignoré mais peut perturber la lecture.
 
@@ -306,7 +323,7 @@ uvicorn api.app:app --port 8000
 
 Au **premier démarrage**, l'API :
 1. télécharge le modèle d'embeddings (≈ 500 Mo) dans `modeles\paraphrase-multilingual-MiniLM-L12-v2\` ;
-2. lit tous les documents de `donnees\documents\` et les enregistre dans PostgreSQL ;
+2. lit tous les documents de `donnees\documents\` et les enregistre dans PostgreSQL ; pour un PDF scanné sans `.ocr.txt`, elle fait l'OCR (message `PDF scanné, OCR en cours (une seule fois)`) ;
 3. découpe chaque document en segments et calcule leurs vecteurs, mis en cache dans `modeles\.cache_passages\`.
 
 Avec les 104 documents réels, cela prend **20 à 25 minutes** (quelques minutes avec le jeu de démonstration). **Ne pas fermer la fenêtre** et attendre ces lignes :
@@ -385,7 +402,7 @@ L'installation est terminée. Le menu **Administration** permet ensuite de crée
 | Historique | Toutes les analyses, avec export Excel et PDF |
 | Administration | Comptes et droits (administrateurs uniquement) |
 
-Formats acceptés pour les documents à contrôler : **.docx** et **.pdf** (un PDF scanné sans texte ne peut pas être analysé).
+Formats acceptés pour les documents à contrôler : **.docx** et **.pdf**. Un PDF scanné est lu par OCR si Tesseract est installé (l'analyse prend alors quelques secondes de plus par page).
 
 ---
 
@@ -422,7 +439,7 @@ Prérequis : base préparée avec l'option A de l'étape 6.
 | N° | Où | Fichier à déposer | Résultat attendu |
 |---|---|---|---|
 | 1 | Vérifier un TDR | `donnees\documents\TDR_Etude_faisabilite_PNA_adressage.pdf` | **Correspondance forte** avec ce TDR ou avec le rapport dont il provient, `Etude de faisabilité PNA.pdf` |
-| 2 | Vérifier un TDR | `donnees\documents\TDR_Etude_PICP_secteur_postal.pdf` (PDF scanné) | **Correspondance forte** avec ce TDR ou avec `Etude PICP.pdf`. Remarque : un PDF scanné **déposé dans l'interface** n'est pas lisible ; ce test fonctionne seulement si l'on dépose une version texte (par exemple le contenu du `.ocr.txt` collé dans un fichier Word) |
+| 2 | Vérifier un TDR | `donnees\documents\TDR_Etude_PICP_secteur_postal.pdf` (PDF scanné) | **Correspondance forte** avec ce TDR ou avec `Etude PICP.pdf`. Ce test vérifie aussi l'OCR du document déposé : il nécessite Tesseract (étape 1.d) |
 | 3 | Nouvelle analyse › Plagiat | `donnees\documents\Rapport REC-REM VF.pdf` | **SIMILAIRE** à 100 % avec lui-même (le rapport est dans la base) : confirme que la chaîne fonctionne |
 | 4 | Nouvelle analyse › Plagiat | un nouveau rapport **absent** de la base | Vrai contrôle de plagiat |
 
@@ -439,18 +456,20 @@ Toutes les modifications se font dans `donnees\documents\`, **API arrêtée**, p
 | **Ajouter un document** | Copier le PDF ou le DOCX dans `donnees\documents\` | Indexe uniquement ce document (quelques secondes à quelques minutes) |
 | **Retirer un document** | Supprimer le fichier du dossier | Le désactive dans la base (il n'est plus utilisé, l'historique est conservé) |
 | **Remplacer un document** | Remplacer le fichier (même nom) | Le réindexe |
-| **Ajouter un PDF scanné** | Copier le PDF, puis son texte OCR sous `<nom du PDF>.ocr.txt` (voir ci-dessous) | Indexe le texte OCR |
+| **Ajouter un PDF scanné** | Copier le PDF (Tesseract doit être installé) | Fait l'OCR, crée `<nom du PDF>.ocr.txt`, puis indexe le texte |
 
 Messages au démarrage :
-- `Pas de texte exploitable (PDF scanné sans fichier ….ocr.txt), document ignoré` : le PDF est scanné et son `.ocr.txt` manque.
+- `PDF scanné, OCR en cours (une seule fois) : …` : l'OCR du document est en cours ; il ne sera pas refait aux démarrages suivants.
+- `OCR impossible pour … : …` : le PDF est scanné mais l'OCR n'a pas pu être lancé ; la raison est indiquée (Tesseract absent, langue française manquante…).
+- `Pas de texte exploitable, document ignoré` : le document n'a pas de texte et aucun OCR n'a été possible.
 - `Doublon exact de A, ignoré : B` : B a le même texte que A ; il n'est pas indexé (on peut le supprimer).
 
-**Produire le texte OCR d'un PDF scanné** avec [Tesseract](https://github.com/UB-Mannheim/tesseract/wiki) (installer la langue **French**) et [Poppler pour Windows](https://github.com/oschwartz10612/poppler-windows/releases) (ajouter son dossier `bin` au PATH). Depuis la racine du dépôt :
+**Refaire l'OCR d'un document** (par exemple après avoir remplacé le PDF) : supprimer son fichier `<nom du PDF>.ocr.txt`, puis redémarrer l'API.
+
+**Transmettre les documents à une autre personne** : depuis la racine du dépôt, créer le zip qui contient les PDF et les textes OCR (ce qui lui évite l'OCR) :
 
 ```powershell
-pdftoppm -r 200 -gray -png "donnees\documents\Mon document.pdf" page
-Get-ChildItem page-*.png | Sort-Object Name | ForEach-Object { tesseract $_.FullName - -l fra } | Out-File -Encoding utf8 "donnees\documents\Mon document.ocr.txt"
-Remove-Item page-*.png
+Compress-Archive -Path donnees\documents -DestinationPath documents_TDRDOC-SCAN.zip -Force
 ```
 
 **Repartir de zéro** (rarement utile) : arrêter l'API, supprimer le dossier `modeles\.cache_passages\`, puis lancer `python manage.py prepare_reference_index --force` depuis `frontend\` et redémarrer l'API (compter à nouveau 20 à 25 minutes).
@@ -461,7 +480,8 @@ Remove-Item page-*.png
 
 | Donnée | Emplacement | Dans Git ? |
 |---|---|---|
-| Documents de référence | `donnees\documents\` | Non (transmis à part) |
+| Documents de référence | `donnees\documents\` | Non (transmis à part, zip `documents_TDRDOC-SCAN.zip`) |
+| Textes OCR des PDF scannés | `donnees\documents\<nom du PDF>.ocr.txt` | Non (fournis dans le zip ou créés automatiquement) |
 | Liste des documents attendus | `donnees\LISTE_DOCUMENTS.md` | Oui |
 | Jeu de démonstration | `donnees\_archive_synthetique\` | Oui |
 | Texte extrait des documents, comptes, analyses et résultats | Base PostgreSQL `detecteur_plagiat` | Non |
@@ -548,9 +568,13 @@ Depuis la racine du dépôt :
 | Erreur de connexion à `127.0.0.1:8000` lors d'une analyse | L'API n'est pas démarrée ou pas encore prête | Démarrer l'API et attendre `Application startup complete` |
 | Démarrage de l'API très long | Premier démarrage ou nombreux documents ajoutés | Normal (20 à 25 min pour 104 documents) ; ne pas fermer la fenêtre |
 | L'API redémarre seule pendant le calcul | Lancée avec `--reload` et un fichier a été modifié | Lancer sans `--reload` pour un premier démarrage ; les documents déjà calculés restent en cache |
-| `Pas de texte exploitable (PDF scanné …)` | PDF scanné sans son `.ocr.txt` | Ajouter le fichier OCR (section 6) |
+| `OCR impossible … Tesseract n'est pas installé` | Tesseract absent ou installé ailleurs | Installer Tesseract (étape 1.d) ou renseigner `TESSERACT_CMD` dans `frontend\.env` |
+| `OCR impossible … la langue « fra » n'est pas installée` | Tesseract installé sans le français | Relancer l'installateur de Tesseract et cocher **French** |
+| `OCR impossible … bibliothèques OCR absentes` | Bibliothèques Python manquantes | `pip install -r requirements.txt` |
+| `Pas de texte exploitable, document ignoré` | Document sans texte et OCR impossible | Voir les lignes ci-dessus |
 | `File is not a zip file` | Fichier temporaire Word `~$…` dans `donnees\documents\` | Fermer Word, supprimer le fichier `~$…`, relancer |
-| Nombre de documents indexés inférieur à 104 | Fichiers manquants | Comparer `donnees\documents\` avec `donnees\LISTE_DOCUMENTS.md` |
+| Nombre de documents indexés inférieur à 104 | Fichiers manquants, ou PDF scannés non lus (OCR impossible) | Comparer `donnees\documents\` avec `donnees\LISTE_DOCUMENTS.md` ; vérifier les messages `OCR impossible` |
+| Fichiers dans `donnees\documents\documents\` | Zip décompressé dans le mauvais dossier | Déplacer les fichiers d'un niveau vers le haut, dans `donnees\documents\` |
 | Vérification de TDR en erreur 503 | Serveur LLM inaccessible ou mauvaise configuration | Vérifier `TDR_LLM_BASE_URL`, `TDR_LLM_MODEL`, `TDR_LLM_API_KEY` et l'accès réseau |
 | Vérification de TDR lente | Génération du LLM | Consulter « Détail du temps d'analyse » ; un « raisonnement caché » élevé signifie que le serveur ignore la désactivation du raisonnement. Un modèle MoE (« A3B ») est plus rapide qu'un modèle dense |
 | Téléchargement du modèle refusé | Accès à Hugging Face bloqué | Renseigner `HF_TOKEN`, ou copier le dossier du modèle depuis un autre poste (section 7) |

@@ -1,9 +1,9 @@
 # Liste des documents de la base documentaire
 
-Ce fichier liste les fichiers attendus dans `donnees/documents/`. Les documents eux-mêmes ne sont **pas** dans Git (certains sont confidentiels) : ils sont transmis à part par l'équipe projet. Utiliser cette liste pour vérifier que le dossier reçu est complet.
+Ce fichier liste les fichiers attendus dans `donnees/documents/`. Les documents eux-mêmes ne sont **pas** dans Git (certains sont confidentiels) : ils sont transmis à part par l'équipe projet, dans le fichier `documents_TDRDOC-SCAN.zip` (voir le README, étape 6). Utiliser cette liste pour vérifier que le dossier reçu est complet.
 
 - **104 PDF** : 14 TDR ou cahiers des charges, 90 rapports ou livrables d'études.
-- **10 fichiers OCR** (`.ocr.txt`) : texte des PDF scannés, à garder à côté du PDF du même nom.
+- **10 fichiers OCR** (`.ocr.txt`) : texte des PDF scannés, à garder à côté du PDF du même nom. S'ils manquent, l'application les recrée par OCR au premier démarrage (Tesseract requis).
 - **Total : 114 fichiers**, environ 349 Mo.
 
 Vérification rapide dans PowerShell, depuis la racine du dépôt :

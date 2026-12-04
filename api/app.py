@@ -52,7 +52,14 @@ def read_document(path: Path) -> str:
                 page_text = (page.extract_text() or "").strip()
                 if page_text:
                     pages_text.append(page_text)
-            return "\n\n".join(pages_text)
+            text = "\n\n".join(pages_text)
+            if len(text.strip()) < 500:
+                # PDF scanné : OCR si Tesseract est disponible.
+                from src.extraction.ocr import ocr_pdf, ocr_unavailable_reason
+
+                if ocr_unavailable_reason() is None:
+                    text = ocr_pdf(path)
+            return text
         doc = Document(path)
     except Exception as exc:
         raise HTTPException(400, f"Document DOCX invalide : {exc}")

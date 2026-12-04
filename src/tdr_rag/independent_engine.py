@@ -332,7 +332,14 @@ def extract_tdr_document(path: Path) -> str:
 
         reader = PdfReader(str(path))
         pages = ((page.extract_text() or "").strip() for page in reader.pages)
-        return "\n\n".join(text for text in pages if text)
+        text = "\n\n".join(text for text in pages if text)
+        if len(text.strip()) < 500:
+            # PDF scanné : OCR si Tesseract est disponible.
+            from src.extraction.ocr import ocr_pdf, ocr_unavailable_reason
+
+            if ocr_unavailable_reason() is None:
+                text = ocr_pdf(path)
+        return text
     if suffix == ".docx":
         # Même extraction pour le candidat et les références afin d'éviter
         # des écarts de traitement entre les deux côtés de la comparaison.

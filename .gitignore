@@ -30,3 +30,6 @@ test_qwen_connection.py
 # Fichiers temporaires
 .pytest_cache/
 ~$*
+
+# Archive des documents à transmettre (hors Git)
+*.zip

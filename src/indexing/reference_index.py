@@ -112,10 +112,26 @@ def extract_document(path: Path) -> str:
         if text:
             pages.append(text)
     text = "\n\n".join(pages)
-    # PDF scanné (pas de couche texte) : utiliser le texte OCR s'il existe.
+    if len(text.strip()) >= MIN_TEXT_CHARS:
+        return text
+    # PDF scanné (pas de couche texte) : texte OCR déjà produit, sinon OCR
+    # automatique avec Tesseract, enregistré à côté du PDF pour les fois suivantes.
     sidecar = _ocr_sidecar(path)
-    if len(text.strip()) < MIN_TEXT_CHARS and sidecar.is_file():
-        text = sidecar.read_text(encoding="utf-8", errors="replace")
+    if sidecar.is_file():
+        return sidecar.read_text(encoding="utf-8", errors="replace")
+    from src.extraction.ocr import ocr_pdf, ocr_unavailable_reason
+
+    reason = ocr_unavailable_reason()
+    if reason:
+        print(f"[index] OCR impossible pour {path.name} : {reason}.")
+        return text
+    print(f"[index] PDF scanné, OCR en cours (une seule fois) : {path.name} …")
+    text = ocr_pdf(path)
+    if len(text.strip()) >= MIN_TEXT_CHARS:
+        try:
+            sidecar.write_text(text, encoding="utf-8")
+        except OSError:
+            pass
     return text
 
 
@@ -166,8 +182,9 @@ def index_reference_corpus(force: bool = False) -> dict[str, int]:
         if len(cleaned) < MIN_TEXT_CHARS:
             scanned += 1
             print(
-                f"[index] Pas de texte exploitable (PDF scanné sans fichier "
-                f"{_ocr_sidecar(path).name}), document ignoré : {path.name}"
+                f"[index] Pas de texte exploitable, document ignoré : {path.name} "
+                f"(PDF scanné : installer Tesseract pour l'OCR automatique, "
+                f"ou déposer {_ocr_sidecar(path).name})"
             )
             continue
 
