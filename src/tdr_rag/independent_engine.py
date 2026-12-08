@@ -863,17 +863,37 @@ def _build_result(*, case_id, reference_label, labels, ranked, checked, differen
 
 
 def _section_comparison(candidate, matched, similarities, differences, reference_label, view, index) -> list[dict]:
-    """Tableau thème par thème : présence de chaque côté, similitudes, différences, proximité mesurée."""
+    """Compare chaque thème et mesure la part du texte candidat couverte par des preuves vérifiées.
+
+    Le taux de correspondance est une couverture textuelle des phrases citées et
+    vérifiées, pas une probabilité de plagiat. Le contenu restant est présenté
+    comme non retrouvé dans les preuves retenues, et non comme inédit à l'échelle
+    de toute la base documentaire.
+    """
+    import unicodedata
+
+    def normalize_quote(value: str) -> str:
+        value = unicodedata.normalize("NFKC", str(value or "")).casefold()
+        return re.sub(r"\\s+", " ", value).strip()
+
     rows = []
     reference_doc = matched.document if matched else None
     ref_vectors = index.doc_vectors(matched.number) if matched else None
+    demonstrated = [
+        item for item in similarities
+        if item.get("reference") == reference_label and item.get("status") == "demontree"
+    ]
+    suggested_by_theme = {
+        theme: [item for item in similarities
+                if item.get("reference") == reference_label and item.get("theme") == theme
+                and item.get("status") == "suggeree"]
+        for theme in THEMES
+    }
     for theme in THEMES:
         cand_sections = [s for s in candidate.sections if s.theme == theme]
         ref_sections = [s for s in reference_doc.sections if s.theme == theme] if reference_doc else []
-        demo = [s for s in similarities if s["reference"] == reference_label and s["theme"] == theme
-                and s["status"] == "demontree"]
-        sugg = [s for s in similarities if s["reference"] == reference_label and s["theme"] == theme
-                and s["status"] == "suggeree"]
+        demo = [item for item in demonstrated if item.get("theme") == theme]
+        sugg = suggested_by_theme[theme]
         diffs = [d for d in differences if d["reference"] == reference_label and d["theme"] == theme]
         proximity = None
         if cand_sections and ref_vectors is not None and len(ref_vectors):
@@ -881,6 +901,34 @@ def _section_comparison(candidate, matched, similarities, differences, reference
                         if candidate.sections[candidate.passage_section(p)].theme == theme]
             if passages:
                 proximity = round(float((view.passage_vectors[passages] @ ref_vectors.T).max(axis=1).mean()), 3)
+
+        # Couverture calculée à partir des phrases du candidat effectivement
+        # citées dans une similitude démontrée et vérifiée par le serveur.
+        theme_sentences = []
+        for number, sentence in enumerate(candidate.sentences):
+            section = candidate.sections[sentence.section] if candidate.sections else None
+            if section is not None and section.theme == theme and sentence.text.strip():
+                theme_sentences.append((number, sentence.text.strip()))
+        verified_quotes = {
+            normalize_quote(quote.get("text", ""))
+            for item in demo for quote in item.get("candidate_quotes", [])
+            if quote.get("text")
+        }
+        total_chars = sum(len(text) for _, text in theme_sentences)
+        matched_sentences = [(number, text) for number, text in theme_sentences
+                             if normalize_quote(text) in verified_quotes]
+        matched_chars = sum(len(text) for _, text in matched_sentences)
+        match_percent = round(100 * matched_chars / total_chars, 1) if total_chars and reference_doc else None
+        novelty_percent = round(100 - match_percent, 1) if match_percent is not None else None
+        new_content = [
+            {"text": text, "section": (
+                candidate.sections[candidate.sentences[number].section].title
+                if candidate.sections else ""
+            ), "page": candidate.sentences[number].page}
+            for number, text in theme_sentences
+            if number not in {n for n, _ in matched_sentences}
+        ][:5]
+
         if demo:
             status = "similitude démontrée"
         elif sugg:
@@ -892,7 +940,7 @@ def _section_comparison(candidate, matched, similarities, differences, reference
         elif reference_doc is None:
             status = "aucune référence retenue"
         else:
-            status = "aucune similitude relevée"
+            status = "aucune similitude démontrée"
         rows.append({
             "theme": theme,
             "theme_label": THEME_LABELS[theme],
@@ -902,10 +950,14 @@ def _section_comparison(candidate, matched, similarities, differences, reference
             "suggested": len(sugg),
             "differences": len(diffs),
             "proximity": proximity,
+            "match_percent": match_percent,
+            "novelty_percent": novelty_percent,
+            "matched_chars": matched_chars,
+            "total_chars": total_chars,
+            "new_content": new_content if reference_doc else [],
             "status": status,
         })
     return rows
-
 
 # ---------------------------------------------------------------------------
 # Aides conservées (tests et compatibilité)
