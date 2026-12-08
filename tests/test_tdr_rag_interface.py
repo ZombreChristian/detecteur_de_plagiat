@@ -1,0 +1,74 @@
+"""Interface : affichage du résultat v2, des échecs, et codes HTTP de l'API."""
+import django
+import pytest
+
+from src.extraction.structured import structured_from_text
+from src.tdr_rag.independent_engine import analyze_tdr_independently
+from src.tdr_rag.llm_client import InsufficientEvidenceError, TechnicalFailure
+from tests.rag_helpers import FakeLLM, near_duplicate_of_mais
+from tests.test_tdr_rag_engine import MODEL, good_answer, registry
+
+
+@pytest.fixture(scope="module")
+def django_ready():
+    django.setup()
+
+
+def _render(template, context):
+    from django.template.loader import render_to_string
+
+    return render_to_string(template, context)
+
+
+def test_result_page_shows_both_quotes_pages_and_uncalibrated_notes(django_ready):
+    result = analyze_tdr_independently(
+        candidate_doc=structured_from_text(near_duplicate_of_mais(), "c.docx"), candidate_name="c.docx",
+        rows=registry(), model=MODEL, llm_client=FakeLLM(good_answer()),
+    )
+    html = _render("_rag_result.html", {"rag": result["rag_analysis"], "result": result})
+    assert "Similitudes démontrées" in html
+    assert "TDR candidat —" in html and "TDR_mais.docx —" in html
+    assert "page non disponible" in html or "p. " in html
+    assert "non calibré" in html
+    assert "Comparaison section par section" in html
+    assert "Une similarité documentaire n&#x27;établit pas un plagiat" in html
+
+
+@pytest.mark.parametrize("category,expected", [
+    ("technique", "Échec technique — aucune conclusion"),
+    ("insuffisante", "Analyse incomplète — aucune conclusion"),
+    ("indisponible", "Service d'analyse indisponible"),
+])
+def test_failure_panel_never_looks_like_a_result(django_ready, category, expected):
+    class Analysis:
+        error_message = "détail"
+    html = _render("_analysis_failure.html", {"failure": {"category": category, "label": "délai"},
+                                               "analysis": Analysis()})
+    assert expected in html
+    assert "aucune correspondance" in html  # rappelle que ce n'est PAS une absence de correspondance
+
+
+def test_api_maps_errors_to_distinct_http_answers():
+    from api.app import _tdr_http_error
+
+    technical = _tdr_http_error(TechnicalFailure("connexion", "serveur injoignable"))
+    assert technical.status_code == 503 and technical.detail["error"] == "TDR_TECHNICAL_FAILURE"
+    assert technical.detail["category"] == "technique"
+    insufficient = _tdr_http_error(InsufficientEvidenceError("preuves insuffisantes"))
+    assert insufficient.status_code == 422 and insufficient.detail["category"] == "insuffisante"
+
+
+def test_django_records_failure_category_from_api_answer(django_ready):
+    from types import SimpleNamespace
+
+    from detector.views import _failure_from_response
+
+    answer = SimpleNamespace(
+        status_code=503, ok=False, text="",
+        json=lambda: {"detail": {"error": "TDR_TECHNICAL_FAILURE", "category": "technique",
+                                 "kind": "delai", "label": "délai de réponse dépassé",
+                                 "message": "Le serveur n'a pas répondu."}},
+    )
+    failure = _failure_from_response(answer)
+    assert failure["category"] == "technique" and failure["kind"] == "delai"
+    assert failure["message"] == "Le serveur n'a pas répondu."
