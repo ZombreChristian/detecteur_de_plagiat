@@ -99,8 +99,8 @@ RAG_RETRIEVE_K = _int("TDR_RAG_RETRIEVE_K", 20, minimum=1, maximum=200)
 RAG_TOP_K = _int("TDR_RAG_TOP_K", 5, minimum=1, maximum=10)
 # Pondérations du reclassement (voir docs/RAPPORT_DE_MESURE.md pour leur mesure).
 RERANK_WEIGHT_HYBRID = _float("TDR_RERANK_WEIGHT_HYBRID", 0.4)
-RERANK_WEIGHT_DISTINCT = _float("TDR_RERANK_WEIGHT_DISTINCT", 0.4)
-RERANK_WEIGHT_SECTIONS = _float("TDR_RERANK_WEIGHT_SECTIONS", 0.2)
+RERANK_WEIGHT_DISTINCT = _float("TDR_RERANK_WEIGHT_DISTINCT", 0.6)
+RERANK_WEIGHT_SECTIONS = _float("TDR_RERANK_WEIGHT_SECTIONS", 0.0)
 RERANK_WEIGHT_CROSS_ENCODER = _float("TDR_RERANK_WEIGHT_CROSS_ENCODER", 0.0)
 # Reclassement cross-encoder multilingue, désactivé par défaut (non évalué
 # sur les documents réels). Exemple : cross-encoder/mmarco-mMiniLMv2-L12-H384-v1
@@ -127,6 +127,10 @@ EVIDENCE_SUGGESTED_SEMANTIC = _float("TDR_EVIDENCE_SUGGESTED_SEMANTIC", 0.45)
 # Une phrase présente (quasi à l'identique) dans au moins ce nombre de
 # références est une formule courante : elle ne vaut pas preuve.
 BOILERPLATE_MIN_DOCUMENTS = _int("TDR_BOILERPLATE_MIN_DOCUMENTS", 3, minimum=2)
+# … et dans au moins cette part du registre : plusieurs versions d'une même
+# étude (TDR, rapport provisoire, rapport final) ne transforment pas leurs
+# phrases propres en « formules courantes ».
+BOILERPLATE_MIN_SHARE = _float("TDR_BOILERPLATE_MIN_SHARE", 0.05)
 MIN_DEMONSTRATED_FOR_MATCH = _int("TDR_MIN_DEMONSTRATED", 2, minimum=1)
 MIN_DEMONSTRATED_FOR_STRONG = _int("TDR_MIN_DEMONSTRATED_STRONG", 3, minimum=2)
 
@@ -178,6 +182,7 @@ def effective_config() -> dict:
             "idea_semantic": EVIDENCE_IDEA_SEMANTIC,
             "suggested_semantic": EVIDENCE_SUGGESTED_SEMANTIC,
             "boilerplate_min_documents": BOILERPLATE_MIN_DOCUMENTS,
+            "boilerplate_min_share": BOILERPLATE_MIN_SHARE,
             "min_demonstrated": MIN_DEMONSTRATED_FOR_MATCH,
             "min_demonstrated_strong": MIN_DEMONSTRATED_FOR_STRONG,
             "calibrated": False,

@@ -117,7 +117,7 @@ _TDR_SIGNALS = [
     (r"livrables? attendus?|resultats? attendus", 1, "livrables ou résultats attendus"),
 ]
 _REPORT_SIGNALS = [
-    (r"rapport (?:final|definitif|provisoire|d.etude|de diagnostic|d.evaluation)", 3, "« rapport final / d'étude »"),
+    (r"rapport (?:final|definitif|provisoire|preliminaire|intermediaire|d.etape|de demarrage|d.etude|de diagnostic|d.evaluation)", 3, "« rapport final / d'étude »"),
     (r"\blivrable\b|\bproduit \d+\b", 2, "livrable numéroté"),
     (r"resume executif|executive summary|synthese du rapport", 2, "résumé exécutif"),
     (r"conclusions? et recommandations|recommandations? (?:finales|strategiques)", 2, "conclusions et recommandations"),
@@ -133,7 +133,7 @@ def classify_document(title: str, text: str, sections=None) -> dict:
     du texte pèsent le plus, puis les titres de sections. Le résultat est
     conservé dans les métadonnées et affiché ; il reste révisable.
     """
-    name = fold(title)
+    name = re.sub(r"[_\-.]+", " ", fold(title))  # « TDR_etude » → « tdr etude »
     head = fold((text or "")[:6000])
     titles = " | ".join(fold(s.title) for s in (sections or [])[:80])
     scores = {"TDR": 0.0, "RAPPORT_FINAL": 0.0}
@@ -150,6 +150,10 @@ def classify_document(title: str, text: str, sections=None) -> dict:
                 hit = True
             if hit:
                 signals[kind].append(label)
+    # Manuels, guides et procédures citent souvent des TDR sans en être.
+    if re.search(r"\b(?:manuel|guide|procedures?|reglement|note de calcul|cctp)\b", name):
+        scores["TDR"] -= 4
+        signals["TDR"].append("nom de manuel, guide ou procédure (pénalité)")
     if len(text or "") > 60000:
         scores["RAPPORT_FINAL"] += 1
         signals["RAPPORT_FINAL"].append("document long")

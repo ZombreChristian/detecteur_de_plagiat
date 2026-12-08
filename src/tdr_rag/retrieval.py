@@ -153,7 +153,7 @@ def model_tag(model) -> str:
     try:
         from src.similarity.model_manager import MODEL_NAME
 
-        return f"{MODEL_NAME}:{model.get_sentence_embedding_dimension()}"
+        return f"{MODEL_NAME}:{(getattr(model, 'get_embedding_dimension', None) or model.get_sentence_embedding_dimension)()}"
     except Exception:
         return type(model).__name__
 
@@ -233,7 +233,12 @@ class ReferenceIndex:
         return self.vectors[start:end]
 
     def is_common_phrase(self, text: str) -> bool:
-        return self.sentence_frequency.get(sentence_key(text), 0) >= config.BOILERPLATE_MIN_DOCUMENTS
+        """Phrase répétée dans de nombreux documents du registre (formule administrative)."""
+        import math
+
+        threshold = max(config.BOILERPLATE_MIN_DOCUMENTS,
+                        math.ceil(config.BOILERPLATE_MIN_SHARE * len(self.documents)))
+        return self.sentence_frequency.get(sentence_key(text), 0) >= threshold
 
     def informative_tokens(self, text: str) -> set[str]:
         """Mots du texte plus rares que la médiane du registre (idf élevé)."""
