@@ -1,0 +1,78 @@
+{# Résultat du moteur RAG v2 : verdict, preuves des deux documents, comparaison section par section. #}
+<style>
+.rag-block{margin:14px 0;padding:14px;border:1px solid var(--hairline,#ddd);border-radius:8px}
+.rag-badge{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;border:1px solid var(--hairline,#ccc);margin-right:4px}
+.rag-badge.demo{border-color:#2e7d32}.rag-badge.sugg{border-color:#b8860b}
+.rag-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 14px}
+.rag-pair blockquote{margin:0;padding:8px 10px;border-left:3px solid var(--gold,#c9a227);background:var(--panel-raised,#f7f7f7);font-size:.92rem}
+.rag-pair .src{display:block;font-size:11px;color:var(--text-dim,#666);margin-bottom:4px}
+.rag-table{width:100%;border-collapse:collapse;font-size:.88rem}
+.rag-table th,.rag-table td{border-bottom:1px solid var(--hairline,#e5e5e5);padding:5px 6px;text-align:left;vertical-align:top}
+@media(max-width:800px){.rag-pair{grid-template-columns:1fr}}
+</style>
+<div class="rag-block">
+<p style="margin:0 0 8px"><strong>{{ rag.case_title }}</strong>{% if rag.correspondence_level != 'nulle' and rag.matched_reference %} avec « {{ rag.matched_reference }} »{% if result.best_source_id %} · <a href="{% url 'detector:open_reference_document' result.best_source_id %}" target="_blank" rel="noopener">Ouvrir le document</a>{% endif %}{% endif %}</p>
+{% if rag.correspondence_level != 'nulle' %}
+<p style="margin:0 0 8px">Fiabilité : <strong>{{ rag.confidence }}</strong> (indice {{ rag.confidence_score }}/5, non calibré — ce n'est pas une probabilité){% if rag.qualification %} · <strong>{{ rag.qualification.label }}</strong>{% endif %}</p>
+{% if rag.confidence_reasons %}<details style="margin:0 0 10px"><summary class="muted">Sur quoi repose cet indice ?</summary><ul style="margin:6px 0 0">{% for reason in rag.confidence_reasons %}<li>{{ reason }}</li>{% endfor %}</ul><p class="muted" style="margin:6px 0 0">{{ rag.confidence_note }}</p></details>{% endif %}
+{% if rag.explanation %}<p style="margin:0 0 10px">{{ rag.explanation }}</p>{% endif %}
+{% endif %}
+{% if rag.recommendation %}<p><strong>Recommandation :</strong> {{ rag.recommendation }}</p>{% endif %}
+{% if rag.qualification and rag.correspondence_level != 'nulle' %}<p class="muted" style="font-size:.88rem">{{ rag.qualification.note }}</p>{% endif %}
+</div>
+
+{% if rag.similarities %}
+<h3 style="margin:18px 0 6px">Similitudes démontrées ({{ rag.similarities|length }})</h3>
+<p class="muted" style="margin:0 0 8px;font-size:.88rem">Chaque similitude cite le texte exact des deux documents ; le serveur a vérifié la présence des citations et mesuré leur ressemblance.</p>
+{% for s in rag.similarities %}
+<div><span class="rag-badge demo">{{ s.category_label }}</span><span class="rag-badge">{{ s.theme_label }}</span><span class="rag-badge">dimension {{ s.dimension_label }}</span>{% if s.origin == 'moteur' %}<span class="rag-badge">trouvée par le moteur</span>{% endif %} {{ s.explanation }}{% if s.reasons %} <span class="muted">({{ s.reasons|join:" ; " }})</span>{% endif %}</div>
+<div class="rag-pair">
+<blockquote><span class="src">TDR candidat — {% with q=s.candidate_quotes.0 %}{{ q.section|default:"section" }} — {{ q.page_label }}{% endwith %}</span>{% for q in s.candidate_quotes %}{{ q.text }} {% endfor %}</blockquote>
+<blockquote><span class="src">{{ s.reference_file }} — {% with q=s.reference_quotes.0 %}{{ q.section|default:"section" }} — {{ q.page_label }}{% endwith %}</span>{% for q in s.reference_quotes %}{{ q.text }} {% endfor %}</blockquote>
+</div>
+{% endfor %}
+{% endif %}
+
+{% if rag.suggested_similarities %}
+<details style="margin:10px 0"><summary><strong>Rapprochements suggérés, non démontrés ({{ rag.suggested_similarities|length }})</strong> — ils ne comptent pas dans le verdict</summary>
+{% for s in rag.suggested_similarities %}
+<div style="margin-top:8px"><span class="rag-badge sugg">{{ s.category_label }}</span><span class="rag-badge">{{ s.theme_label }}</span> {{ s.reference_file }} — <span class="muted">{{ s.reasons|join:" ; " }}</span></div>
+<div class="rag-pair"><blockquote><span class="src">TDR candidat — {{ s.candidate_quotes.0.page_label }}</span>{% for q in s.candidate_quotes %}{{ q.text }} {% endfor %}</blockquote><blockquote><span class="src">{{ s.reference_file }} — {{ s.reference_quotes.0.page_label }}</span>{% for q in s.reference_quotes %}{{ q.text }} {% endfor %}</blockquote></div>
+{% endfor %}
+</details>
+{% endif %}
+
+{% if rag.differences_detailed %}
+<h3 style="margin:18px 0 6px">Différences relevées</h3>
+<table class="rag-table"><tr><th>Thème</th><th>TDR candidat</th><th>Référence</th></tr>
+{% for d in rag.differences_detailed %}<tr><td>{{ d.theme_label }}</td><td>{{ d.candidate }}</td><td>{{ d.reference_value }} <span class="muted">({{ d.reference_file }})</span></td></tr>{% endfor %}
+</table>
+{% endif %}
+
+{% if rag.section_comparison and rag.correspondence_level != 'nulle' %}
+<details style="margin:14px 0"><summary><strong>Comparaison section par section</strong></summary>
+<table class="rag-table"><tr><th>Thème</th><th>Sections du TDR candidat</th><th>Sections de la référence</th><th>Constat</th><th>Proximité mesurée*</th></tr>
+{% for row in rag.section_comparison %}<tr><td>{{ row.theme_label }}</td><td>{{ row.candidate_sections|join:", "|default:"—" }}</td><td>{{ row.reference_sections|join:", "|default:"—" }}</td><td>{{ row.status }}</td><td>{% if row.proximity is not None %}{{ row.proximity|floatformat:2 }}{% else %}—{% endif %}</td></tr>{% endfor %}
+</table><p class="muted" style="font-size:.82rem">* Indicateur de proximité sémantique entre 0 et 1, non calibré.</p>
+</details>
+{% endif %}
+
+{% if rag.limits %}<h3 style="margin:18px 0 6px">Limites de l'analyse</h3><ul>{% for item in rag.limits %}<li>{{ item }}</li>{% endfor %}</ul>{% endif %}
+
+<details style="margin:10px 0"><summary class="muted">Références comparées ({{ rag.references_examined }}) et document analysé</summary>
+<table class="rag-table"><tr><th>#</th><th>Document</th><th>Nature</th><th>Qualité</th><th>Classement 1er tour</th><th>Score final*</th></tr>
+{% for c in rag.retrieval_candidates %}<tr><td>{{ c.label }}</td><td>{% if c.source_id %}<a href="{% url 'detector:open_reference_document' c.source_id %}" target="_blank" rel="noopener">{{ c.filename }}</a>{% else %}{{ c.filename }}{% endif %}</td><td>{{ c.document_type }}</td><td>{{ c.extraction_quality|default:"—" }}</td><td>{{ c.first_round_rank }}</td><td>{{ c.rerank_score|floatformat:3 }}</td></tr>{% endfor %}
+</table>
+<p class="muted" style="font-size:.82rem">* {{ rag.scores_note }}</p>
+{% with doc=rag.candidate_document %}<p class="muted" style="font-size:.85rem">TDR analysé : nature détectée « {{ doc.kind.label }} » (confiance {{ doc.kind.confidence }}) ; qualité d'extraction : {{ doc.quality.status|default:"non mesurée" }}{% if doc.quality.reasons %} — {{ doc.quality.reasons|join:" ; " }}{% endif %} ; {{ doc.sections|length }} section(s) analysée(s), sans troncature.</p>{% endwith %}
+</details>
+
+{% with perf=rag.performance %}{% if perf %}<details style="margin-top:10px"><summary class="muted">Détail du temps d'analyse</summary><ul class="muted" style="margin:6px 0 0">
+<li>Extraction du document : {{ perf.document_extraction_ms|default:'—' }} ms</li>
+<li>Index du registre : {{ perf.reference_index_build_ms|default:'0' }} ms{% if perf.reference_index_cache_hit %} (déjà prêt){% endif %}</li>
+<li>Recherche : {{ perf.first_round_ms|default:'—' }} ms · reclassement : {{ perf.rerank_ms|default:'—' }} ms</li>
+<li>Analyse par le modèle : {{ perf.llm_ms|default:'—' }} ms ({{ perf.llm_calls }} appel(s){% if perf.llm_cache_hit %}, résultat déjà en cache{% endif %}{% if perf.llm_attempts and perf.llm_attempts > perf.llm_calls %}, {{ perf.llm_attempts }} tentatives{% endif %})</li>
+<li>Vérification des preuves : {{ perf.verification_ms|default:'—' }} ms</li>
+{% if perf.prompt_tokens %}<li>Jetons envoyés : {{ perf.prompt_tokens }} · générés : {{ perf.completion_tokens }}{% if perf.tokens_per_second %} ({{ perf.tokens_per_second }} jetons/s){% endif %}</li>{% endif %}
+{% if perf.reasoning_chars %}<li>Raisonnement caché du modèle : {{ perf.reasoning_chars }} caractères</li>{% endif %}
+</ul></details>{% endif %}{% endwith %}

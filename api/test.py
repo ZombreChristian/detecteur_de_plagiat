@@ -7,15 +7,16 @@ Configuration par variables d'environnement :
 """
 import os
 import sys
+from pathlib import Path
 
 from openai import OpenAI
 
-BASE_URL = os.getenv(
-    "MODEL_API_BASE_URL",
-    "https://meyer-variable-halo-labeled.trycloudflare.com/api",
-)
-API_KEY = os.getenv("MODEL_API_KEY") or os.getenv("OPENAI_API_KEY")
-MODEL_NAME = os.getenv("MODEL_NAME", "qwen3.6-35b")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from src.tdr_rag import config  # noqa: E402  (valeurs par défaut uniques : frontend/.env)
+
+BASE_URL = os.getenv("MODEL_API_BASE_URL", config.LLM_BASE_URL)
+API_KEY = os.getenv("MODEL_API_KEY") or os.getenv("OPENAI_API_KEY") or config.LLM_API_KEY
+MODEL_NAME = os.getenv("MODEL_NAME", config.LLM_MODEL)
 
 if not API_KEY:
     sys.exit(

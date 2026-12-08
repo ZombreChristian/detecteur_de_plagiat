@@ -1,0 +1,15 @@
+{# Échec d'une analyse : aucune conclusion n'est présentée. #}
+<section class="panel national-bar-red"><div class="panel-body">
+{% if failure.category == "insuffisante" %}
+<h2>Analyse incomplète — aucune conclusion</h2>
+<p>Les éléments vérifiés ne permettent pas de conclure : aucune similitude n'a pu être démontrée par des citations exactes des deux documents. <strong>Ce n'est pas un résultat « aucune correspondance ».</strong> Un examen humain est nécessaire.</p>
+{% elif failure.category == "indisponible" %}
+<h2>Service d'analyse indisponible — aucune conclusion</h2>
+<p>Le moteur n'a pas pu lancer la comparaison. <strong>Ce n'est pas un résultat « aucune correspondance ».</strong></p>
+{% else %}
+<h2>Échec technique — aucune conclusion</h2>
+<p>{% if failure.label %}Cause : <strong>{{ failure.label }}</strong>. {% endif %}L'analyse n'a pas abouti ; <strong>ce n'est pas un résultat « aucune correspondance »</strong>. Relancez l'analyse ; si l'échec persiste, transmettez le détail ci-dessous à l'administrateur.</p>
+{% endif %}
+<details style="margin:8px 0"><summary class="muted">Détail</summary><p class="muted" style="margin:6px 0 0">{{ analysis.error_message }}{% if failure.http_status %} (HTTP {{ failure.http_status }}){% endif %}</p></details>
+<a class="btn btn-primary" href="{% url 'detector:analyser' %}">Relancer une analyse</a> <a class="btn" href="{% url 'detector:resultats' %}">Historique</a>
+</div></section>

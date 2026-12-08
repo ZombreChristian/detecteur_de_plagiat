@@ -1,0 +1,5 @@
+# Fichiers lus par Docker (Linux) : fins de ligne LF, même sous Windows
+Dockerfile text eol=lf
+docker-compose.yml text eol=lf
+.dockerignore text eol=lf
+*.sh text eol=lf

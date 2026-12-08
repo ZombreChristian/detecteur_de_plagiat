@@ -86,6 +86,58 @@ def _fastapi_error_message(response):
     return message + "."
 
 
+class AnalysisServiceError(RuntimeError):
+    """Échec renvoyé par l'API d'analyse, avec sa catégorie (technique, insuffisante…)."""
+
+    def __init__(self, message, failure):
+        super().__init__(message)
+        self.failure = failure
+
+
+def _failure_from_response(response):
+    """Catégorie d'échec renvoyée par FastAPI : technique, insuffisante, indisponible."""
+    try:
+        payload = response.json()
+    except ValueError:
+        payload = {}
+    detail = payload.get("detail", payload) if isinstance(payload, dict) else {}
+    detail = detail if isinstance(detail, dict) else {}
+    category = detail.get("category")
+    if not category:
+        category = "insuffisante" if response.status_code == 422 else "technique"
+    return {
+        "category": category,
+        "code": detail.get("error") or f"HTTP_{response.status_code}",
+        "kind": detail.get("kind"),
+        "label": detail.get("label"),
+        "http_status": response.status_code,
+        "message": _fastapi_error_message(response),
+    }
+
+
+def _raise_for_failure(response):
+    if not response.ok:
+        failure = _failure_from_response(response)
+        raise AnalysisServiceError(failure["message"], failure)
+
+
+def _record_failure(analysis, exc):
+    """Enregistre l'échec sans écraser un résultat précédent : aucune conclusion n'est produite."""
+    failure = getattr(exc, "failure", None) or {
+        "category": "technique",
+        "code": type(exc).__name__,
+        "kind": "connexion" if isinstance(exc, requests.RequestException) else None,
+        "label": "service d'analyse injoignable" if isinstance(exc, requests.RequestException) else None,
+        "message": str(exc),
+    }
+    analysis.status = "error"
+    analysis.error_message = str(exc)[:4000]
+    result = dict(analysis.result_json or {})
+    result["failure"] = failure
+    analysis.result_json = result
+    analysis.save(update_fields=["status", "error_message", "result_json"])
+
+
 def _run_tdr_analysis_in_background(analysis_id, relative_path, document_name, content_type):
     """Exécute une analyse TDR hors requête HTTP et persiste son état."""
     close_old_connections()
@@ -100,8 +152,7 @@ def _run_tdr_analysis_in_background(analysis_id, relative_path, document_name, c
                 files={"file": (document_name, document_file, content_type)},
                 timeout=1800,
             )
-        if not response.ok:
-            raise RuntimeError(_fastapi_error_message(response))
+        _raise_for_failure(response)
         result = response.json()
         result["uploaded_path"] = relative_path
         duration_ms = round((time.perf_counter() - started_at) * 1000)
@@ -115,9 +166,8 @@ def _run_tdr_analysis_in_background(analysis_id, relative_path, document_name, c
     except Exception as exc:
         try:
             analysis = Analysis.objects.get(pk=analysis_id)
-            analysis.status = "error"
-            analysis.error_message = str(exc)[:4000]
-            analysis.save(update_fields=["status", "error_message"])
+            analysis.result_json = dict(analysis.result_json or {}, uploaded_path=relative_path)
+            _record_failure(analysis, exc)
         except Exception:
             pass
     finally:
@@ -160,9 +210,7 @@ def _run_reception_analysis_in_background(analysis_id, relative_path, document_n
                 )
         finally:
             payload["file"][1].close()
-        if mode == "tdr" and not response.ok:
-            raise RuntimeError(_fastapi_error_message(response))
-        response.raise_for_status()
+        _raise_for_failure(response)
         result = response.json()
         result["uploaded_path"] = relative_path
         result["workflow"] = f"{workflow_prefix}_tdr" if mode == "tdr" else f"{workflow_prefix}_report"
@@ -185,9 +233,8 @@ def _run_reception_analysis_in_background(analysis_id, relative_path, document_n
         try:
             if analysis is None:
                 analysis = Analysis.objects.get(pk=analysis_id)
-            analysis.status = "error"
-            analysis.error_message = str(exc)[:4000]
-            analysis.save(update_fields=["status", "error_message"])
+            analysis.result_json = dict(analysis.result_json or {}, uploaded_path=relative_path)
+            _record_failure(analysis, exc)
         except Exception:
             pass
     finally:
@@ -206,10 +253,12 @@ def _start_reception_analysis(analysis, uploaded_path, document_name, content_ty
 @login_required
 def analysis_status(request, pk):
     analysis = get_object_or_404(Analysis, pk=pk, user=request.user)
+    failure = (analysis.result_json or {}).get("failure") or {}
     return JsonResponse({
         "status": analysis.status,
         "decision": analysis.decision,
         "error": analysis.error_message,
+        "failure_category": failure.get("category"),
         "result_url": reverse("detector:analysis_detail", kwargs={"pk": analysis.pk}),
     })
 

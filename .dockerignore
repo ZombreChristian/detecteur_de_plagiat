@@ -1,0 +1,12 @@
+# Exclus de l'image Docker (montés comme volumes ou inutiles)
+.git
+venv
+.venv
+**/__pycache__
+.pytest_cache
+.vscode
+frontend/.env
+frontend/media
+donnees/documents
+modeles
+*.zip
