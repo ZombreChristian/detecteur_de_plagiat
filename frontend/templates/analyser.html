@@ -7,6 +7,112 @@
 <link rel="stylesheet" href="{% static 'css/app.css' %}" /><link rel="stylesheet" href="{% static 'css/institutional.css' %}">
 <script src="{% static 'js/theme.js' %}"></script><style>
 #threshold-field[hidden] { display: none !important; }
+#loading { display:none; }
+#loading.visible { display:block; }
+#loading .proc-head { justify-content:flex-end; margin-bottom:7px; }
+#progress-track { position:relative; overflow:visible; }
+#progress-bar { position:relative; display:block; height:100%; border-radius:inherit; transition:width .35s ease; }
+#progress-bar::after { content:""; position:absolute; right:-6px; top:-5px; width:0; height:0; border-left:6px solid transparent; border-right:6px solid transparent; border-bottom:8px solid var(--gold); }
+.tdr-running { max-width:640px; margin-top:18px; }
+.tdr-running strong { display:block; margin-bottom:12px; }
+.tdr-progress-track { height:8px; overflow:hidden; border-radius:999px; background:var(--line, #e5e7eb); }
+.tdr-progress-bar { display:block; width:8%; height:100%; border-radius:inherit; background:var(--green, #16834a); transition:width .5s ease; }
+
+.tdr-result-card {
+  width: 100%;
+  max-width: 960px;
+  margin-top: 22px;
+  overflow: hidden;
+  border: 1px solid var(--line, #dce3e8);
+  border-left: 4px solid var(--green, #16834a);
+  border-radius: 14px;
+  background: var(--surface, #fff);
+  box-shadow: 0 8px 24px rgba(20, 35, 50, .07);
+}
+.tdr-result-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 15px 20px;
+  border-bottom: 1px solid var(--line, #e5e7eb);
+  color: var(--muted, #64748b);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.tdr-result-complete {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--green, #16834a);
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.tdr-result-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.tdr-result-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  padding: 22px 20px;
+}
+.tdr-result-verdict { display: flex; align-items: center; gap: 13px; min-width: 0; }
+.tdr-result-verdict strong { color: var(--ink, #142235); font-size: 17px; line-height: 1.45; }
+.tdr-case-label {
+  flex: 0 0 auto;
+  padding: 7px 11px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .03em;
+}
+.case-strong .tdr-case-label { color: #9a3412; background: #fff1e8; }
+.case-partial .tdr-case-label { color: #1d4ed8; background: #eff6ff; }
+.case-none .tdr-case-label { color: #166534; background: #ecfdf3; }
+.tdr-result-action { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 10px; }
+@media (max-width: 700px) {
+  .tdr-result-heading, .tdr-result-body { align-items: flex-start; flex-direction: column; }
+  .tdr-result-body { gap: 18px; }
+  .tdr-result-verdict { align-items: flex-start; }
+  .tdr-result-verdict strong { font-size: 15px; }
+}
+
+/* Une seule colonne pour le formulaire, le traitement et le résultat */
+.analysis-workspace {
+  width: 100%;
+  max-width: 1040px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 20px;
+}
+.analysis-workspace > #form-card,
+.analysis-workspace > #loading,
+.analysis-workspace > .tdr-running,
+.analysis-workspace > .tdr-result-card,
+.analysis-workspace > .task-state {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none !important;
+  margin-left: 0;
+  margin-right: 0;
+}
+.analysis-workspace > .tdr-result-card { margin-top: 0; }
+.analysis-workspace > .tdr-running { margin-top: 0; }
+.analysis-workspace > #loading { margin-top: 0; }
+.analysis-workspace > #form-card { min-width: 0; }
+.analysis-workspace .panel-body,
+.analysis-workspace .panel-head { box-sizing: border-box; }
+.analysis-workspace .tdr-result-body { min-height: 112px; }
+@media (max-width: 760px) {
+  .analysis-workspace { max-width: 100%; gap: 16px; }
+  .analysis-workspace .tdr-result-heading { padding: 14px 16px; }
+  .analysis-workspace .tdr-result-body { padding: 18px 16px; }
+}
 </style>
 </head>
 <body>
@@ -26,23 +132,73 @@
   <div class="ctxbar"><div><h1>Nouvelle analyse</h1><div class="lede">Contrôle libre d'un document, hors parcours de réception guidé</div></div></div>
   <div class="page-pad">
     {% for message in messages %}<div class="alert">{{ message }}</div>{% endfor %}
-    <section class="panel national-bar-red" id="form-card" style="max-width:640px">
+    <div class="analysis-workspace">
+    <section class="panel national-bar-red" id="form-card">
       <div class="panel-head"><h2>Choisir le contrôle à effectuer</h2></div>
       <div class="panel-body">
         <form id="analysis-form" method="post" enctype="multipart/form-data">
           {% csrf_token %}
           <div class="field"><label>Type de contrôle</label><select id="analysis-mode" name="mode"><option value="duplicate">Doublon — TDR / objet d'étude</option><option value="plagiarism">Plagiat — rapport d'étude</option></select></div>
           <div class="field"><label>Document à contrôler (.docx ou .pdf)</label><input id="document-input" type="file" name="document" accept=".docx,.pdf" required></div>
-          {% if request.POST.mode == 'plagiarism' %}<div class="field" id="threshold-field"><label for="threshold">Seuil de similarité avant analyse</label><div style="display:flex;gap:12px;align-items:center"><input id="threshold" type="range" name="threshold" min="1" max="100" step="1" value="55" style="flex:1"><output id="threshold-value">55 %</output></div><small class="muted">Un score égal ou supérieur à ce seuil sera considéré comme SIMILAIRE.</small></div>{% else %}<div class="field" id="threshold-field" hidden><label for="threshold">Seuil de similarité avant analyse</label><div style="display:flex;gap:12px;align-items:center"><input id="threshold" type="range" name="threshold" min="1" max="100" step="1" value="55" style="flex:1"><output id="threshold-value">55 %</output></div><small class="muted">Un score égal ou supérieur à ce seuil sera considéré comme SIMILAIRE.</small></div>{% endif %}
+          <div class="field" id="threshold-field" hidden><label for="threshold">Seuil de similarité avant analyse</label><div style="display:flex;gap:12px;align-items:center"><input id="threshold" type="range" name="threshold" min="1" max="100" step="1" value="10" style="flex:1"><output id="threshold-value">10 %</output></div><small class="muted">Un score égal ou supérieur à ce seuil sera considéré comme SIMILAIRE.</small></div>
           <button id="submit-button" class="btn btn-primary" type="submit">Lancer la vérification</button>
         </form>
       </div>
     </section>
-    <section id="loading" class="proc national-bar-green" aria-live="polite" style="max-width:640px">
-      <div class="proc-head"><strong id="loading-title">Analyse en cours</strong><span class="pct" id="loading-percent">0 %</span></div>
-      <div class="proc-track"><span id="progress-bar"></span></div>
-      <div class="proc-steps"><div class="proc-step current"><span class="mark">›</span><span id="loading-text">Lecture du document et préparation du contrôle.</span></div></div>
+    <section id="loading" class="proc national-bar-green" aria-live="polite">
+      <div class="proc-head"><span class="pct" id="loading-percent">0 %</span></div>
+      <div class="proc-track" id="progress-track"><span id="progress-bar"></span></div>
     </section>
+    {% if tdr_analysis and tdr_analysis.status == "running" %}
+    <section class="tdr-running task-state" data-status-url="{{ tdr_status_url }}" data-task-status="running" aria-live="polite">
+      <strong>Vérification du TDR « {{ tdr_analysis.document_name }} »</strong>
+      <div class="tdr-progress-track"><span class="tdr-progress-bar" id="tdr-progress-bar"></span></div>
+    </section>
+    {% elif tdr_analysis and tdr_analysis.status == "success" %}
+      {% with rag=tdr_result.rag_analysis %}
+        <section class="tdr-result-card" aria-live="polite">
+          <div class="tdr-result-heading">
+            <span>Résultat de la vérification</span>
+            <span class="tdr-result-complete"><span class="tdr-result-dot"></span> Analyse terminée</span>
+          </div>
+          <div class="tdr-result-body">
+            {% if rag.case_id == "CAS_1_correspondance forte à une étude existante" %}
+              <div class="tdr-result-verdict case-strong">
+                <span class="tdr-case-label">CAS 1</span>
+                <strong>Correspondance forte à une étude existante</strong>
+              </div>
+            {% elif rag.case_id == "CAS_2_Correspondance partielle avec une étude existante" %}
+              <div class="tdr-result-verdict case-partial">
+                <span class="tdr-case-label">CAS 2</span>
+                <strong>Correspondance partielle avec une étude existante</strong>
+              </div>
+            {% elif rag.case_id == "CAS_3_Aucune correspondance à une étude existante" %}
+              <div class="tdr-result-verdict case-none">
+                <span class="tdr-case-label">CAS 3</span>
+                <strong>Aucune correspondance à une étude existante</strong>
+              </div>
+            {% else %}
+              <div class="tdr-result-verdict case-partial">
+                <span class="tdr-case-label">Résultat</span>
+                <strong>{{ rag.case_title|default:"Résultat de l'analyse" }}</strong>
+              </div>
+            {% endif %}
+            <a class="btn btn-primary tdr-result-action" href="{{ tdr_detail_url }}">Voir les détails de l'analyse <span aria-hidden="true">→</span></a>
+          </div>
+        </section>
+      {% endwith %}
+    {% elif tdr_analysis and tdr_analysis.status == "error" %}
+      <p class="alert">Échec : {{ tdr_analysis.error_message }}</p>
+    {% endif %}
+    {% if report_analysis %}
+    <div class="task-state" data-status-url="{{ report_status_url }}" data-task-status="{{ report_analysis.status }}" style="margin-top:12px">
+      <strong>Analyse rapport — {{ report_analysis.document_name }}</strong>
+      {% if report_analysis.status == "running" %}<p class="muted">Analyse en cours…</p>
+      {% elif report_analysis.status == "success" %}<p><a class="btn btn-primary" href="{{ report_detail_url }}">Voir les détails de l'analyse</a></p>
+      {% elif report_analysis.status == "error" %}<p class="alert">Échec : {{ report_analysis.error_message }}</p>{% endif %}
+    </div>
+    {% endif %}
+    </div>
   </div>
 </main>
 </div>
@@ -67,39 +223,31 @@ updateThreshold();
 threshold.addEventListener('input',()=>thresholdValue.textContent=threshold.value+' %');
 const bar=document.getElementById('progress-bar');
 const percent=document.getElementById('loading-percent');
-const text=document.getElementById('loading-text');
-const title=document.getElementById('loading-title');
-form.addEventListener('submit',function(){
+form.addEventListener('submit',async function(event){
   if(!input.files.length)return;
-  const isDuplicate=mode.value==='duplicate';
-  title.textContent=isDuplicate?'Vérification du TDR en cours':'Contrôle du rapport en cours';
-  const stages=isDuplicate?[
-    'Réception et extraction du TDR.',
-    'Chargement des TDR et rapports de référence.',
-    'Recherche lexicale et sémantique des documents proches.',
-    'Sélection des références les plus pertinentes.',
-    'Analyse du contenu par Qwen3.6-35B via le serveur distant.',
-    'Évaluation des objectifs, méthodes, zones et livrables.',
-    'Préparation du verdict et des justifications.',
-    'Enregistrement du résultat et des références consultables.'
-  ]:[
-    'Lecture du rapport et extraction du contenu.',
-    'Recherche de recouvrements textuels.',
-    'Analyse sémantique et recherche de paraphrases.',
-    'Calcul du score et identification des passages proches.'
-  ];
+  event.preventDefault();
   loading.classList.add('visible');
   button.disabled=true;
   button.textContent='Traitement en cours…';
-  // Ne surtout pas désactiver input : un input file disabled est exclu du multipart POST.
-  let p=0;let stage=0;
-  const timer=setInterval(function(){
-    p=Math.min(p+(stage<2?4:2),94);
-    bar.style.width=p+'%';percent.textContent=p+' %';
-    const next=Math.min(Math.floor(p/12.5),7);
-    if(next!==stage){stage=next;text.textContent=stages[stage];}
-  },450);
-  window.addEventListener('pagehide',()=>clearInterval(timer),{once:true});
+  let p=0;
+  const timer=setInterval(()=>{
+    p=Math.min(p+1,94);
+    bar.style.width=p+'%';
+    percent.textContent=p+' %';
+  },500);
+  try{
+    const response=await fetch(window.location.href,{method:'POST',body:new FormData(form),headers:{'X-Requested-With':'XMLHttpRequest'}});
+    const payload=await response.json();
+    if(!response.ok)throw new Error(payload.error||'Impossible de lancer le traitement.');
+    window.location.reload();
+  }catch(error){clearInterval(timer);loading.classList.remove('visible');button.disabled=false;button.textContent='Lancer la vérification';alert(error.message);}
+});
+document.querySelectorAll('.task-state[data-task-status="running"]').forEach(task=>{
+  const url=task.dataset.statusUrl;
+  const progress=task.querySelector('.tdr-progress-bar');
+  let value=8;
+  const progressTimer=progress?setInterval(()=>{value=Math.min(value+2,94);progress.style.width=value+'%';},900):null;
+  const poll=setInterval(async()=>{try{const response=await fetch(url,{headers:{'X-Requested-With':'XMLHttpRequest'}});if(!response.ok)return;const data=await response.json();if(data.status==='success'||data.status==='error'){clearInterval(poll);if(progressTimer)clearInterval(progressTimer);window.location.reload();}}catch(error){}},1500);
 });
 </script>
 </body></html>

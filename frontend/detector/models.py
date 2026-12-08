@@ -3,7 +3,7 @@ from django.db import models
 
 
 class StudyDocument(models.Model):
-    TYPE_CHOICES = [("TDR", "TDR"), ("RAPPORT", "Rapport d'étude")]
+    TYPE_CHOICES = [("DOCUMENT", "Document"), ("TDR", "TDR"), ("RAPPORT", "Rapport d'étude")]
 
     title = models.CharField(max_length=500)
     object = models.TextField(blank=True)
@@ -25,6 +25,9 @@ class StudyDocument(models.Model):
     embedding = models.JSONField(default=list, blank=True)
     embedding_model = models.CharField(max_length=255, blank=True)
     content_hash = models.CharField(max_length=64, blank=True, db_index=True)
+    # Taille + date de modification du fichier source : évite de relire
+    # (et de réextraire) un PDF inchangé à chaque démarrage.
+    source_signature = models.CharField(max_length=100, blank=True)
     indexed_at = models.DateTimeField(null=True, blank=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
