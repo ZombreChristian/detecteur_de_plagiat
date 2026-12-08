@@ -47,7 +47,7 @@
                   {% if tdr_result.rag_analysis.recommendation %}<p><strong>Recommandation :</strong> {{ tdr_result.rag_analysis.recommendation }}</p>{% endif %}
                 {% else %}<p>Le résultat détaillé est enregistré. Décision : {{ tdr_analysis.decision|default:"non renseignée" }}.</p>{% endif %}
               {% elif tdr_analysis.status == "error" %}
-                <p class="alert" style="margin-top:10px">L'analyse n'a pas abouti : {{ tdr_analysis.error_message }}</p>
+                <p class="alert" style="margin-top:10px">{% if tdr_analysis.result_json.failure.category == "insuffisante" %}Analyse incomplète — aucune conclusion (ce n'est pas une absence de correspondance){% else %}Échec technique — aucune conclusion (ce n'est pas une absence de correspondance){% endif %} : {{ tdr_analysis.error_message }}</p>
               {% endif %}
             </div>
           {% endif %}

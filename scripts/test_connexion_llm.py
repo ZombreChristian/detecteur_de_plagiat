@@ -2,6 +2,7 @@
 
 Utilisation, depuis la racine du dépôt, environnement activé :
     python scripts/test_connexion_llm.py
+    python scripts/test_connexion_llm.py --thinking   (vérifie aussi les paramètres thinking)
 
 La clé API est lue dans frontend/.env : elle n'est jamais écrite dans ce script.
 """
@@ -77,7 +78,42 @@ def main() -> int:
     print(f"\nRéponse du modèle : {answer!r} ({time.perf_counter() - started:.1f} s)")
     print("SUCCÈS : la connexion au LLM fonctionne." if answer else
           "ATTENTION : le modèle a répondu sans texte (raisonnement non désactivé côté serveur ?).")
+    if "--thinking" in sys.argv:
+        check_thinking(client, model)
     return 0
+
+
+def check_thinking(client, model: str) -> None:
+    """Compatibilité réelle des paramètres thinking avec le fournisseur (off / on / aucun)."""
+    print("\nCompatibilité du mode thinking (même question, trois réglages) :")
+    variants = {
+        "off": {"chat_template_kwargs": {"enable_thinking": False}, "think": False},
+        "on": {"chat_template_kwargs": {"enable_thinking": True}, "think": True},
+        "default": None,
+    }
+    question = "Combien font 17 × 23 ? Réponds par le nombre seul."
+    for name, extra in variants.items():
+        kwargs = {"model": model, "messages": [{"role": "user", "content": question}],
+                  "temperature": 0, "max_tokens": 1500}
+        if extra:
+            kwargs["extra_body"] = extra
+        started = time.perf_counter()
+        try:
+            response = client.chat.completions.create(**kwargs)
+        except Exception as exc:
+            print(f"  {name:8} : paramètres REFUSÉS ({str(exc)[:120]})")
+            continue
+        message = response.choices[0].message
+        content = message.content or ""
+        reasoning = (getattr(message, "reasoning_content", None) or getattr(message, "reasoning", None) or "")
+        if content.lstrip().startswith("<think>"):
+            reasoning += content.split("</think>")[0]
+        usage = getattr(response, "usage", None)
+        print(f"  {name:8} : {time.perf_counter() - started:5.1f} s, jetons générés "
+              f"{getattr(usage, 'completion_tokens', '?')}, raisonnement {len(reasoning)} caractères, "
+              f"réponse {content.split('</think>')[-1].strip()[:20]!r}")
+    print("Si « off » produit quand même du raisonnement, le serveur ignore le paramètre : "
+          "voir docs/EVALUATION.md (comparer_thinking.py).")
 
 
 if __name__ == "__main__":

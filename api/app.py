@@ -296,23 +296,8 @@ def run_detection(candidate_text: str, kind: str, threshold: float | None = None
             # Conserver les retours à la ligne du DOCX/PDF pour l'extraction
             # des sections et des passages pertinents dans le moteur RAG.
             result = analyze_tdr_independently(candidate_text)
-        except InsufficientEvidenceError as exc:
-            raise HTTPException(
-                status_code=422,
-                detail={
-                    "error": "TDR_ANALYSIS_INSUFFICIENT",
-                    "message": str(exc),
-                },
-            ) from exc
         except IndependentTDRError as exc:
-            raise HTTPException(
-                status_code=503,
-                detail={
-                    "error": "TDR_RAG_UNAVAILABLE",
-                    "message": str(exc),
-                    "hint": "Vérifiez la configuration du fournisseur Qwen distant dans frontend/.env.",
-                },
-            ) from exc
+            raise _tdr_http_error(exc) from exc
         return result
 
     # Parcours rapports : seuil et moteur contextuel historiques conservés.
@@ -484,6 +469,60 @@ def run_detection(candidate_text: str, kind: str, threshold: float | None = None
     }
 
 
+def _check_llm_model_in_background() -> None:
+    """Vérifie (sans bloquer le démarrage) que le modèle configuré existe chez le fournisseur."""
+    import threading
+
+    def check():
+        from src.tdr_rag import config as rag_config
+
+        if os.getenv("TDR_LLM_CHECK_AT_STARTUP", "1").strip().lower() in {"0", "false", "non", "no", "off"}:
+            return
+        if not rag_config.LLM_API_KEY:
+            print("[tdr-rag] ATTENTION : TDR_LLM_API_KEY est vide ; la vérification des TDR échouera.")
+            return
+        try:
+            from openai import OpenAI
+
+            client = OpenAI(base_url=rag_config.LLM_BASE_URL, api_key=rag_config.LLM_API_KEY,
+                            timeout=15, max_retries=0)
+            names = [m.id for m in client.models.list().data]
+            if rag_config.LLM_MODEL in names:
+                print(f"[tdr-rag] Modèle « {rag_config.LLM_MODEL} » disponible chez le fournisseur.")
+            else:
+                print(
+                    f"[tdr-rag] ATTENTION : le modèle « {rag_config.LLM_MODEL} » n'est pas proposé par "
+                    f"{rag_config.llm_host()}. Modèles disponibles : {', '.join(names[:15]) or 'aucun'}. "
+                    "Corrigez TDR_LLM_MODEL dans frontend/.env."
+                )
+        except Exception as exc:
+            print(f"[tdr-rag] Vérification du fournisseur impossible ({type(exc).__name__}) : {str(exc)[:200]}")
+
+    threading.Thread(target=check, name="llm-startup-check", daemon=True).start()
+
+
+def _tdr_http_error(exc) -> HTTPException:
+    """Traduit une erreur du moteur TDR en réponse HTTP qui distingue les situations.
+
+    - 503 TDR_TECHNICAL_FAILURE : panne, délai, réponse invalide, document illisible ;
+    - 422 TDR_ANALYSIS_INSUFFICIENT : preuves insuffisantes, aucune conclusion ;
+    - 503 TDR_RAG_UNAVAILABLE : registre vide ou moteur non prêt.
+    Dans aucun de ces cas un verdict n'est produit.
+    """
+    from src.tdr_rag.llm_client import InsufficientEvidenceError, TechnicalFailure
+
+    if isinstance(exc, TechnicalFailure):
+        return HTTPException(status_code=503, detail=exc.to_dict())
+    if isinstance(exc, InsufficientEvidenceError):
+        return HTTPException(status_code=422, detail={
+            "error": "TDR_ANALYSIS_INSUFFICIENT", "category": "insuffisante", "message": str(exc),
+        })
+    return HTTPException(status_code=503, detail={
+        "error": "TDR_RAG_UNAVAILABLE", "category": "indisponible", "message": str(exc),
+        "hint": "Vérifiez la base documentaire et la configuration du fournisseur Qwen dans frontend/.env.",
+    })
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Première exécution : charge/télécharge le modèle localement, applique les
@@ -491,6 +530,10 @@ async def lifespan(app: FastAPI):
     # existantes sont réutilisées et aucun embedding du corpus n'est recalculé.
     model_info = get_model_info()
     print(f"[similarity] Modèle : {model_info['name']}")
+    from src.tdr_rag import config as rag_config
+
+    print(f"[tdr-rag] Configuration chargée : {rag_config.startup_summary()}")
+    _check_llm_model_in_background()
     get_model()
 
     def initialize_reference_data():
@@ -517,7 +560,8 @@ async def lifespan(app: FastAPI):
             "[similarity] Base documentaire : "
             f"{stats.get('indexed', 0)} document(s) indexé(s) "
             f"({stats['created_or_updated']} nouveau(x) ou modifié(s), {stats['skipped']} inchangé(s)), "
-            f"{stats.get('scanned', 0)} scanné(s) sans texte et {stats.get('duplicates', 0)} doublon(s) écarté(s)."
+            f"{stats.get('scanned', 0)} scanné(s) sans texte et {stats.get('duplicates', 0)} doublon(s) écarté(s)"
+            + (f", {stats['degraded']} de qualité d'extraction dégradée (voir ci-dessus)." if stats.get("degraded") else ".")
         )
     except Exception as exc:
         print(f"[similarity] Initialisation PostgreSQL/index impossible : {exc}")
@@ -543,9 +587,12 @@ def root():
 
 @app.get("/api/health")
 def health():
+    from src.tdr_rag.config import effective_config
+
     result = {
         "status": "ok",
         "model": get_model_info(),
+        "tdr_rag_config": effective_config(),
         "reference_counts": {},
         "cache_ready": list(_REFERENCE_CACHE.keys()),
     }
@@ -601,15 +648,14 @@ async def compare(file_a: UploadFile = File(...), file_b: UploadFile = File(...)
 
 @app.post("/api/tdr-rag/analyze")
 async def analyze_tdr_rag_independent(file: UploadFile = File(...)):
-    """Point d'entrée dédié au moteur RAG indépendant des TDR."""
+    """Point d'entrée dédié au moteur RAG des TDR."""
     request_started = time.perf_counter()
     if not file.filename or Path(file.filename).suffix.lower() not in {".docx", ".pdf"}:
         raise HTTPException(400, "Formats acceptés : DOCX et PDF.")
     from src.tdr_rag.independent_engine import (
         analyze_tdr_independently,
-        extract_tdr_document,
+        extract_tdr_structured,
         IndependentTDRError,
-        InsufficientEvidenceError,
     )
     try:
         with tempfile.TemporaryDirectory() as directory:
@@ -621,13 +667,13 @@ async def analyze_tdr_rag_independent(file: UploadFile = File(...)):
             path.write_bytes(file_content)
 
             extraction_started = time.perf_counter()
-            candidate_text = extract_tdr_document(path)
-            extraction_ms = round(
-                (time.perf_counter() - extraction_started) * 1000
-            )
+            candidate_doc = await run_in_threadpool(extract_tdr_structured, path)
+            extraction_ms = round((time.perf_counter() - extraction_started) * 1000)
 
         engine_started = time.perf_counter()
-        result = await run_in_threadpool(analyze_tdr_independently, candidate_text)
+        result = await run_in_threadpool(
+            lambda: analyze_tdr_independently(candidate_doc=candidate_doc, candidate_name=file.filename)
+        )
         engine_ms = round((time.perf_counter() - engine_started) * 1000)
 
         rag_analysis = result.get("rag_analysis")
@@ -637,17 +683,10 @@ async def analyze_tdr_rag_independent(file: UploadFile = File(...)):
                 "upload_read_ms": file_read_ms,
                 "document_extraction_ms": extraction_ms,
                 "engine_wall_ms": engine_ms,
-                "request_total_ms": round(
-                    (time.perf_counter() - request_started) * 1000
-                ),
+                "request_total_ms": round((time.perf_counter() - request_started) * 1000),
                 "uploaded_bytes": len(file_content),
-                "extracted_chars": len(candidate_text),
+                "extracted_chars": len(candidate_doc.plain_text()),
             })
         return result
-    except InsufficientEvidenceError as exc:
-        raise HTTPException(
-            status_code=422,
-            detail={"error": "TDR_ANALYSIS_INSUFFICIENT", "message": str(exc)},
-        ) from exc
     except IndependentTDRError as exc:
-        raise HTTPException(status_code=503, detail=str(exc)) from exc
+        raise _tdr_http_error(exc) from exc
