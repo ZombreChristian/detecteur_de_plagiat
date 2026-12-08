@@ -65,7 +65,8 @@
 </tr>
 {% endfor %}
 </table>
-{% if cov.absent_parts %}<p class="muted" style="font-size:.8rem;margin:6px 0 0">Parties non identifiées dans ce TDR : {{ cov.absent_parts|join:", " }}.</p>{% endif %}
+{% if cov.classification %}<p class="muted" style="font-size:.8rem;margin:6px 0 0">Parties identifiées d'après le contenu, quel que soit le format du document : {% for c in cov.classification %}{{ c.share }} % par {{ c.label }}{% if not forloop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
+{% if cov.absent_parts %}<p class="muted" style="font-size:.8rem;margin:2px 0 0">Parties non identifiées dans ce TDR : {{ cov.absent_parts|join:", " }}.</p>{% endif %}
 
 <div class="cov-new">
 <h3 style="margin:16px 0 4px">Ce qui est nouveau dans ce TDR</h3>
@@ -111,32 +112,3 @@
 {% for d in rag.differences_detailed %}<tr><td>{{ d.theme_label }}</td><td>{{ d.candidate }}</td><td>{{ d.reference_value }} <span class="muted">({{ d.reference_file }})</span></td></tr>{% endfor %}
 </table>
 {% endif %}
-
-{% if rag.section_comparison and rag.correspondence_level != 'nulle' %}
-<details style="margin:14px 0"><summary><strong>Comparaison section par section</strong></summary>
-<table class="rag-table"><tr><th>Thème</th><th>Sections du TDR candidat</th><th>Sections de la référence</th><th>Constat</th><th>Proximité mesurée*</th></tr>
-{% for row in rag.section_comparison %}<tr><td>{{ row.theme_label }}</td><td>{{ row.candidate_sections|join:", "|default:"—" }}</td><td>{{ row.reference_sections|join:", "|default:"—" }}</td><td>{{ row.status }}</td><td>{% if row.proximity is not None %}{{ row.proximity|floatformat:2 }}{% else %}—{% endif %}</td></tr>{% endfor %}
-</table><p class="muted" style="font-size:.82rem">* Indicateur de proximité sémantique entre 0 et 1, non calibré.</p>
-</details>
-{% endif %}
-
-{% if rag.limits %}<h3 style="margin:18px 0 6px">Limites de l'analyse</h3><ul>{% for item in rag.limits %}<li>{{ item }}</li>{% endfor %}</ul>{% endif %}
-
-<details style="margin:10px 0"><summary class="muted">Références comparées ({{ rag.references_examined }}) et document analysé</summary>
-<table class="rag-table"><tr><th>#</th><th>Document</th><th>Nature</th><th>Qualité</th><th>Classement 1er tour</th><th>Score final*</th></tr>
-{% for c in rag.retrieval_candidates %}<tr><td>{{ c.label }}</td><td>{% if c.source_id %}<a href="{% url 'detector:open_reference_document' c.source_id %}" target="_blank" rel="noopener">{{ c.filename }}</a>{% else %}{{ c.filename }}{% endif %}</td><td>{{ c.document_type }}</td><td>{{ c.extraction_quality|default:"—" }}</td><td>{{ c.first_round_rank }}</td><td>{{ c.rerank_score|floatformat:3 }}</td></tr>{% endfor %}
-</table>
-<p class="muted" style="font-size:.82rem">* {{ rag.scores_note }}</p>
-{% with doc=rag.candidate_document %}<p class="muted" style="font-size:.85rem">TDR analysé : nature détectée « {{ doc.kind.label }} » (confiance {{ doc.kind.confidence }}) ; qualité d'extraction : {{ doc.quality.status|default:"non mesurée" }}{% if doc.quality.reasons %} — {{ doc.quality.reasons|join:" ; " }}{% endif %} ; {{ doc.sections|length }} section(s) analysée(s), sans troncature.</p>{% endwith %}
-</details>
-
-{% with perf=rag.performance %}{% if perf %}<details style="margin-top:10px"><summary class="muted">Détail du temps d'analyse</summary><ul class="muted" style="margin:6px 0 0">
-<li>Extraction du document : {{ perf.document_extraction_ms|default:'—' }} ms</li>
-<li>Index du registre : {{ perf.reference_index_build_ms|default:'0' }} ms{% if perf.reference_index_cache_hit %} (déjà prêt){% endif %}</li>
-<li>Recherche : {{ perf.first_round_ms|default:'—' }} ms · reclassement : {{ perf.rerank_ms|default:'—' }} ms</li>
-<li>Analyse par le modèle : {{ perf.llm_ms|default:'—' }} ms ({{ perf.llm_calls }} appel(s){% if perf.llm_cache_hit %}, résultat déjà en cache{% endif %}{% if perf.llm_attempts and perf.llm_attempts > perf.llm_calls %}, {{ perf.llm_attempts }} tentatives{% endif %})</li>
-<li>Vérification des preuves : {{ perf.verification_ms|default:'—' }} ms</li>
-{% if perf.coverage_ms is not None %}<li>Calcul « déjà présent / nouveau » par partie : {{ perf.coverage_ms }} ms</li>{% endif %}
-{% if perf.prompt_tokens %}<li>Jetons envoyés : {{ perf.prompt_tokens }} · générés : {{ perf.completion_tokens }}{% if perf.tokens_per_second %} ({{ perf.tokens_per_second }} jetons/s){% endif %}</li>{% endif %}
-{% if perf.reasoning_chars %}<li>Raisonnement caché du modèle : {{ perf.reasoning_chars }} caractères</li>{% endif %}
-</ul></details>{% endif %}{% endwith %}

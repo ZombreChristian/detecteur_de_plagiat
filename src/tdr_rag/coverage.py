@@ -6,8 +6,16 @@ du contenu se retrouve déjà dans la base documentaire et ce qui est nouveau.
 
 Méthode (déterministe, indépendante du modèle de langage) :
 1. le TDR candidat est découpé en phrases ; chaque phrase est rattachée à une
-   partie (thème de sa section, ou à défaut thème de la similitude démontrée
-   qui la cite) ;
+   partie par ce qu'elle contient, car les documents n'ont pas tous le même
+   format (TDR structurés, avis d'appel d'offres, notes sans titres…) :
+   a. titre de sa section, quand il est explicite (« Objectifs », « Livrables ») ;
+   b. sinon, partie du passage semblable retrouvé dans la base (une phrase
+      reprise d'une section « Méthodologie » relève de la méthodologie) ;
+   c. sinon, vocabulaire de la phrase (« délai d'exécution », « garantie de
+      soumission », « le consultant devra »…) ;
+   d. sinon, thème de la similitude démontrée qui la cite ;
+   e. sinon, partie de la phrase précédente de la même section (un paragraphe
+      reste dans sa partie) ;
 2. chaque phrase est comparée à TOUS les passages de la base (proximité
    sémantique) et recherchée textuellement dans les références examinées et
    dans le document le plus proche (comparaison insensible aux espaces, à la
@@ -35,8 +43,76 @@ from src.tdr_rag.retrieval import encode
 from src.tdr_rag.sections import THEME_LABELS, THEMES
 
 STATUSES = ("identique", "proche", "nouveau")
-GROUP_ORDER = THEMES + ("synthese", "autre")
-GROUP_LABELS = {**THEME_LABELS, "autre": "Autres éléments (en-têtes, modalités administratives…)"}
+GROUP_ORDER = THEMES + ("modalites", "synthese", "autre")
+GROUP_LABELS = {
+    **THEME_LABELS,
+    "modalites": "Modalités de soumission et conditions administratives",
+    "autre": "Autres éléments (en-têtes, mentions diverses)",
+}
+ORIGIN_LABELS = {
+    "titre": "titre de la section",
+    "base": "passage semblable de la base",
+    "contenu": "vocabulaire de la phrase",
+    "modele": "similitude citée par le modèle",
+    "voisinage": "phrase précédente du même paragraphe",
+}
+
+# Vocabulaire caractéristique de chaque partie (texte sans accents, minuscules).
+# Les motifs les plus spécifiques sont listés pour chaque partie ; la partie
+# qui totalise le plus de motifs reconnus l'emporte.
+_CONTENT_RULES: dict[str, list[str]] = {
+    "objectifs": [r"\bobjectifs?\b", r"\bvise a\b", r"\bvisent a\b", r"a pour (?:objet|but|finalite)",
+                  r"ayant pour objet", r"\bl.objet (?:du marche|de la (?:mission|consultation|prestation|presente)|de l.etude)",
+                  r"\bfinalite\b"],
+    "contexte": [r"\bcontexte\b", r"dans le cadre d", r"s.inscrit dans", r"suite a l.adoption",
+                 r"plan (?:national|de passation|strategique|de developpement)", r"politique nationale",
+                 r"strategie nationale", r"\ble gouvernement\b", r"\bdepuis (?:19|20)\d\d"],
+    "justification": [r"justifi", r"problematique", r"\benjeux?\b", r"\bnecessite de\b", r"\bpertinence\b",
+                      r"\bdifficultes?\b", r"\binsuffisances?\b"],
+    "activites": [r"le consultant (?:devra|sera charge|aura|doit)", r"\btaches?\b", r"\bconsistera\b",
+                  r"il s.agira de", r"realisation des travaux", r"\btravaux\b",
+                  r"\b(?:installation|construction|rehabilitation|amenagement|fourniture|equipement)s?\b",
+                  r"\bprestations?\b", r"\bmissions? du\b", r"\bactivites?\b", r"\blots?\b"],
+    "methodologie": [r"methodolog", r"\bapproche\b", r"\bdemarche\b", r"collecte des donnees", r"echantillon",
+                     r"\benquetes?\b", r"\bentretiens?\b", r"focus.group", r"revue documentaire",
+                     r"\banalyse (?:des donnees|quantitative|qualitative)"],
+    "zone": [r"zone d.(?:intervention|etude)", r"\bregions? (?:de|du|des)\b", r"\bcommunes? (?:de|du|des)\b",
+             r"\bprovinces? (?:de|du|des)\b", r"\blocalites?\b", r"\bperimetre\b", r"couverture geographique"],
+    "beneficiaires": [r"beneficiaires?", r"population cible", r"groupes? cibles?", r"\bmenages\b",
+                      r"\bparties prenantes\b", r"\bacteurs concernes\b"],
+    "resultats": [r"resultats? attendus?", r"a l.issue de", r"au terme de", r"\bpermettra de\b",
+                  r"\beffets? attendus\b", r"\bimpacts? attendus\b"],
+    "livrables": [r"\blivrables?\b", r"rapport (?:provisoire|final|de demarrage|definitif|d.etape|intermediaire)",
+                  r"version (?:provisoire|definitive)", r"\bexemplaires?\b", r"\bseront? remis\b"],
+    "calendrier": [r"\bdelai d.execution\b", r"\bduree (?:de|du|des|totale)\b", r"\bchronogramme\b",
+                   r"\bcalendrier\b", r"\bplanning\b", r"\b\d+\)? ?(?:jours|mois|semaines)\b",
+                   r"\b(?:jours|mois|semaines) calendaires\b"],
+    "modalites": [r"\boffres?\b", r"\bsoumission(?:naire)?s?\b", r"dossier d.appel", r"\bgarantie\b",
+                  r"date limite", r"\bcandidats?\b", r"\bagrement\b", r"eligib", r"\bretrait\b",
+                  r"\bpaiement\b", r"ouverture des plis", r"\bguichet\b", r"\bmontant\b",
+                  r"\bfcfa\b", r"\bcopies?\b", r"\bpieces? (?:a fournir|administratives)",
+                  r"\binterdiction\b", r"\bregie\b", r"\bnon remboursable\b"],
+}
+_CONTENT_RES = {theme: [re.compile(p) for p in patterns] for theme, patterns in _CONTENT_RULES.items()}
+# Formules qui désignent sans ambiguïté l'objet de l'étude ou du marché : elles
+# l'emportent sur le vocabulaire des activités cité dans la même phrase.
+_STRONG_RES = {
+    "objectifs": [re.compile(p) for p in (
+        r"a pour (?:objet|but|finalite)", r"ayant pour objet", r"objectif (?:general|global|principal)",
+        r"objectifs specifiques", r"\bl.objet (?:du marche|de la (?:mission|consultation|prestation)|de l.etude)",
+    )],
+}
+
+
+def theme_from_content(text: str) -> str | None:
+    """Partie suggérée par le vocabulaire de la phrase (None si rien de caractéristique)."""
+    folded = fold(text).replace("’", "'")
+    scores = {theme: sum(1 for regex in regexes if regex.search(folded))
+              for theme, regexes in _CONTENT_RES.items()}
+    for theme, regexes in _STRONG_RES.items():
+        scores[theme] += 2 * sum(1 for regex in regexes if regex.search(folded))
+    best = max(scores, key=scores.get)
+    return best if scores[best] else None
 NEW_ITEMS_PER_PART = 8
 _CHUNK = 256
 
@@ -90,7 +166,7 @@ def compute_coverage(candidate, index, model, labels: dict, similarities: list[d
                      reference_label: str = "") -> dict:
     """Part du TDR déjà présente dans la base, globalement et par partie, et contenu nouveau."""
     cited_themes = _sentence_themes(candidate, similarities)
-    rows = []  # (numéro, texte, forme compacte, thème)
+    rows = []  # (numéro, texte, forme compacte, thème du titre ou None)
     for number, sentence in enumerate(candidate.sentences):
         text = " ".join(str(sentence.text or "").split())
         key = compact(text)
@@ -98,23 +174,24 @@ def compute_coverage(candidate, index, model, labels: dict, similarities: list[d
             continue
         section = (candidate.sections[sentence.section]
                    if candidate.sections and 0 <= sentence.section < len(candidate.sections) else None)
-        theme = section.theme if section is not None and section.theme in GROUP_ORDER else "autre"
-        if theme == "autre":
-            theme = cited_themes.get(number, "autre")
-        rows.append((number, text, key, theme))
+        title_theme = section.theme if section is not None and section.theme in GROUP_ORDER[:-1] else None
+        rows.append((number, text, key, title_theme))
     if not rows:
         return {}
 
     # Proximité sémantique de chaque phrase avec le passage le plus proche de toute la base.
     best_sim = np.zeros(len(rows), dtype=np.float32)
-    best_owner = np.full(len(rows), -1, dtype=np.int64)
+    best_passage = np.full(len(rows), -1, dtype=np.int64)
+    vectors = None
     if model is not None and len(index.vectors):
         vectors = encode(model, [text for _, text, _, _ in rows])
         for start in range(0, len(rows), _CHUNK):
             sims = vectors[start:start + _CHUNK] @ index.vectors.T
             arg = sims.argmax(axis=1)
             best_sim[start:start + _CHUNK] = sims[np.arange(len(arg)), arg]
-            best_owner[start:start + _CHUNK] = index.owners[arg]
+            best_passage[start:start + _CHUNK] = arg
+    best_owner = np.where(best_passage >= 0, index.owners[np.maximum(best_passage, 0)], -1) \
+        if len(index.owners) else np.full(len(rows), -1)
 
     label_of = {item.number: label for label, item in labels.items()}
     matched_number = labels[reference_label].number if reference_label in labels else None
@@ -122,8 +199,22 @@ def compute_coverage(candidate, index, model, labels: dict, similarities: list[d
         item.number for item in labels.values() if item.number != matched_number
     ]
 
+    def base_theme(i: int, doc_number: int) -> str | None:
+        """Partie du passage de la base le plus proche de la phrase, dans le document donné."""
+        document = index.documents[doc_number]
+        if not document.sections or not document.passages:
+            return None
+        passage = int(best_passage[i]) - int(index.offsets[doc_number]) if best_owner[i] == doc_number else -1
+        if not 0 <= passage < len(document.passages):
+            if vectors is None or not len(index.doc_vectors(doc_number)):
+                return None
+            passage = int((index.doc_vectors(doc_number) @ vectors[i]).argmax())
+        section = document.sections[document.passage_section(passage)]
+        return section.theme if section.theme in GROUP_ORDER[:-1] else None
+
     sentences = []
-    for i, (number, text, key, theme) in enumerate(rows):
+    previous = {}  # section → partie de la dernière phrase classée
+    for i, (number, text, key, title_theme) in enumerate(rows):
         owner = int(best_owner[i])
         source, status = None, "nouveau"
         for doc_number in examined + ([owner] if owner >= 0 and owner not in examined else []):
@@ -133,11 +224,25 @@ def compute_coverage(candidate, index, model, labels: dict, similarities: list[d
         if status == "nouveau" and owner >= 0 and best_sim[i] >= config.COVERAGE_CLOSE_SEMANTIC:
             source, status = owner, "proche"
         sentence = candidate.sentences[number]
+
+        theme, origin = title_theme, "titre"
+        if theme is None and source is not None:
+            theme, origin = base_theme(i, source), "base"
+        if theme is None:
+            theme, origin = theme_from_content(text), "contenu"
+        if theme is None:
+            theme, origin = cited_themes.get(number), "modele"
+        if theme is None:
+            theme, origin = previous.get(sentence.section), "voisinage"
+        if theme is None:
+            theme, origin = "autre", ""
+        previous[sentence.section] = theme
+
         section = (candidate.sections[sentence.section]
                    if candidate.sections and 0 <= sentence.section < len(candidate.sections) else None)
         sentences.append({
-            "number": number, "text": text, "chars": len(text), "theme": theme, "status": status,
-            "source": source, "proximity": round(float(best_sim[i]), 3),
+            "number": number, "text": text, "chars": len(text), "theme": theme, "origin": origin,
+            "status": status, "source": source, "proximity": round(float(best_sim[i]), 3),
             "section": section.title if section is not None else "", "page": sentence.page,
         })
 
@@ -203,15 +308,26 @@ def compute_coverage(candidate, index, model, labels: dict, similarities: list[d
         summary += " Parties les plus nouvelles : " + ", ".join(
             f"{p['theme_label']} ({p['new_pct']} % nouveau)" for p in most_new) + "."
     absent = [THEME_LABELS[t] for t in THEMES if t not in grouped]
+    origin_chars = Counter()
+    for item in sentences:
+        origin_chars[item["origin"] or "aucune"] += item["chars"]
+    total_chars = sum(origin_chars.values()) or 1
+    classification = [
+        {"origin": origin, "label": ORIGIN_LABELS[origin], "share": round(100 * origin_chars[origin] / total_chars)}
+        for origin in ORIGIN_LABELS if origin_chars[origin]
+    ]
 
     return {
         "overall": overall,
         "parts": parts,
         "summary": summary,
         "absent_parts": absent,
+        "classification": classification,
         "references_searched": len(index.documents),
         "method": (
-            "Chaque phrase du TDR est comparée à l'ensemble des documents de la base "
+            "Chaque phrase du TDR est rattachée à une partie d'après son contenu (titre de section explicite, "
+            "partie du passage semblable dans la base, ou vocabulaire de la phrase), quel que soit le format "
+            "du document. Elle est ensuite comparée à l'ensemble des documents de la base "
             f"({len(index.documents)}). « Identique » : texte retrouvé tel quel (espaces, ponctuation et "
             "accents ignorés) ; « proche » : même contenu formulé autrement (proximité sémantique ≥ "
             f"{config.COVERAGE_CLOSE_SEMANTIC:.2f}) ; « nouveau » : rien d'équivalent trouvé. "

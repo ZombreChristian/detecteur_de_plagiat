@@ -334,3 +334,46 @@ def test_coverage_ignores_spacing_artefacts_of_pdf_extraction():
     from src.tdr_rag.coverage import compact
 
     assert compact("To ut Ca nd id at é lig ib le , int ér es s é") == compact("Tout candidat éligible, intéressé")
+
+
+AVIS_AO = """MINISTERE DE L'ECONOMIE ET DES FINANCES
+
+Travaux de construction de la seconde aile de l'Institut National de la Statistique et de la Démographie (INSD) à OUAGA 2000. Avis d'appel d'offres ouvert national N°2026/027MEF/SG/DMP du 13 avril 2026. Financement : Budget de l'État, exercice 2026.
+
+Cet avis du dossier d'appel d'offres ouvert national fait suite à l'adoption du plan de passation des marchés publics exercice 2026, du Ministère de l'Économie et des Finances. Le Directeur des Marchés Publics lance un dossier d'appel d'offres ayant pour objet la réalisation des travaux de construction de la seconde aile de l'Institut National de la Statistique et de la Démographie (INSD) à OUAGA 2000.
+
+La participation à la concurrence est ouverte à toutes les personnes physiques ou morales (copie légalisée de l'agrément pour l'exercice de la profession d'entrepreneur du bâtiment catégorie B4 en cours de validité) pour autant qu'elles ne soient pas sous le coup d'interdiction ou de suspension.
+
+Les travaux sont repartis en lot unique. Le délai d'exécution ne devrait être supérieur à huit mois (08) soit 240 jours.
+
+Les offres présentées en un original et trois (03) copies devront être accompagnées d'une garantie de soumission d'un montant de vingt-cinq millions (25 000 000) FCFA et parvenir avant le mardi 09 juin 2026 à 09 heures au Guichet de la Direction des Marchés Publics.
+"""
+
+
+def test_parts_are_found_from_content_when_document_has_no_thematic_titles():
+    from tests.rag_helpers import corpus
+
+    rows = registry() + [make_row(len(corpus()) + 1, "avis_insd.pdf", AVIS_AO)]
+    llm = FakeLLM(response(verdict_json("CAS_3", "", explanation="Aucun recoupement métier.")))
+    coverage = run(AVIS_AO, llm, rows=rows)["rag_analysis"]["coverage"]
+    parts = {p["theme"]: p for p in coverage["parts"]}
+    assert {"objectifs", "calendrier", "modalites"} <= set(parts)
+    assert parts["calendrier"]["known_pct"] == 100
+    autre = parts.get("autre", {"chars": 0})["chars"]
+    assert autre < 0.3 * coverage["overall"]["chars"]
+    assert coverage["classification"]
+
+
+def test_theme_from_content_reads_the_vocabulary():
+    from src.tdr_rag.coverage import theme_from_content
+
+    assert theme_from_content("Le délai d'exécution ne devrait être supérieur à 240 jours.") == "calendrier"
+    assert theme_from_content("Une garantie de soumission de 25 000 000 FCFA est exigée.") == "modalites"
+    assert theme_from_content("Le consultant devra réaliser les tâches suivantes.") == "activites"
+    assert theme_from_content("Bonjour") is None
+
+
+def test_new_work_item_is_classified_as_activity():
+    from src.tdr_rag.coverage import theme_from_content
+
+    assert theme_from_content("Les travaux comprendront l'installation d'un système photovoltaïque.") == "activites"

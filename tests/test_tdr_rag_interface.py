@@ -30,7 +30,7 @@ def test_result_page_shows_both_quotes_pages_and_uncalibrated_notes(django_ready
     assert "TDR candidat —" in html and "TDR_mais.docx —" in html
     assert "page non disponible" in html or "p. " in html
     assert "non calibré" in html
-    assert "Comparaison section par section" in html
+    assert "Comparaison section par section" not in html  # retiré de la page à la demande
     assert "Une similarité documentaire n&#x27;établit pas un plagiat" in html
 
 
