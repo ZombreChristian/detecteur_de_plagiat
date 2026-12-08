@@ -660,3 +660,6 @@ html[data-theme="light"] .registry-stat-card small{color:#68756d}
 .source-document-content{max-height:600px;overflow:auto;padding:18px;background:var(--panel);border:1px solid var(--hairline);border-radius:var(--radius-s);white-space:pre-wrap;line-height:1.7;font-size:13px;color:var(--text)}
 .source-document-content .docsec-evidence{background:rgba(230,184,0,.30);color:inherit;padding:2px 3px;border-radius:2px;outline:1px solid rgba(230,184,0,.45)}
 html[data-theme="light"] .source-document-content .docsec-evidence{background:rgba(230,184,0,.35)}
+
+
+
