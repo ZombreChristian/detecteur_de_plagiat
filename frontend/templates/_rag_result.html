@@ -49,10 +49,24 @@
 </table>
 {% endif %}
 
-{% if rag.section_comparison and rag.correspondence_level != 'nulle' %}
-<details style="margin:14px 0"><summary><strong>Comparaison section par section</strong></summary>
-<table class="rag-table"><tr><th>Thème</th><th>Sections du TDR candidat</th><th>Sections de la référence</th><th>Constat</th><th>Proximité mesurée*</th></tr>
-{% for row in rag.section_comparison %}<tr><td>{{ row.theme_label }}</td><td>{{ row.candidate_sections|join:", "|default:"—" }}</td><td>{{ row.reference_sections|join:", "|default:"—" }}</td><td>{{ row.status }}</td><td>{% if row.proximity is not None %}{{ row.proximity|floatformat:2 }}{% else %}—{% endif %}</td></tr>{% endfor %}
+{% if rag.section_comparison %}
+<section class="rag-block" aria-labelledby="section-summary-title">
+<h3 id="section-summary-title" style="margin:0 0 6px">Lecture rapide par partie du TDR</h3>
+<p class="muted" style="font-size:.86rem;margin:0 0 12px">Le taux indique la part du texte de cette partie couverte par des phrases citées et vérifiées dans la référence retenue. Le contenu restant n'a pas été retrouvé dans ces preuves : cela ne garantit pas qu'il soit inédit dans toute la base.</p>
+<table class="rag-table">
+<tr><th>Partie</th><th>Correspondance vérifiée</th><th>Contenu non couvert par les preuves</th><th>Constat</th></tr>
+{% for row in rag.section_comparison %}
+<tr>
+<td><strong>{{ row.theme_label }}</strong><br><span class="muted">{{ row.candidate_sections|join:", "|default:"Absent" }}</span></td>
+<td>{% if row.match_percent is not None %}<strong>{{ row.match_percent|floatformat:0 }} %</strong><div style="height:7px;background:var(--panel-raised,#eee);border-radius:99px;overflow:hidden;margin-top:5px"><div style="height:100%;width:{{ row.match_percent }}%;background:var(--gold,#c9a227);border-radius:99px"></div></div><span class="muted" style="font-size:.78rem">{{ row.demonstrated }} preuve(s) · proximité sémantique {% if row.proximity is not None %}{{ row.proximity|floatformat:2 }}{% else %}—{% endif %}</span>{% else %}<span class="muted">Non évalué : aucune référence retenue</span>{% endif %}</td>
+<td>{% if row.novelty_percent is not None %}<strong>{{ row.novelty_percent|floatformat:0 }} %</strong> <span class="muted">(non couvert)</span>{% if row.new_content %}<details style="margin-top:5px"><summary>Voir les éléments non couverts ({{ row.new_content|length }} extrait(s))</summary><ul>{% for item in row.new_content %}<li>{{ item.text }} <span class="muted">— {{ item.section }}{% if item.page %}, p. {{ item.page }}{% endif %}</span></li>{% endfor %}</ul></details>{% endif %}{% else %}—{% endif %}</td>
+<td>{{ row.status }}{% if row.suggested %}<br><span class="muted">{{ row.suggested }} rapprochement(s) suggéré(s), non compté(s)</span>{% endif %}{% if row.differences %}<br><span class="muted">{{ row.differences }} différence(s) relevée(s)</span>{% endif %}</td>
+</tr>
+{% endfor %}
+</table>
+<p class="muted" style="font-size:.82rem;margin-bottom:0">Important : « non couvert » signifie que le passage n'est pas cité parmi les correspondances démontrées avec la référence affichée. Ce n'est pas une preuve d'originalité absolue ni un score de plagiat.</p>
+</section>
+{% endif %}</td></tr>{% endfor %}
 </table><p class="muted" style="font-size:.82rem">* Indicateur de proximité sémantique entre 0 et 1, non calibré.</p>
 </details>
 {% endif %}
