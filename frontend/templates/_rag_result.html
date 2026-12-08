@@ -1,4 +1,5 @@
-{# Résultat du moteur RAG v2 : verdict, preuves des deux documents, comparaison section par section. #}
+{# Résultat du moteur RAG v2 : verdict, synthèse par partie, preuves surlignées des deux documents. #}
+{% load evidence_highlight %}
 <style>
 .rag-block{margin:14px 0;padding:14px;border:1px solid var(--hairline,#ddd);border-radius:8px}
 .rag-badge{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;border:1px solid var(--hairline,#ccc);margin-right:4px}
@@ -6,6 +7,12 @@
 .rag-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 14px}
 .rag-pair blockquote{margin:0;padding:8px 10px;border-left:3px solid var(--gold,#c9a227);background:var(--panel-raised,#f7f7f7);font-size:.92rem}
 .rag-pair .src{display:block;font-size:11px;color:var(--text-dim,#666);margin-bottom:4px}
+.rag-pair blockquote.cand{border-left-color:#1565c0}.rag-pair blockquote.ref{border-left-color:#c62828}
+.rag-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 4px;font-weight:700;font-size:.88rem}
+.rag-cols .c{color:#1565c0}.rag-cols .r{color:#c62828}
+mark.hl-cand{background:#e3f0fd;color:#1a1a1a;text-decoration:underline;text-decoration-color:#1565c0;text-decoration-thickness:2px;text-underline-offset:3px;padding:0 1px}
+mark.hl-ref{background:#fdecea;color:#1a1a1a;text-decoration:underline;text-decoration-color:#c62828;text-decoration-thickness:2px;text-underline-offset:3px;padding:0 1px}
+.rag-share{font-size:.78rem;color:var(--text-dim,#666);margin:-8px 0 14px}
 .rag-table{width:100%;border-collapse:collapse;font-size:.88rem}
 .rag-table th,.rag-table td{border-bottom:1px solid var(--hairline,#e5e5e5);padding:5px 6px;text-align:left;vertical-align:top}
 .cov{margin:16px 0;padding:16px;border:1px solid var(--hairline,#ddd);border-radius:8px}
@@ -26,7 +33,7 @@
 .cov-table td.pct{font-weight:700;white-space:nowrap}
 .cov-new{margin:14px 0 0}.cov-new h4{margin:12px 0 4px}
 .cov-new li{margin:3px 0}
-@media(max-width:800px){.rag-pair{grid-template-columns:1fr}.cov-kpis{grid-template-columns:1fr}}
+@media(max-width:800px){.rag-pair,.rag-cols{grid-template-columns:1fr}.cov-kpis{grid-template-columns:1fr}}
 </style>
 <div class="rag-block">
 <p style="margin:0 0 8px"><strong>{{ rag.case_title }}</strong>{% if rag.correspondence_level != 'nulle' and rag.matched_reference %} avec « {{ rag.matched_reference }} »{% if result.best_source_id %} · <a href="{% url 'detector:open_reference_document' result.best_source_id %}" target="_blank" rel="noopener">Ouvrir le document</a>{% endif %}{% endif %}</p>
@@ -86,22 +93,25 @@
 
 {% if rag.similarities %}
 <details style="margin:14px 0"{% if not rag.coverage.parts %} open{% endif %}><summary><strong>Preuves détaillées — Similitudes démontrées ({{ rag.similarities|length }})</strong> <span class="muted">: citations des deux documents, vérifiées par le serveur</span></summary>
-<p class="muted" style="margin:0 0 8px;font-size:.88rem">Chaque similitude cite le texte exact des deux documents ; le serveur a vérifié la présence des citations et mesuré leur ressemblance.</p>
-{% for s in rag.similarities %}
+<p class="muted" style="margin:0 0 6px;font-size:.88rem">Chaque similitude cite le texte exact des deux documents ; le serveur a vérifié la présence des citations et mesuré leur ressemblance.</p>
+<p style="margin:0 0 4px;font-size:.85rem"><mark class="hl-cand">Souligné en bleu</mark> : texte du document testé retrouvé dans la base · <mark class="hl-ref">Souligné en rouge</mark> : passage correspondant dans le document de la base (au moins 3 mots identiques à la suite).</p>
+<div class="rag-cols"><div class="c">Document testé (TDR candidat)</div><div class="r">Document de la base</div></div>
+{% for s in rag.similarities %}{% highlight_similarity s as hl %}
 <div><span class="rag-badge demo">{{ s.category_label }}</span><span class="rag-badge">{{ s.theme_label }}</span><span class="rag-badge">dimension {{ s.dimension_label }}</span>{% if s.origin == 'moteur' %}<span class="rag-badge">trouvée par le moteur</span>{% endif %} {{ s.explanation }}{% if s.reasons %} <span class="muted">({{ s.reasons|join:" ; " }})</span>{% endif %}</div>
 <div class="rag-pair">
-<blockquote><span class="src">TDR candidat — {% with q=s.candidate_quotes.0 %}{{ q.section|default:"section" }} — {{ q.page_label }}{% endwith %}</span>{% for q in s.candidate_quotes %}{{ q.text }} {% endfor %}</blockquote>
-<blockquote><span class="src">{{ s.reference_file }} — {% with q=s.reference_quotes.0 %}{{ q.section|default:"section" }} — {{ q.page_label }}{% endwith %}</span>{% for q in s.reference_quotes %}{{ q.text }} {% endfor %}</blockquote>
+<blockquote class="cand"><span class="src">TDR candidat — {% with q=s.candidate_quotes.0 %}{{ q.section|default:"section" }} — {{ q.page_label }}{% endwith %}</span>{% if hl %}{{ hl.candidate }}{% else %}{% for q in s.candidate_quotes %}{{ q.text }} {% endfor %}{% endif %}</blockquote>
+<blockquote class="ref"><span class="src">{% if s.reference_id %}<a href="{% url 'detector:open_reference_document' s.reference_id %}" target="_blank" rel="noopener">{{ s.reference_file }}</a>{% else %}{{ s.reference_file }}{% endif %} — {% with q=s.reference_quotes.0 %}{{ q.section|default:"section" }} — {{ q.page_label }}{% endwith %}</span>{% if hl %}{{ hl.reference }}{% else %}{% for q in s.reference_quotes %}{{ q.text }} {% endfor %}{% endif %}</blockquote>
 </div>
+{% if hl %}<p class="rag-share">Texte repris mot pour mot : {{ hl.candidate_share }} % du passage testé{% if hl.candidate_share < 100 %} — le reste est reformulé ou différent{% endif %}.</p>{% endif %}
 {% endfor %}
 </details>
 {% endif %}
 
 {% if rag.suggested_similarities %}
 <details style="margin:10px 0"><summary><strong>Rapprochements suggérés, non démontrés ({{ rag.suggested_similarities|length }})</strong> — ils ne comptent pas dans le verdict</summary>
-{% for s in rag.suggested_similarities %}
+{% for s in rag.suggested_similarities %}{% highlight_similarity s as hl %}
 <div style="margin-top:8px"><span class="rag-badge sugg">{{ s.category_label }}</span><span class="rag-badge">{{ s.theme_label }}</span> {{ s.reference_file }} — <span class="muted">{{ s.reasons|join:" ; " }}</span></div>
-<div class="rag-pair"><blockquote><span class="src">TDR candidat — {{ s.candidate_quotes.0.page_label }}</span>{% for q in s.candidate_quotes %}{{ q.text }} {% endfor %}</blockquote><blockquote><span class="src">{{ s.reference_file }} — {{ s.reference_quotes.0.page_label }}</span>{% for q in s.reference_quotes %}{{ q.text }} {% endfor %}</blockquote></div>
+<div class="rag-pair"><blockquote class="cand"><span class="src">TDR candidat — {{ s.candidate_quotes.0.page_label }}</span>{% if hl %}{{ hl.candidate }}{% else %}{% for q in s.candidate_quotes %}{{ q.text }} {% endfor %}{% endif %}</blockquote><blockquote class="ref"><span class="src">{{ s.reference_file }} — {{ s.reference_quotes.0.page_label }}</span>{% if hl %}{{ hl.reference }}{% else %}{% for q in s.reference_quotes %}{{ q.text }} {% endfor %}{% endif %}</blockquote></div>
 {% endfor %}
 </details>
 {% endif %}

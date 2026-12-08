@@ -97,3 +97,27 @@ def test_result_page_still_renders_old_analyses_without_coverage(django_ready):
     html = _render("_rag_result.html", {"rag": rag, "result": result})
     assert "Synthèse pour décision" not in html
     assert "Similitudes démontrées" in html
+
+
+def test_highlight_marks_only_shared_word_runs(django_ready):
+    from detector.templatetags.evidence_highlight import highlight_pair
+
+    hl = highlight_pair("Le délai d'exécution est de huit mois, soit 240 jours.",
+                        "Le délai d’exécution ne devrait être supérieur à huit mois soit 240 jours.")
+    assert '<mark class="hl-cand">huit mois, soit 240 jours.</mark>' in hl["candidate"]
+    assert '<mark class="hl-ref">huit mois soit 240 jours.</mark>' in hl["reference"]
+    assert 0 < hl["candidate_share"] < 100
+    identical = highlight_pair("Les travaux sont répartis en lot unique.", "Les travaux sont repartis en lot unique.")
+    assert identical["candidate_share"] == 100 and identical["reference_share"] == 100
+    escaped = highlight_pair("<script>alert(1)</script> texte commun ici", "texte commun ici")
+    assert "<script>" not in escaped["candidate"]
+
+
+def test_result_page_highlights_evidence_in_two_colours(django_ready):
+    result = analyze_tdr_independently(
+        candidate_doc=structured_from_text(near_duplicate_of_mais(), "c.docx"), candidate_name="c.docx",
+        rows=registry(), model=MODEL, llm_client=FakeLLM(good_answer()),
+    )
+    html = _render("_rag_result.html", {"rag": result["rag_analysis"], "result": result})
+    assert '<mark class="hl-cand">' in html and '<mark class="hl-ref">' in html
+    assert "Document testé (TDR candidat)" in html and "Document de la base" in html
