@@ -69,8 +69,69 @@ def ocr_unavailable_reason() -> str | None:
     return None
 
 
+def _read_page(image) -> dict:
+    """Texte d'une image de page et confiance moyenne de Tesseract (0–100)."""
+    import pytesseract
+
+    data = pytesseract.image_to_data(
+        image, lang=OCR_LANG, output_type=pytesseract.Output.DICT
+    )
+    lines: dict[tuple, list[str]] = {}
+    confidences = []
+    for i, word in enumerate(data.get("text", [])):
+        word = (word or "").strip()
+        if not word:
+            continue
+        try:
+            conf = float(data["conf"][i])
+        except (TypeError, ValueError):
+            conf = -1.0
+        if conf >= 0:
+            confidences.append(conf)
+        key = (data["block_num"][i], data["par_num"][i], data["line_num"][i])
+        lines.setdefault(key, []).append(word)
+    text_lines, previous = [], None
+    for key in sorted(lines):
+        if previous is not None and key[:2] != previous[:2]:
+            text_lines.append("")  # nouveau paragraphe : ligne vide
+        text_lines.append(" ".join(lines[key]))
+        previous = key
+    return {
+        "text": "\n".join(text_lines).strip(),
+        "confidence": round(sum(confidences) / len(confidences), 1) if confidences else None,
+    }
+
+
+def ocr_pdf_pages(path: Path, indexes: list[int] | None = None) -> list[dict]:
+    """OCR page par page avec numéro de page et confiance.
+
+    Renvoie [{"page": n (à partir de 1), "text": …, "confidence": 0–100 | None}].
+    """
+    import pypdfium2 as pdfium
+    import pytesseract
+
+    pytesseract.pytesseract.tesseract_cmd = tesseract_command()
+    pdf = pdfium.PdfDocument(str(path))
+    if indexes is None:
+        indexes = list(range(len(pdf)))
+    indexes = [i for i in indexes if 0 <= i < len(pdf)]
+    scale = OCR_DPI / 72
+    workers = max(1, min(4, os.cpu_count() or 1))
+    results: list[dict] = []
+    with ThreadPoolExecutor(workers) as executor:
+        for start in range(0, len(indexes), workers):
+            batch_indexes = indexes[start:start + workers]
+            images = [pdf[i].render(scale=scale).to_pil().convert("L") for i in batch_indexes]
+            for index, page in zip(batch_indexes, executor.map(_read_page, images)):
+                results.append({"page": index + 1, **page})
+    pdf.close()
+    return results
+
+
 def ocr_pdf(path: Path, progress=None) -> str:
-    """Texte OCR de toutes les pages d'un PDF, séparées par une ligne vide."""
+    """Texte OCR de toutes les pages d'un PDF (ancien format, sans numéros de page).
+
+    Conservé pour compatibilité : le moteur utilise désormais ocr_pdf_pages()."""
     import pypdfium2 as pdfium
     import pytesseract
 

@@ -28,6 +28,11 @@ class StudyDocument(models.Model):
     # Taille + date de modification du fichier source : évite de relire
     # (et de réextraire) un PDF inchangé à chaque démarrage.
     source_signature = models.CharField(max_length=100, blank=True)
+    # Structure du document (blocs typés, pages, qualité d'extraction/OCR) et
+    # nature détectée (TDR, RAPPORT_FINAL, AUTRE) avec les signaux observés.
+    structure = models.JSONField(default=dict, blank=True)
+    document_kind = models.CharField(max_length=20, blank=True, db_index=True)
+    document_kind_details = models.JSONField(default=dict, blank=True)
     indexed_at = models.DateTimeField(null=True, blank=True)
 
     created_at = models.DateTimeField(auto_now_add=True)

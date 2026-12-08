@@ -26,7 +26,8 @@ if str(FRONTEND_DIR) not in sys.path:
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "frontend.settings")
 
-from src.extraction.extract_docx import extract_docx
+from src.extraction.structured import STRUCTURE_VERSION
+from src.tdr_rag.sections import classify_document
 from src.preprocessing.clean_text import clean_text
 from src.similarity.model_manager import MODEL_NAME, get_model
 
@@ -81,58 +82,34 @@ def _hash_text(text: str) -> str:
 
 
 def _ocr_sidecar(path: Path) -> Path:
-    """Texte OCR d'un PDF scanné, déposé à côté du PDF : « <nom>.ocr.txt »."""
+    """Ancien texte OCR d'un PDF scanné, à côté du PDF : « <nom>.ocr.txt »."""
     return path.with_name(path.stem + ".ocr.txt")
+
+
+def _ocr_sidecar_json(path: Path) -> Path:
+    """Texte OCR page par page avec confiance : « <nom>.ocr.json »."""
+    return path.with_name(path.stem + ".ocr.json")
 
 
 def _signature(path: Path) -> str:
     stat = path.stat()
     signature = f"{stat.st_size}:{int(stat.st_mtime)}"
-    sidecar = _ocr_sidecar(path)
-    if sidecar.is_file():
-        signature += f":ocr{int(sidecar.stat().st_mtime)}"
+    for sidecar, label in ((_ocr_sidecar(path), "ocr"), (_ocr_sidecar_json(path), "ocrj")):
+        if sidecar.is_file():
+            signature += f":{label}{int(sidecar.stat().st_mtime)}"
     return signature
 
 
+def extract_structured_document(path: Path):
+    """Document structuré (sections, pages, qualité) ; l'OCR produit est conservé à côté du PDF."""
+    from src.extraction.structured import extract_structured
+
+    return extract_structured(path, write_sidecar=True)
+
+
 def extract_document(path: Path) -> str:
-    """Texte d'un PDF (page par page) ou d'un DOCX (paragraphes et tableaux)."""
-    if path.suffix.lower() == ".docx":
-        return extract_docx(path)
-    import logging
-
-    from pypdf import PdfReader
-
-    logging.getLogger("pypdf").setLevel(logging.ERROR)
-    pages = []
-    for page in PdfReader(str(path)).pages:
-        try:
-            text = (page.extract_text() or "").strip()
-        except Exception:
-            text = ""
-        if text:
-            pages.append(text)
-    text = "\n\n".join(pages)
-    if len(text.strip()) >= MIN_TEXT_CHARS:
-        return text
-    # PDF scanné (pas de couche texte) : texte OCR déjà produit, sinon OCR
-    # automatique avec Tesseract, enregistré à côté du PDF pour les fois suivantes.
-    sidecar = _ocr_sidecar(path)
-    if sidecar.is_file():
-        return sidecar.read_text(encoding="utf-8", errors="replace")
-    from src.extraction.ocr import ocr_pdf, ocr_unavailable_reason
-
-    reason = ocr_unavailable_reason()
-    if reason:
-        print(f"[index] OCR impossible pour {path.name} : {reason}.")
-        return text
-    print(f"[index] PDF scanné, OCR en cours (une seule fois) : {path.name} …")
-    text = ocr_pdf(path)
-    if len(text.strip()) >= MIN_TEXT_CHARS:
-        try:
-            sidecar.write_text(text, encoding="utf-8")
-        except OSError:
-            pass
-    return text
+    """Texte à plat d'un PDF ou d'un DOCX (compatibilité avec l'ancien code)."""
+    return extract_structured_document(path).plain_text()
 
 
 def index_reference_corpus(force: bool = False) -> dict[str, int]:
@@ -150,19 +127,21 @@ def index_reference_corpus(force: bool = False) -> dict[str, int]:
     kept_paths: list[str] = []
     seen_hashes: dict[str, str] = {}
     skipped = scanned = duplicates = 0
+    degraded: list[str] = []
 
     for path in sources:
         file_path = _relative_path(path)
         signature = _signature(path)
         existing = StudyDocument.objects.filter(file_path=file_path).first()
 
-        # Fichier inchangé et déjà indexé : aucune relecture du PDF.
+        # Fichier inchangé et déjà indexé avec sa structure : aucune relecture du PDF.
         if (
             existing
             and existing.is_reference
             and existing.embedding
             and existing.source_signature == signature
             and existing.embedding_model == MODEL_NAME
+            and (existing.structure or {}).get("version") == STRUCTURE_VERSION
             and not force
         ):
             if existing.content_hash in seen_hashes:
@@ -174,19 +153,31 @@ def index_reference_corpus(force: bool = False) -> dict[str, int]:
             continue
 
         try:
-            extracted = extract_document(path)
+            structured = extract_structured_document(path)
         except Exception as exc:
             print(f"[index] Lecture impossible, document ignoré : {path.name} ({exc})")
             continue
+        # Signature recalculée : l'OCR vient peut-être d'écrire « <nom>.ocr.json ».
+        signature = _signature(path)
+        extracted = structured.plain_text()
         cleaned = clean_text(extracted)
+        quality = structured.quality or {}
         if len(cleaned) < MIN_TEXT_CHARS:
             scanned += 1
             print(
                 f"[index] Pas de texte exploitable, document ignoré : {path.name} "
-                f"(PDF scanné : installer Tesseract pour l'OCR automatique, "
-                f"ou déposer {_ocr_sidecar(path).name})"
+                f"(PDF scanné : installer Tesseract pour l'OCR automatique). "
+                f"{'; '.join(quality.get('reasons', []))}"
             )
             continue
+        if quality.get("status") in {"degrade", "inexploitable"}:
+            degraded.append(path.name)
+            print(
+                f"[index] Qualité d'extraction « {quality['status']} » : {path.name} — "
+                f"{'; '.join(quality.get('reasons', []))}"
+            )
+        sections = structured.sections()
+        kind = classify_document(path.stem, extracted, sections)
 
         content_hash = _hash_text(cleaned)
         if content_hash in seen_hashes:
@@ -205,6 +196,8 @@ def index_reference_corpus(force: bool = False) -> dict[str, int]:
                 "content_hash": content_hash,
                 "signature": signature,
                 "existing": existing,
+                "structure": structured.to_dict(),
+                "kind": kind,
             }
         )
 
@@ -238,6 +231,9 @@ def index_reference_corpus(force: bool = False) -> dict[str, int]:
                 document.embedding_model = MODEL_NAME
                 document.content_hash = item["content_hash"]
                 document.source_signature = item["signature"]
+                document.structure = item["structure"]
+                document.document_kind = item["kind"]["kind"]
+                document.document_kind_details = item["kind"]
                 document.indexed_at = timezone.now()
                 document.status = "Référence indexée"
                 document.save()
@@ -250,6 +246,7 @@ def index_reference_corpus(force: bool = False) -> dict[str, int]:
         "scanned": scanned,
         "duplicates": duplicates,
         "deactivated": stale_count,
+        "degraded": len(degraded),
     }
 
 
