@@ -131,6 +131,12 @@ BOILERPLATE_MIN_DOCUMENTS = _int("TDR_BOILERPLATE_MIN_DOCUMENTS", 3, minimum=2)
 # étude (TDR, rapport provisoire, rapport final) ne transforment pas leurs
 # phrases propres en « formules courantes ».
 BOILERPLATE_MIN_SHARE = _float("TDR_BOILERPLATE_MIN_SHARE", 0.05)
+# Couverture du TDR par la base (lecture « déjà présent / nouveau » par partie).
+# Une phrase est « proche » d'un passage de la base au-delà de ce seuil de
+# proximité sémantique ; les phrases plus courtes que COVERAGE_MIN_CHARS
+# (numéros, titres isolés) ne sont pas comptées.
+COVERAGE_CLOSE_SEMANTIC = _float("TDR_COVERAGE_CLOSE_SEMANTIC", 0.75)
+COVERAGE_MIN_CHARS = _int("TDR_COVERAGE_MIN_CHARS", 25, minimum=5)
 MIN_DEMONSTRATED_FOR_MATCH = _int("TDR_MIN_DEMONSTRATED", 2, minimum=1)
 MIN_DEMONSTRATED_FOR_STRONG = _int("TDR_MIN_DEMONSTRATED_STRONG", 3, minimum=2)
 
@@ -185,6 +191,8 @@ def effective_config() -> dict:
             "boilerplate_min_share": BOILERPLATE_MIN_SHARE,
             "min_demonstrated": MIN_DEMONSTRATED_FOR_MATCH,
             "min_demonstrated_strong": MIN_DEMONSTRATED_FOR_STRONG,
+            "coverage_close_semantic": COVERAGE_CLOSE_SEMANTIC,
+            "coverage_min_chars": COVERAGE_MIN_CHARS,
             "calibrated": False,
         },
     }

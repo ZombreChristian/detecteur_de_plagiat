@@ -8,7 +8,25 @@
 .rag-pair .src{display:block;font-size:11px;color:var(--text-dim,#666);margin-bottom:4px}
 .rag-table{width:100%;border-collapse:collapse;font-size:.88rem}
 .rag-table th,.rag-table td{border-bottom:1px solid var(--hairline,#e5e5e5);padding:5px 6px;text-align:left;vertical-align:top}
-@media(max-width:800px){.rag-pair{grid-template-columns:1fr}}
+.cov{margin:16px 0;padding:16px;border:1px solid var(--hairline,#ddd);border-radius:8px}
+.cov h3{margin:0 0 4px}
+.cov-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.cov-kpi{padding:12px 14px;border:1px solid var(--hairline,#e5e5e5);border-radius:8px}
+.cov-kpi .num{font-size:2rem;font-weight:700;line-height:1.1}
+.cov-kpi.known .num{color:#b3261e}.cov-kpi.new .num{color:#2e7d32}
+.cov-kpi .lbl{font-size:.85rem;color:var(--text-dim,#666)}
+.cov-bar{display:flex;height:12px;border-radius:99px;overflow:hidden;background:var(--panel-raised,#eee);min-width:120px}
+.cov-bar span{display:block;height:100%}
+.cov-bar.big{height:16px;margin:4px 0 6px}
+.cov-identique{background:#b3261e}.cov-proche{background:#e0a100}.cov-nouveau{background:#2e7d32}
+.cov-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.8rem;color:var(--text-dim,#666);margin:0 0 10px}
+.cov-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.cov-pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.8rem;font-weight:600;white-space:nowrap}
+.cov-pill.present{background:#fbe9e7;color:#8c1d18}.cov-pill.partiel{background:#fff4d6;color:#7a5600}.cov-pill.nouveau{background:#e6f4ea;color:#1e5e22}
+.cov-table td.pct{font-weight:700;white-space:nowrap}
+.cov-new{margin:14px 0 0}.cov-new h4{margin:12px 0 4px}
+.cov-new li{margin:3px 0}
+@media(max-width:800px){.rag-pair{grid-template-columns:1fr}.cov-kpis{grid-template-columns:1fr}}
 </style>
 <div class="rag-block">
 <p style="margin:0 0 8px"><strong>{{ rag.case_title }}</strong>{% if rag.correspondence_level != 'nulle' and rag.matched_reference %} avec « {{ rag.matched_reference }} »{% if result.best_source_id %} · <a href="{% url 'detector:open_reference_document' result.best_source_id %}" target="_blank" rel="noopener">Ouvrir le document</a>{% endif %}{% endif %}</p>
@@ -21,8 +39,52 @@
 {% if rag.qualification and rag.correspondence_level != 'nulle' %}<p class="muted" style="font-size:.88rem">{{ rag.qualification.note }}</p>{% endif %}
 </div>
 
+
+{% with cov=rag.coverage %}{% if cov and cov.parts %}
+<section class="cov" aria-labelledby="cov-title">
+<h3 id="cov-title">Synthèse pour décision : ce qui existe déjà et ce qui est nouveau</h3>
+<p class="muted" style="margin:0;font-size:.86rem">Chaque phrase du TDR a été recherchée dans toute la base documentaire ({{ cov.references_searched }} document(s)).</p>
+<div class="cov-kpis">
+<div class="cov-kpi known"><div class="num">{{ cov.overall.known_pct }} %</div><div class="lbl">du TDR se retrouve déjà dans la base<br>({{ cov.overall.identical_pct }} % à l'identique · {{ cov.overall.close_pct }} % sous une forme proche)</div></div>
+<div class="cov-kpi new"><div class="num">{{ cov.overall.new_pct }} %</div><div class="lbl">du TDR est nouveau<br>({{ cov.overall.new_sentences }} phrase(s) sans équivalent dans la base)</div></div>
+</div>
+<div class="cov-bar big" role="img" aria-label="{{ cov.overall.identical_pct }} % identique, {{ cov.overall.close_pct }} % proche, {{ cov.overall.new_pct }} % nouveau"><span class="cov-identique" style="width:{{ cov.overall.identical_pct }}%"></span><span class="cov-proche" style="width:{{ cov.overall.close_pct }}%"></span><span class="cov-nouveau" style="width:{{ cov.overall.new_pct }}%"></span></div>
+<div class="cov-legend"><span><i class="cov-identique"></i>Identique (texte repris tel quel)</span><span><i class="cov-proche"></i>Proche (même contenu, autre formulation)</span><span><i class="cov-nouveau"></i>Nouveau (absent de la base)</span></div>
+<p style="margin:0 0 12px"><strong>En résumé :</strong> {{ cov.summary }}</p>
+
+<table class="rag-table cov-table">
+<tr><th>Partie du TDR</th><th style="min-width:210px">Répartition</th><th>Déjà dans la base</th><th>Nouveau</th><th>Lecture</th><th>Principal document de la base</th></tr>
+{% for part in cov.parts %}
+<tr>
+<td><strong>{{ part.theme_label }}</strong><br><span class="muted" style="font-size:.78rem">{{ part.sentences }} phrase(s)</span></td>
+<td><div class="cov-bar" role="img" aria-label="{{ part.identical_pct }} % identique, {{ part.close_pct }} % proche, {{ part.new_pct }} % nouveau"><span class="cov-identique" style="width:{{ part.identical_pct }}%"></span><span class="cov-proche" style="width:{{ part.close_pct }}%"></span><span class="cov-nouveau" style="width:{{ part.new_pct }}%"></span></div><span class="muted" style="font-size:.76rem;white-space:nowrap">{{ part.identical_pct }} % identique · {{ part.close_pct }} % proche</span></td>
+<td class="pct">{{ part.known_pct }} %</td>
+<td class="pct">{{ part.new_pct }} %</td>
+<td><span class="cov-pill {{ part.reading.level }}">{{ part.reading.label }}</span></td>
+<td>{% if part.main_source %}{% if part.main_source.source_id %}<a href="{% url 'detector:open_reference_document' part.main_source.source_id %}" target="_blank" rel="noopener">{{ part.main_source.filename }}</a>{% else %}{{ part.main_source.filename }}{% endif %} <span class="muted" style="font-size:.78rem">({{ part.main_source.share }} % de la partie)</span>{% else %}<span class="muted">—</span>{% endif %}</td>
+</tr>
+{% endfor %}
+</table>
+{% if cov.absent_parts %}<p class="muted" style="font-size:.8rem;margin:6px 0 0">Parties non identifiées dans ce TDR : {{ cov.absent_parts|join:", " }}.</p>{% endif %}
+
+<div class="cov-new">
+<h3 style="margin:16px 0 4px">Ce qui est nouveau dans ce TDR</h3>
+{% if cov.overall.new_sentences %}
+<p class="muted" style="margin:0;font-size:.86rem">Contenu sans équivalent dans la base : c'est ce qui distingue ce TDR des études existantes.</p>
+{% for part in cov.parts %}{% if part.new_content %}
+<h4>{{ part.theme_label }} <span class="muted" style="font-weight:400;font-size:.85rem">— {{ part.new_pct }} % nouveau{% if part.new_sentences > part.new_content|length %} · {{ part.new_content|length }} extrait(s) affiché(s) sur {{ part.new_sentences }}{% endif %}</span></h4>
+<ul>{% for item in part.new_content %}<li>{{ item.text }} <span class="muted" style="font-size:.8rem">— {{ item.section|default:"section" }}, {{ item.page_label }}</span></li>{% endfor %}</ul>
+{% endif %}{% endfor %}
+{% else %}
+<p style="margin:0"><strong>Aucun contenu nouveau :</strong> tout le texte de ce TDR a été retrouvé, à l'identique ou sous une forme proche, dans la base.</p>
+{% endif %}
+</div>
+<details style="margin-top:12px"><summary class="muted">Comment ces pourcentages sont-ils calculés ?</summary><p class="muted" style="font-size:.85rem;margin:6px 0 0">{{ cov.method }}</p></details>
+</section>
+{% endif %}{% endwith %}
+
 {% if rag.similarities %}
-<h3 style="margin:18px 0 6px">Similitudes démontrées ({{ rag.similarities|length }})</h3>
+<details style="margin:14px 0"{% if not rag.coverage.parts %} open{% endif %}><summary><strong>Preuves détaillées — Similitudes démontrées ({{ rag.similarities|length }})</strong> <span class="muted">: citations des deux documents, vérifiées par le serveur</span></summary>
 <p class="muted" style="margin:0 0 8px;font-size:.88rem">Chaque similitude cite le texte exact des deux documents ; le serveur a vérifié la présence des citations et mesuré leur ressemblance.</p>
 {% for s in rag.similarities %}
 <div><span class="rag-badge demo">{{ s.category_label }}</span><span class="rag-badge">{{ s.theme_label }}</span><span class="rag-badge">dimension {{ s.dimension_label }}</span>{% if s.origin == 'moteur' %}<span class="rag-badge">trouvée par le moteur</span>{% endif %} {{ s.explanation }}{% if s.reasons %} <span class="muted">({{ s.reasons|join:" ; " }})</span>{% endif %}</div>
@@ -31,6 +93,7 @@
 <blockquote><span class="src">{{ s.reference_file }} — {% with q=s.reference_quotes.0 %}{{ q.section|default:"section" }} — {{ q.page_label }}{% endwith %}</span>{% for q in s.reference_quotes %}{{ q.text }} {% endfor %}</blockquote>
 </div>
 {% endfor %}
+</details>
 {% endif %}
 
 {% if rag.suggested_similarities %}
@@ -49,24 +112,10 @@
 </table>
 {% endif %}
 
-{% if rag.section_comparison %}
-<section class="rag-block" aria-labelledby="section-summary-title">
-<h3 id="section-summary-title" style="margin:0 0 6px">Lecture rapide par partie du TDR</h3>
-<p class="muted" style="font-size:.86rem;margin:0 0 12px">Le taux indique la part du texte de cette partie couverte par des phrases citées et vérifiées dans la référence retenue. Le contenu restant n'a pas été retrouvé dans ces preuves : cela ne garantit pas qu'il soit inédit dans toute la base.</p>
-<table class="rag-table">
-<tr><th>Partie</th><th>Correspondance vérifiée</th><th>Contenu non couvert par les preuves</th><th>Constat</th></tr>
-{% for row in rag.section_comparison %}
-<tr>
-<td><strong>{{ row.theme_label }}</strong><br><span class="muted">{{ row.candidate_sections|join:", "|default:"Absent" }}</span></td>
-<td>{% if row.match_percent is not None %}<strong>{{ row.match_percent|floatformat:0 }} %</strong><div style="height:7px;background:var(--panel-raised,#eee);border-radius:99px;overflow:hidden;margin-top:5px"><div style="height:100%;width:{{ row.match_percent }}%;background:var(--gold,#c9a227);border-radius:99px"></div></div><span class="muted" style="font-size:.78rem">{{ row.demonstrated }} preuve(s) · proximité sémantique {% if row.proximity is not None %}{{ row.proximity|floatformat:2 }}{% else %}—{% endif %}</span>{% else %}<span class="muted">Non évalué : aucune référence retenue</span>{% endif %}</td>
-<td>{% if row.novelty_percent is not None %}<strong>{{ row.novelty_percent|floatformat:0 }} %</strong> <span class="muted">(non couvert)</span>{% if row.new_content %}<details style="margin-top:5px"><summary>Voir les éléments non couverts ({{ row.new_content|length }} extrait(s))</summary><ul>{% for item in row.new_content %}<li>{{ item.text }} <span class="muted">— {{ item.section }}{% if item.page %}, p. {{ item.page }}{% endif %}</span></li>{% endfor %}</ul></details>{% endif %}{% else %}—{% endif %}</td>
-<td>{{ row.status }}{% if row.suggested %}<br><span class="muted">{{ row.suggested }} rapprochement(s) suggéré(s), non compté(s)</span>{% endif %}{% if row.differences %}<br><span class="muted">{{ row.differences }} différence(s) relevée(s)</span>{% endif %}</td>
-</tr>
-{% endfor %}
-</table>
-<p class="muted" style="font-size:.82rem;margin-bottom:0">Important : « non couvert » signifie que le passage n'est pas cité parmi les correspondances démontrées avec la référence affichée. Ce n'est pas une preuve d'originalité absolue ni un score de plagiat.</p>
-</section>
-{% endif %}</td></tr>{% endfor %}
+{% if rag.section_comparison and rag.correspondence_level != 'nulle' %}
+<details style="margin:14px 0"><summary><strong>Comparaison section par section</strong></summary>
+<table class="rag-table"><tr><th>Thème</th><th>Sections du TDR candidat</th><th>Sections de la référence</th><th>Constat</th><th>Proximité mesurée*</th></tr>
+{% for row in rag.section_comparison %}<tr><td>{{ row.theme_label }}</td><td>{{ row.candidate_sections|join:", "|default:"—" }}</td><td>{{ row.reference_sections|join:", "|default:"—" }}</td><td>{{ row.status }}</td><td>{% if row.proximity is not None %}{{ row.proximity|floatformat:2 }}{% else %}—{% endif %}</td></tr>{% endfor %}
 </table><p class="muted" style="font-size:.82rem">* Indicateur de proximité sémantique entre 0 et 1, non calibré.</p>
 </details>
 {% endif %}
@@ -87,6 +136,7 @@
 <li>Recherche : {{ perf.first_round_ms|default:'—' }} ms · reclassement : {{ perf.rerank_ms|default:'—' }} ms</li>
 <li>Analyse par le modèle : {{ perf.llm_ms|default:'—' }} ms ({{ perf.llm_calls }} appel(s){% if perf.llm_cache_hit %}, résultat déjà en cache{% endif %}{% if perf.llm_attempts and perf.llm_attempts > perf.llm_calls %}, {{ perf.llm_attempts }} tentatives{% endif %})</li>
 <li>Vérification des preuves : {{ perf.verification_ms|default:'—' }} ms</li>
+{% if perf.coverage_ms is not None %}<li>Calcul « déjà présent / nouveau » par partie : {{ perf.coverage_ms }} ms</li>{% endif %}
 {% if perf.prompt_tokens %}<li>Jetons envoyés : {{ perf.prompt_tokens }} · générés : {{ perf.completion_tokens }}{% if perf.tokens_per_second %} ({{ perf.tokens_per_second }} jetons/s){% endif %}</li>{% endif %}
 {% if perf.reasoning_chars %}<li>Raisonnement caché du modèle : {{ perf.reasoning_chars }} caractères</li>{% endif %}
 </ul></details>{% endif %}{% endwith %}

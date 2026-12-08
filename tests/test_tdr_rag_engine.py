@@ -296,3 +296,41 @@ def test_degraded_candidate_is_refused_as_technical_failure():
         analyze_tdr_independently(candidate_doc=doc, rows=registry(), model=MODEL,
                                   llm_client=FakeLLM(good_answer()))
     assert error.value.kind == "extraction"
+
+
+# ---------------------------------------------------------------------------
+# Synthèse « déjà présent / nouveau » par partie
+# ---------------------------------------------------------------------------
+def _check_percentages(block):
+    assert block["identical_pct"] + block["close_pct"] + block["new_pct"] == 100
+    assert block["known_pct"] == block["identical_pct"] + block["close_pct"]
+
+
+def test_coverage_shows_known_and_new_content_per_part():
+    rag = run(near_duplicate_of_mais(), FakeLLM(good_answer()))["rag_analysis"]
+    coverage = rag["coverage"]
+    _check_percentages(coverage["overall"])
+    assert coverage["overall"]["known_pct"] >= 70
+    themes = {part["theme"]: part for part in coverage["parts"]}
+    assert "objectifs" in themes and "livrables" in themes
+    for part in coverage["parts"]:
+        _check_percentages(part)
+    assert themes["livrables"]["reading"]["level"] == "present"
+    assert themes["livrables"]["main_source"]["filename"] == "TDR_mais.docx"
+    assert "% du contenu de ce TDR se retrouve déjà dans la base" in coverage["summary"]
+    assert coverage["calibrated"] is False
+
+
+def test_coverage_highlights_new_content_of_unrelated_tdr():
+    llm = FakeLLM(response(verdict_json("CAS_3", "", explanation="Aucun recoupement métier.")))
+    coverage = run(unrelated_tdr(), llm)["rag_analysis"]["coverage"]
+    assert coverage["overall"]["new_pct"] >= 50
+    objectifs = next(p for p in coverage["parts"] if p["theme"] == "objectifs")
+    assert objectifs["new_pct"] == 100 and objectifs["reading"]["level"] == "nouveau"
+    assert objectifs["new_content"] and objectifs["new_content"][0]["text"]
+
+
+def test_coverage_ignores_spacing_artefacts_of_pdf_extraction():
+    from src.tdr_rag.coverage import compact
+
+    assert compact("To ut Ca nd id at é lig ib le , int ér es s é") == compact("Tout candidat éligible, intéressé")

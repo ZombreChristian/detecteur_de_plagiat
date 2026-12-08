@@ -72,3 +72,28 @@ def test_django_records_failure_category_from_api_answer(django_ready):
     failure = _failure_from_response(answer)
     assert failure["category"] == "technique" and failure["kind"] == "delai"
     assert failure["message"] == "Le serveur n'a pas répondu."
+
+
+def test_result_page_shows_decision_summary_per_part(django_ready):
+    result = analyze_tdr_independently(
+        candidate_doc=structured_from_text(near_duplicate_of_mais(), "c.docx"), candidate_name="c.docx",
+        rows=registry(), model=MODEL, llm_client=FakeLLM(good_answer()),
+    )
+    rag = result["rag_analysis"]
+    html = _render("_rag_result.html", {"rag": rag, "result": result})
+    assert "Synthèse pour décision" in html
+    assert f"{rag['coverage']['overall']['known_pct']} %" in html
+    assert "Ce qui est nouveau dans ce TDR" in html
+    assert "Objectifs général et spécifiques" in html
+
+
+def test_result_page_still_renders_old_analyses_without_coverage(django_ready):
+    result = analyze_tdr_independently(
+        candidate_doc=structured_from_text(near_duplicate_of_mais(), "c.docx"), candidate_name="c.docx",
+        rows=registry(), model=MODEL, llm_client=FakeLLM(good_answer()),
+    )
+    rag = dict(result["rag_analysis"])
+    rag.pop("coverage")
+    html = _render("_rag_result.html", {"rag": rag, "result": result})
+    assert "Synthèse pour décision" not in html
+    assert "Similitudes démontrées" in html
