@@ -33,3 +33,6 @@ test_qwen_connection.py
 
 # Archive des documents à transmettre (hors Git)
 *.zip
+
+# Jeu d'évaluation : les documents candidats réels restent hors de Git
+donnees/evaluation/candidats/

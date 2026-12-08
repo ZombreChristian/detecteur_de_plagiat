@@ -602,14 +602,12 @@ Puis redémarrer l'API et l'interface (section 4). Les fichiers `frontend\.env` 
 
 ### Vérification des TDR (mode « Doublon »)
 
-1. Le moteur classe tous les documents de la base : TF-IDF sur les documents (30 %) et similarité sémantique sur des segments de 450 caractères (70 %).
-2. Le document le mieux classé est transmis au LLM ; pour un long rapport, seuls son début et ses passages les plus proches du TDR sont envoyés (≈ 14 000 caractères, réglable par `TDR_LLM_REFERENCE_MAX_CHARS`).
-3. Le LLM compare l'objet, les objectifs, les activités, la zone, la population cible, la période, la méthodologie et les livrables.
-4. Une correspondance n'est retenue que si au moins deux phrases du document de référence sont citées et vérifiées mot pour mot. Sinon, l'analyse est déclarée insuffisante (HTTP 422). Si le LLM est indisponible : HTTP 503.
+1. Le TDR est découpé en sections (titres, pages, qualité d'extraction) ; il n'est jamais tronqué.
+2. Recherche hybride sur toute la base (30 % TF-IDF, 70 % sémantique), puis reclassement des 20 meilleurs documents ; les 5 premiers (`TDR_RAG_TOP_K`) sont comparés par Qwen.
+3. Qwen compare section par section et cite des phrases des deux documents ; le serveur vérifie chaque citation et la relation entre les deux extraits.
+4. Un verdict de correspondance n'est affiché que s'il repose sur au moins deux similitudes démontrées. Sinon : « analyse incomplète » (HTTP 422). Une panne ou une réponse invalide de Qwen : « échec technique » (HTTP 503). Aucun de ces cas n'est une « absence de correspondance ».
 
-Résultats possibles : **correspondance forte**, **correspondance partielle**, **aucune correspondance**. Pour les deux premiers, un **niveau de confiance sur 5** est calculé à partir de l'avis du modèle, des extraits vérifiés, de la proximité sémantique et de l'écart avec le deuxième document.
-
-Le raisonnement (« thinking ») de Qwen est désactivé par défaut (`TDR_LLM_DISABLE_THINKING=1`) pour accélérer l'analyse, et un verdict déjà obtenu pour le même TDR est réutilisé.
+Détails : [docs/MOTEUR_RAG.md](MOTEUR_RAG.md). Évaluation et calibration : [docs/EVALUATION.md](EVALUATION.md).
 
 ### Analyse des rapports (mode « Plagiat »)
 

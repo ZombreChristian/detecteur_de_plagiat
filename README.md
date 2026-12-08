@@ -15,6 +15,8 @@ Outil interne de contrôle des études du PTBA :
 3. **Le fichier `documents_TDRDOC-SCAN.zip`** : à demander à l'équipe projet (documents confidentiels, absents de GitHub).
 4. **Une connexion Internet** (la première fois : environ 3 Go à télécharger).
 
+Versions prises en charge : Windows 10 ou 11, Docker Desktop 4.x. L'image contient Python 3.12, PostgreSQL 16 et Tesseract 5 (OCR). Sans Docker : Python 3.12 et PostgreSQL 16 (voir le guide détaillé).
+
 ---
 
 ## Démarrer le projet (première fois)
@@ -80,7 +82,7 @@ La première fois, la construction prend **10 à 15 minutes**.
 docker compose logs -f api
 ```
 
-La première fois, l'API prépare les documents pendant **20 à 25 minutes**. Attendre la ligne :
+La première fois (et après une mise à jour du moteur), l'API prépare les documents pendant **20 à 25 minutes**. Attendre la ligne :
 
 ```
 INFO:     Application startup complete.
@@ -123,7 +125,11 @@ docker compose exec api python scripts/test_connexion_llm.py
 docker compose exec api python -m pytest tests -q
 ```
 
-Résultats attendus : `SUCCÈS : la connexion au LLM fonctionne.` puis `5 passed`.
+Résultats attendus : `SUCCÈS : la connexion au LLM fonctionne.`, puis une ligne `… passed` sans `failed`.
+
+Au démarrage, `docker compose logs api` affiche la configuration réellement chargée (`[tdr-rag] Configuration chargée : modèle=…`) et signale si le modèle Qwen configuré n'existe pas chez le fournisseur.
+
+Pour mesurer la qualité des vérifications (précision, rappel, faux positifs) sur un jeu de TDR annoté : [docs/EVALUATION.md](docs/EVALUATION.md). Fonctionnement du moteur : [docs/MOTEUR_RAG.md](docs/MOTEUR_RAG.md).
 
 ---
 
@@ -135,6 +141,7 @@ Résultats attendus : `SUCCÈS : la connexion au LLM fonctionne.` puis `5 passed
 | `port is already allocated` (8000 ou 8001) | Un autre programme utilise ce port : fermer les anciennes fenêtres `uvicorn` / `runserver`, puis relancer `docker compose up -d` |
 | La page http://127.0.0.1:8001/ ne s'ouvre pas | Vérifier avec `docker compose ps` que les services `web` et `api` sont « running » ; sinon `docker compose logs web` |
 | Les analyses échouent juste après le démarrage | L'API n'est pas encore prête : voir l'étape 6 |
+| « Échec technique — aucune conclusion » | Qwen est injoignable ou a mal répondu : relancer ; si cela persiste, lancer le test de connexion ci-dessus. Ce n'est jamais une absence de correspondance |
 | Le test de connexion au LLM échoue (erreur 401) | Clé API incorrecte : en créer une nouvelle (étape 3), la mettre dans `frontend\.env`, puis `docker compose up -d` |
 | Le nombre de documents indexés n'est pas 104 (voir `docker compose logs api \| findstr "Base documentaire"`) | `donnees\documents\` contient des fichiers en trop ou en moins : comparer avec `donnees\LISTE_DOCUMENTS.md`, retirer le surplus, puis `docker compose restart api` |
 

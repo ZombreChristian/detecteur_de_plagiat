@@ -1,0 +1,5 @@
+candidat;reference_attendue;verdict_attendu;categories;evaluateur;valide;commentaire
+# Une ligne par TDR candidat. Copier ce fichier en annotations.csv et le remplir. Voir docs/EVALUATION.md.;;;;;;
+TDR_exemple_doublon.pdf;Rapport final etude X.pdf;CAS_1;reformulation|idee_similaire;Nom Prénom;oui;Même étude, zone identique
+TDR_exemple_partiel.docx;Etude Y.pdf;CAS_2;idee_similaire;Nom Prénom;oui;Mêmes objectifs, autre région
+TDR_exemple_nouveau.pdf;;CAS_3;;Nom Prénom;oui;Aucune étude comparable dans le registre
