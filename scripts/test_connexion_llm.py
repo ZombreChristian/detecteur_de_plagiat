@@ -17,11 +17,14 @@ ENV_FILE = ROOT / "frontend" / ".env"
 
 
 def main() -> int:
-    if not ENV_FILE.is_file():
+    # Hors Docker : lecture de frontend/.env. Avec Docker, les variables sont
+    # fournies directement au conteneur (le fichier n'est pas copié dans l'image).
+    if ENV_FILE.is_file():
+        load_dotenv(ENV_FILE)
+    elif not os.getenv("TDR_LLM_BASE_URL"):
         print(f"ÉCHEC : fichier de configuration introuvable : {ENV_FILE}")
         print("Créez-le avec : Copy-Item frontend\\.env.example frontend\\.env")
         return 1
-    load_dotenv(ENV_FILE)
 
     base_url = os.getenv("TDR_LLM_BASE_URL", "").strip().rstrip("/")
     model = os.getenv("TDR_LLM_MODEL", "").strip()

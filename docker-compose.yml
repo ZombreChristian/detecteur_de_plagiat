@@ -1,3 +1,23 @@
+# TDRDOC-SCAN avec Docker : base de données, API et interface.
+#   docker compose up -d --build     → démarrer (1re fois : construction de l'image)
+#   docker compose logs -f api       → suivre le démarrage de l'API
+#   docker compose down              → arrêter
+# Interface : http://127.0.0.1:8001/   —   API : http://127.0.0.1:8000/api/health
+
+x-app: &app
+  build: .
+  image: tdrdoc-scan:latest
+  env_file: frontend/.env
+  environment: &app-env
+    # Valeurs propres à Docker : elles remplacent celles de frontend/.env.
+    POSTGRES_HOST: postgres
+    POSTGRES_PORT: "5432"
+    POSTGRES_DB: detecteur_plagiat
+    POSTGRES_USER: postgres
+    POSTGRES_PASSWORD: postgres
+    FASTAPI_URL: http://api:8000
+  restart: unless-stopped
+
 services:
   postgres:
     image: postgres:16
@@ -7,10 +27,53 @@ services:
       POSTGRES_DB: detecteur_plagiat
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
+    # Accessible depuis Windows sur le port 5433 (évite un conflit avec un
+    # PostgreSQL déjà installé sur le PC, qui utilise souvent le port 5432).
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d detecteur_plagiat"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # Crée ou met à jour les tables, puis s'arrête.
+  migrate:
+    <<: *app
+    restart: "no"
+    command: python frontend/manage.py migrate --noinput
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # API d'analyse. 1er démarrage : 20 à 25 min (modèle + indexation des documents).
+  api:
+    <<: *app
+    command: uvicorn api.app:app --host 0.0.0.0 --port 8000
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./donnees/documents:/app/donnees/documents
+      - ./modeles:/app/modeles
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  # Interface web.
+  web:
+    <<: *app
+    working_dir: /app/frontend
+    command: python manage.py runserver 0.0.0.0:8001
+    ports:
+      - "8001:8001"
+    volumes:
+      - ./donnees/documents:/app/donnees/documents
+      - ./frontend/media:/app/frontend/media
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
 
 volumes:
   postgres_data:

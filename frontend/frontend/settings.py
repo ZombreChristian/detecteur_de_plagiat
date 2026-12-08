@@ -8,7 +8,8 @@ except ImportError:
     pass
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "django-insecure-detecteur-plagiat-dev")
+# Une valeur vide dans .env utilise aussi la clé de développement (évite une erreur au démarrage).
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY") or "django-insecure-detecteur-plagiat-dev"
 DEBUG = os.getenv("DJANGO_DEBUG", "True").lower() == "true"
 ALLOWED_HOSTS = [h.strip() for h in os.getenv("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost").split(",") if h.strip()]
 
