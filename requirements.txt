@@ -24,3 +24,4 @@ openai>=1.0,<3.0
 pypdfium2
 pytesseract
 pillow
+whitenoise>=6.6,<7
