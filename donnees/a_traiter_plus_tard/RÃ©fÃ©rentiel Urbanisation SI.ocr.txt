@@ -1,0 +1,3541 @@
+MINISTERE DU DEVELOPPEMENT DE Er
+L'ECONOMIE NUMERIQUE ET DES POSTES
+
+BURKINA-FASO
+Unité - Progrès — Justice
+SECRETARIAT GENERAL
+
+DGTIC
+
+(SRECTON GEMRALE DES TECHNOLOGIE
+
+dei
+I
+DEL DE CAO ET O6 LACONANEE ATEN
+
+Référentiel d’urbanisation des
+Systèmes d’information (Sl) des
+Organismes de l’Etat Burkinabè
+
+Juin 2019
+
+Suivi des versions
+
+Version : Auteur Commentaire de version
+
+GROUPEMENT _IT6 CONSULTING —
+ADMG CONSULTING
+
+F s)
+
+Vérification / Approbation de la Présente version
+
+Organisme Commentaire
+
+de vérification / approbation
+
+Diffusion
+
+Commentaire de diffusion
+
+REFERENTIEL D'URBANISATION DES 51 YSTEMES D'INFORMA TION (51)
+DES ORGANISMES DE L "ETAT BURKINABE
+
+Sommaire
+
+en
+nd ES
+Su RS
+4. Contexte et OH RE
+
+5: Contenu du document...
+
+6. Rappel de la Démarche QU'PrOJeR
+
+7. _ Le projet du Cadre commun de l’Urbanisation des $] ESRI EP ne
+7.1. Portée et Vocation du Cadre commun d'Urbanisation des SI de l'Etat.
+7.2. À qui s'adresse ce Cadre Référentiel de l'Urbanisation des SI
+7.3. Articulation avec le dispositif global de conformité et d'organisation des $1 de l'Etat
+
+7.4. Evolution et mise à jour du document
+
+8. Principaux concepts d'urbanisation des S1 et Définition
+8.1. le parallèle Urbanisation des Cites et Urbanisation des
+8.1.1. Pertinence du parallélisme
+
+8.1.3.  L'urbanisation des SI : une analogie à l'Urbanisation des Villes
+8.2. Définition et Avantages de L’urbanisation Fes SI te. et
+
+8.3. la Gouvernance des Si et RS OT CP 14
+8.4. L’urbanisation et la transformation permanente du S]
+8.4.1.  Préalable et Leviers d'optimisation UT
+8.4.2. Dans le contexte des 5] de HSE AE
+9. Règles à respecter par toute entité de l'Administration pour l'urbanisation de son SI
+9.1. Pertinence des Règles et Principes d'urbanisation des sl
+9.2. Principe de cohérence SI0bale
+9.3. Principes de gouvernance et de coopération...
+M D 0
+
+9.6. Principes de Conception Générale des Services et applications S|.... D. PRE ML» )
+9.7. Conception, mise en œuvre et exploitation des infrastructures et ressources réseautiques……. 24
+
+10. Architecture générale du SI et architectures de haut niveau Pour les différentes couches du Sl : les 5
+couches d'urbanisation du SI et les segments complémentaires 25
+
+10.1. Présentation du modèle proposé
+10.2. principe et Pertinence du découpage proposé
+10.3. Implications
+
+11. Fondements de la Démarche de mise en œuvre de l'Urbanisation des 5] de l’état
+11.1. Une Approche rationnelle de mise en œuvre de l'Urbanisation des S1........... ..28
+11.2. L’urbanisation comme un outil de pilotage des actifs.
+
+11.3.Une mise en œuvre Progressive et continue...
+
+12. Proposition d’un cadre comme référentiel de l'Urbanisation des SI de l'Etat.
+12.1. L'élaboration d'un Métamodèle Pivot
+12.2. Utilisation des métamodèles et du
+
+REFERENTIEL D'URBANISA TION DES SYSTÈMES D'INFORMATION (5)
+DES ORGANISMES DE L'ETA T BURKINABE
+
+12.21. Illustration de l’Utilisation du Métamodèle référentiel : Application à la Vue Stratégie...31
+12.2.1.1. Vue Stratégie et Transformation Sl impactant les autres vues du modèle en Couches…..31
+12.3. Facteurs clefs de succès pour la mise en œuvre de l’Urbanisation
+12.4. Acteurs et Rôles de l'urbanisation
+13. Organisation et Mise en œuvre détaillée de l'Urbanisation des SI de l'Etat 39
+13.1.Mätrice des processus organisant la démarche d'urbanisation des SI
+
+13.2. Synoptique du Processus général de mise en œuvre de l’Urbanisation des s1 de l'Etat .40
+14. Organisation de la Démarche d'Urbanisation des SR UE ad 41
+14.1.Description des Processus de Pilotage de la démarche d'Urbanisation...... 41
+14.1.1. PI : l'Etablissement de la Vision et les Principes d'architecture du Si... 41
+141.2. P2: Structuration de la 8ouvernance et la gestion de l'Urbanisation CORÉEN 42
+
+141.3.  P3: DEFINITION de la portée de l'urbanisation cible
+141.4. P4: Monitorer l'urbanisation et Opérer la Transformation organisationnelle 44
+14.2. Description des Processus opérationnels et de réalisation de la démarche d'Urbanisation ..46
+142.1. O1: Analyse d'Architecture et établissement du POS
+14.2.1.1. Approche de réalisation
+Enonce de la Vision...
+Les Métiers et les Activités ST. RATEGIQUES DE l'organisme
+L’Aspect fonctionnel et La Couche Informations...
+La Couche Applications
+
+le Segment Cybersécurité .
+
+Le Segment interopérabilité
+
+14.2.1.2. Synthèse des activités et livrables pour les différentes couches et segments
+l'urbanisation du sl …
+
+142.2. O2: Les SDS] et la conception de la transformation des SI …
+14.2.2.1. Du rôle des SDS1 .
+14.2.2.2. Evaluation des Programmes et des projets de transformation du SI.
+
+14.2.2.3. Déterminer les Vecteurs stratégiques de transformation
+
+14.2.2.4. Elaborer une ou plusieurs Feuilles de route des SI
+
+14.2.2,5. Structurer la &ouvernance et la gestion du SDSI au niveau de l'organisme à urbaniser 56
+142.3. O3:L1E Renforcement des S]
+
+14.24. O4 : Réaliser les Projets pour urbaniser les $]
+14.2.4.1. les Projets pour Agir et Urbaniser le S]
+14.2.4.2. Systémique de l’'Urbanisation et des projets SI
+14.3. Description des Processus de Support à l'Urbanisation des S]
+EST NT: Supporter la Réalisation de l'Urbanisation des $1
+
+ere enernesnssstes ..60
+1432, 52; Supporter l'Acquisition et la Diffusion de la Connaissance des 51...
+14:3:2.1. L’acquisition et la diffusion des connaissances des 51. "
+14.3.2.2. Organiser et Utiliser la Veille métier et LD: NE Re 61
+
+14:3,2.3. Le Développement des compétences S
+eo DCS NE Ne 63
+
+15.1 Annexe 1 : Matrice de Synthèse de la démarche de mise en œuvre de l’urbanisation des $l +103
+
+REFERENTIEL D'URBANISA TION DES SYSTÈMES D'INFORMATION (51)
+DES ORGANISMES DE L'ETAT BURKINABE
+
+1. LISTEDES ABREVIATIONS
+
+Ci-dessous la liste des différen
+
+ts acronymes et abréviations utilisées dans le présent document.
+
+Agile Design : | Concept large de conception pragmatique et Pouvant s'appliquer au génie logiciel
+et aux Systèmes d'information. Les méthodes agiles impliquent au maximum le
+demandeur (client) et permettent une grande réactivité à ses demandes
+
+ATO-$I : | Architecte Technique de l’Organisme
+
+BIA : | Business Impact Analysis ; Analyse d'impact sur la gestion d'activités de
+l'organisme.
+
+CGSTRAT-SI : | Comité de gouvernance stratégique des S1 de l'Etat
+
+CINTERMIN-URBASI : | Comité interministériel d'orientation urbanistique du SI de l'Etat.
+
+COSTRAT-SI : | Comité stratégique SI de l'Organisme
+
+CX Customer Experience : l'expérience client est un concept du domaine du
+marketing qui traite du sujet de la relation entre les entreprises et les clients
+
+DSi : | Directions des Systèmes d’information
+
+DSsI-O : | Directions des Systèmes d'Information
+
+EP-S : | Equipe Projet
+
+Exp-Sl : | Expert SI LÈ
+
+Facade PATTERN patron de conception en génie logiciel. =] \
+
+ISO : | Organisation Internationale de Standardisation EI
+
+L'Object Management | : Groupe E
+
+Group (OMG)
+
+MOA : | Maîtrises d'ouvrage
+
+MOE : | Maitrise d'œuvre
+
+MVC : | Model View Controler ; patron de conception en génie logiciel.
+
+MWM : | Model View View Model ; patron de conception en génie logiciel.
+
+POC : | Proof Of Concept ; prevue du concept.
+
+POS Plan d'occupation des Sols
+
+Publisher-Subscriber
+
+patron de conception en génie logiciel.
+
+REST API _
+Representational State
+Transfert. REST- API
+
+une interface applicative permettant à un client d'accéder à des services web
+
+RGI
+
+Référentiel Général d’Interopérabilité des SI de l'Etat,
+
+RGS : | Référentiel Général de Sécurité des SI de l'Etat.
+
+RMQ- : | Référentiel de Management de la Qualité des SI de l'Etat.
+
+RSSI : | Responsable de la Sécurité des SI
+
+SCU-$I : | Schéma Commun d'Urbanisation du Système d’information
+
+SDSI : | Schémas Directeurs des Systèmes d'Information
+
+sl : | Système d'information
+
+SLA : | Service Level Agreement ; Convention de Niveau de Service
+
+SOA : | Service Oriented Architecture.
+
+sol : | Service Oriented Infrastructure.
+
+TIC : | Technologies de | ‘information et de la Communication
+
+TOGAF : | The Open Group Architecture Framework, également connu sous l'acronyme
+TOGAF, est un ensemble de concepts et un standard industriel couvrant le
+domaine des architectures informatiques d'entreprise.
+
+TOGAF-ADM : | Méthode de Développement d'Architecture selon TOGAF.
+
+USIO : | Urbaniste SI de l'Organisme
+
+UX :
+
+User Experience : notion générique d'ergonomie des logiciels et d'utilisabilité.
+L'UX réfère à la qualité de l'expérience vécue par l'utilisateur dans des
+environnements numériques.
+
+REFERENTIEL D'URBANISA TION DES SYSTÈMES D'INFORMATION (5)
+
+DES ORGANISMES DE L'ETA T BURKINABE
+
+2. LISTE DES FIGURES
+
+Fig 1 Démarche de réalisation du projet
+
+Fig 2 Analogie des Urbanisations de Ville et des Systèmes d'Information
+
+Fig 3 L’Urbanisation pour l’aide à la Décision et a la Transformation Progressive des Systèmes
+d'Information
+
+Fig 4 Le modèle proposé : les 5 couches et les 2 segments pour l’Urbanisation des Systèmes
+d'Information de l'Etat.
+
+Fig 5 Le Métamodèle pivot de l'OMG.
+
+Fig 6 Concepts et vues de mise en œuvre du Métamodèle en pivot.
+
+Fig 7 Passage de la Vue Stratégie a la Vue Métier.
+
+Fig 8 Illustration de l'impact de la transformation sur le SI par les projets SI.
+
+Fig 9 Matrice des Processus de mise en œuvre de l'Urbanisation des SI de l'Etat.
+
+Fig 10 Illustration de la mise en œuvre de la démarche globale de mise en œuvre de
+l'Urbanisation des SI de l'Etat
+
+Fig 11 Illustration du processus d’Établissement de la Vision pour le Sl.
+
+Fig 12 Illustration du processus de Structuration de la Gouvernance et de Ja gestion de
+l’Urbanisation du S1
+
+Fig 13 Illustration du processus de Structuration de la portée de l'urbanisation du SI,
+
+Fig 14 Illustration du processus de Monitoring de l'Urbanisation et de l'induction de la
+Transformation Organisationnelle,
+
+Fig 15 Illustration du processus d'Analyse des relation d'architecture et d'Établissement du POS-
+sl.
+
+Fig 16 Illustration du processus de Conception du SDSI et de planification de la Transformation
+du SI.
+
+Fig 17 Croisement des Objectifs Stratégiques de l’Organisme et des Vecteurs Stratégiques de
+Transformation des SI.
+
+Fig 18 réalisation de l'urbanisation et la mise en œuvre du SDSI en plusieurs feuilles de route.
+
+Fig 19 Illustration du processus de Renforcement des SI.
+
+Fig 20 Illustration du processus d'Urbanisation SI par l’Action
+
+Fig 21 Cycles de Transformation organisationnelle et d'Urbanisation des SI.
+
+REFERENTIEL D'URBANISA TION DES SYSTEMES D'INFORMATION (51)
+DES ORGANISMES DE L'ETAT BURKINABE
+
+3. PREFACE
+
+Dans un contexte international marqué par une forte dynamique
+d'innovation des technologies numériques et par un engagement
+fort des pays subsahariens dans la transformation numérique, il est
+indispensable pour le Burkina Faso de réaffirmer sa volonté
+déterminée de Poursuivre le développement de son économie
+numérique, couvrant les infrastructures de base, les services et
+applications et l’environnement nécessaire à la création de valeurs
+et de richesses par et pour les burkinabè.
+
+Convaincu que le numérique est un levier essentiel du développement socio-économique et de la
+transformation structurelle du pays, le Président du Faso dans son programme présidentiel «
+ensemble, le progrès est possible » fait Sien, les Progrès enregistrés par le Burkina Faso en matière de
+développement de l'économie numérique. Il entend soutenir également à travers et le référentiel
+national de développement, « Plan national de Développement économique et social (PNDES) 2016-
+2020 » les perspectives en cours de mises en œuvre à travers le programme 4 de la Stratégie
+Nationale de Développement de l'Economie Numérique (SN@DEN) : « Transformation numérique
+de l’administration publique, des secteurs économiques et de la société burkinabè, »
+
+La transformation numérique de l'écosystème numérique de l'administration publique burkinabè
+marqué par la présence de systèmes indépendants, complexes et diversifiés, nous impose à tous, dans
+un contexte de rareté de ressources pour la maintenance de l’ensemble de ces systèmes isolés, de
+maîtriser la complexité de cette diversité afin de considérer l’ensemble du Sl de l'administration
+comme étant un TOUT devant être piloté globalement de manière cohérente et concertée. Loin de
+supprimer les particularités des systèmes d'informations, il s'agit urgemment de les considérer
+globalement afin qu’elles puissent interagir par des échanges transparents et continus d'informations
+pour s'enrichir et s’optimiser mutuellement.
+
+C’est dans ce sens que mon département avec le soutien financier de la Banque Mondiale à travers
+le projet e-Burkina, a procédé à l'élaboration du référentiel d'urbanisation des systèmes
+d’information de l'administration publique afin de contribuer à l'édification d'une administration
+publique performante grâce à l'apport des technologies de l'information et de la communication
+(TIC).
+
+atteindre ses objectifs de développement socio-économique.
+
+En tant qu'outil d'aide à la prise de décision stratégique, l'appropriation de ce référentiel favorisera
+une démarche de gouvernance Pour une utilisation efficace et efficiente de l'information et des
+ressources informationnelles à l'échelle la plus globale, celle de l'Etat, ou encore à l'échelle des
+Organisations considérées individuellement.
+
+Hadja Fatimata OUATTARA/SANON
+Officier de l'Ordre National
+
+REFERENTIEL D'URBANISA TION DES SYSTÈMES D'INFORMATION (51)
+DES ORGANISMES DE L'ETAT BURKINABE
+
+“ Produire un rapport de diagnostic du Sl existant de l’Etat afin d'obtenir une cartographie précise de
+l'existant incluant les aspects techniques, métiers, organisationnels et économiques :
+
+“ Présenter une Vision actualisée sur les normes, standards et bonnes Pratiques et faire une proposition :
++ Définir le niveau de maturité et de performance du SI de l'Etat ;
+
+“ Elaborer le Schéma Commun d'Urbanisation du Système d'Information (SCU-SI) de l'administration
+publique ;
+
++ Proposer un guide d'élaboration des Schémas Directeurs Informatiques (SDS) des Organismes publics avec
+en annexe un canevas type de SDS] ;
+
+“ Evaluer les besoins métiers actuels et futurs et proposer un cadre moderne de &ouvernance des Sl.
+
+5. CONTENU pu DOCUMENT
+
+Ce document constitue le « Référentiel d’Urbanisation du SI des Organ
+
+Phase 1 : Analyse et évaluation de l'existant et des besoins et Définition des orientations
+
+: Définition plan d'urbanisation
+
+Phase 3 : Elaboration d’un guide d'élaboration des SD] des organismes publics
+
+Figl : Démarche de réalisation du projet
+
+REFERENTIEL D'URBANISATION DES SYSTÈMES D'INFORMA TION (51)
+DES ORGANISMES DE L "ETAT BURKINABE
+
+7. LEPROJET Du CADRE COMMUN DE L'URBANISATION DES SI
+
+7.1. PORTEE ET VOCATION DU CADRE COMMUN D'URBANISATION DES SI DE L'ETAT
+Le présent document Porte sur le système d’information de l’ensemble des administrations de l'Etat, à savoir,
+les différents ministères avec leurs administrations centrales, leurs services déconcentrés à compétence nationale
+Où territoriales ainsi que les différentes sociétés de l'Etat, les Etablissements publics, etc.
+
+L'agrégation de différents Organismes de l’état Burkinabè selon différents types Peut conduire à définir des
+sphères distinctes d'urbanisation des Sl. L'utilisation de ce cadre Par Un organisme de l'Etat est à encourager,
+d’abord, pour diffuser et faire connaître les Pratiques en matière d'urbanisation S1.
+
+Le présent cadre n’a Pas Vocation à couvrir ces sphères en proposant une approche « One Size fits all ». Sa
+valeur ajoutée est méthodologique et Permet à travers d’abord la mise à la disposition du lecteur d’un
+ensemble de définitions , à travers la simplification d’un nombre important de concepts ,parfois le rappel de
+certaines définitions de base relavant de l'état de l'art ou de la discipline de l'ingénierie des SI ; et cela à
+travers la proposition d'une méthode de normalisation de l'exercice d'urbanisation et la Proposition d’un
+guide de mise en œuvre, dans le cadre d’un « Pas-a-pas » , de standardiser à un niveau poussé la conception et
+la mise en œuvre de l'urbanisation des SI au sein de l’ensemble des organismes de |’
+
+7.2. À QUI S’ADRESSE CE CADRE REFERENTIEL DE L'URBANISATION DES $]
+
+Ce cadre s'adresse à tous les acteurs de la transformation du SI de l'Etat. Il vise &n Particulier les maîtrises
+d'ouvrage (MOA) stratégiques des ministères, les directeurs et chefs de projets MOA, les DSI et leurs comités
+de pilotage, l’ensemble des urbanistes et architectes SI, des architectes techniques, ainsi que les directeurs et
+chefs de projet de la maîtrise d'œuvre MOE.
+
+Il apparait pertinent de rappeler l'apport du présent cadre Pour certaines fonctions, instances et rôles :
+
+démarche d'urbanisation n'est pas le fait de quelques acteurs, même si elle peut être impulsée ou
+coordonnée par quelques-uns, mais bien l'affaire de tous.
+
++ L'urbaniste SI a avant tout un rôle de catalyseur, de facilitateur et de Coordinateur dans la démarche.
+
+Le présent cadre commun d'urbanisation du SI de l'Etat constitue un des éléments du dispositif global
+d'organisation des $ de l'Etat et applicable Pour la construction, la gestion, l'exploitation et la transformation
+du SI de l'Etat, à tous les niveaux.
+
+REFERENTIEL D'URBANISA TION DES SYSTEMES D'INFORMATION (1)
+DES ORGANISMES DE L "ETAT BURKINABE
+
+En particulier, rappelons les éléments suivants :
+
++ Le RGI ; Référentiel Général d’Interopérabilité des SI de l'Etat.
+
+° Le RMQ-51: Référentiel de Management de la Qualité des SI de l'Etat.
+° Le RGS ; Référentiel Général de Sécurité des S1 de l'Etat.
+
+7.4. EVOLUTION ET MISE À JOUR DU DOCUMENT
+
+de la transformation du SI de l'Etat.
+
+Par besoin de conformité aux dispositions du RMQSI, le présent cadre suivra les Procédures de mise à jour
+prévues dans le RMQI.
+
+REFERENTIEL D'URBANISA TION DES SYSTÈMES D'INFORMATION (1)
+DES ORGANISMES DE L "ETAT BURKINABE
+
+10
+
+8. PRINCIPAUX CONCEPTS D'URBANISATION DES S] ET DEFINITION
+8.1. LE PARALLELE URBANISATION DES CITES ET URBANISATION DEs SI
+
+8.1.1. PERTINENCE DU PARALLELISME
+
+Les SI et les TIC, Technologies de l'Information et de la Communication (TIC) sont au cœur du fonctionnement
+des entreprises comme des administrations.
+Elles présentent de réelles opportunités d'innovation et constituent lorsque, mal intégrées, une source
+
+supplémentaire de complexité, voire d'inefficience de la ressource de l'organisme.
+
+8.1.2. L’URBANISATION DES VILLES : UN SURVOL
+
+L'urbanisation des villes est l’ensemble des plans et des actions cohérentes qui permettent l’organisation
+optimale des fonctions spatiales, économiques, sociales et environnementales des territoires.
+
+Le droit et le maintien de la conformité jouent un rôle capital dans cette activité, notamment en matière de
+Planification des prévisions et d'autorisations des évolutions (ex : permis de construire).
+
+Pour l'urbanisation des villes, il est question d'analyser globalement les différents sujets ou points de vue :
+
+° Les différentes infrastructures :
+
+° Les bâtiments et leur Organisation ;
+
+° La réglementation en matière de sécurité, de construction, de logement, d’espace privé/public.
+° L'organisation et le fonctionnement des Pouvoirs publics, des entreprises, des commerces, etc.
+
+* Les cas d'usages de ces moyens par les citadins, c’est à dire les services offerts par les infrastructures et
+
+les bâtiments et les flux d'utilisation.
+
+REFERENTIEL D'URBANISA TION DES SYSTEMES D'INFORMATION (sl)
+DES ORGANISMES DE L'ETAT BURKINABE
+
+11
+
+8.1.3. L’URBANISATION DES SI : UNE ‘ANALOGIE À L'URBANISATION DES VILLES
+
+axes de traitement, il est important de pouvoir à la fois les approcher globalement, de veiller à les traiter
+isolément, mais aussi, de s'assurer de leur cohérence et de leur bonne intégration les uns avec les autres.
+Concernant l'informatique, plusieurs vues de construction ascendante sont également mises en avant.
+
+° Une première « vue infrastructure » décrivant le matériel, ou l'infrastructure technique : les réseaux de
+Télécommunications, les problématiques de Datacenter, leur implantation et l'hébergement de
+équipements, mais aussi les serveurs, les postes de travail, les imprimantes, etc ;
+
+° Une deuxième Vue : Ja « vue applicative ». Ce deuxième axe qui porte sur l'aspect logiciel : les
+différentes applications métiers utilisées, les composants logiciels, des outils transverses comme la
+messagerie, les bases de données, etc. :
+
+° La «vue fonctionnelle , : sur ce plan ; il est important d'analyser les fonctionnalités et les données (au
+sens large : données, documents, informations, Connaissances) manipulées par l’informatique. 1l est
+également important de confronter les fonctionnalités aux besoins de conformité et de maintien de la
+cohérence d'organisation et règlementaire ;
+
+* La « Vue Métier » : il est également indispensable de repositionner cette informatique dans son
+environnement métier et les processus clients des applications, systèmes et éléments d’infrastructures :
+
+Enfin, et de manière transversale ; il est impératif de maitriser les besoins d'automatisation et d'échanges,
+et d'intégrer le champ des contraintes (internes ou externes).
+
+Urbanisation des Villes Urbanisation des sl
+
+Organisation et Processus Metier ; Organisation des
+Organisation ; Processus et Reglementation Administrations ; Agents ; Usagers; Processus Metiers;
+
+Processus de Travail et de Reglementation associes
+
+Cas d'usage / Services Organisees en Zone Quartier; Bloc Fonctionnalites et Donnees Organisees en Zones ; ë n
+
+>> ( L'objectif est de representer les Cas d'Usage et de Secteurs Sven quaruer >> Traitement des Admissions
+
+FOnctionnement ossibles .) Hospitalieres; Facturation des Prestations; gestion des
+p É Medicaments ; Comptabilite Generale; Stocks:
+
+Baie Equipenent vers >oLogement batiments Medls Fat mo >> Apltn
+
+Equipements Sportifs ; Gestion des Dechets. Hopitaux: etc.
+
+Reseaux Et Equipements d'infrastructure >> Energie ; 4 pa stages Ras De ane dl astructures Mi
+
+Eaux ; Transports ; Telecommunication d'Hebergement. ; FES — \
+
+Fig2_: Analogie des Urbanisations de Ville et des Systèmes d'Information
+
+REFERENTIEL D'URBANISA TION DES SYSTÈMES D'INFORMATION (S1)
+DES ORGANISMES DE L "ETAT BURKINABE
+
+12
+
+8.2. DEFINITION Er AVANTAGES DE L'URBANISATION DES sl
+
+L'urbanisation des $] constitue un outil d'aide à la prise de décision stratégique. Elle s'inscrit dans une démarche
+de gouvernance Pour une utilisation efficace et efficiente de l'information et des ressources informationnelles
+
+à l'échelle la plus globale, celle de l'Etat, ou encore à l'échelle des organisations considérées individuellement.
+
+Urbaniser
+C'est organiser la transformation
+Progressive et continue du SI en.
+
++ le rendant plus
+le simplifiant oPtimisant le
+durablement service rendu réntit et
+
+===) Une aide à la décision pour la transformation
+Un outil de Pilotage du Patrimoine
+
+Fig 3: L’Urbanisation pour l’aide à la Décision et a la Transformation Progressive des Systèmes d'Information
+
+Constituée d'un ensemble de cadres de référence destinés aux 8ouvernants, administrateurs et dirigeants, aux
+gestionnaires et aux autres parties prenantes, elle Permet notamment :
+
+* _ D’élaborer les modèles sur lesquels construire les systèmes d'information, les normes, les règles et les
+standards :
+
+* De baliser la voie de la conformité ; via l'actif organisationnel existant : notamment les différents standards
+établis préalablement .
+
+* __D'adopter l'alignement stratégique des $l comme vecteur stratégique de la &ouvernance des organismes et
+structures de l’état :
+
+* De définir les plans d'occupation des sols : analogie parfaite à l'urbanisation des villes. Cette analogie est
+abordée dans les sections suivantes ;
+
+*  D’anticiper les occasions de mutualisation et de réutilisation des ressources : ï \
+
+* De maximiser le retour d'investissement sur la capacité engagée ; :
+
+* De maximiser les apprentissages organisationnels ;
+
+* De maitriser et de contingenter les risques inhérents aux composants d'architecture ;
+
+* De positionner les Projets dans une Perspective d'ensemble :
+*  D'établir les Principes d'encadrement des projets ;
+
+* De s'assurer que l'ensemble de leurs Systèmes d'information sont interopérables, eu égard aux dispositions
+prévues au référentiel général d’interopérabilité :
+
+13
+
+REFERENTIEL D'URBANISA TION DES SYSTÈMES D'INFORMATION [0]
+DES ORGANISMES DE L ‘ETAT BURKINABE
+
+8.3. LA GOUVERNANCE DES SI ET L'URBANISATION DES SI
+
+L'urbanisation doit être vue comme une composante structurante de la &ouvernance SI : une « Constitution »
+
+pour les SIC. Elle doit Permettre de faciliter le positionnement des métiers et les données au cœur du SI. Cette
+démarche d'urbanisation doit être intégrée avec :
+
+° La planification et la &sstion du portefeuille projet ;
+° La conduite de Projet (conception et fourniture des services) ;
+° La production et Ja gestion des infrastructures, notamment en lien avec le Processus du RMQ-SI et les
+
+approches structurantes des guides de bonnes Pratiques et des référentiels SI ne matière de gestion des
+changements.
+
+Dans ce contexte, les objectifs visés par la démarche d'urbanisation sont les suivants :
+
+° Faciliter le dialogue entre les acteurs métier et les acteurs des TIC, il s’agit d’une intermédiation
+durable ;
+
+° Appuyer l'évolution stratégique du SI :
+° Animerla &ouvernance des données ;
+
+° Faciliter, simplifier les évolutions du Si, Par Une aide à l'allocation et l'optimisation de l'emploi des
+ressources (financières, humaines, données, applications, infrastructures, etc.) ;
+
+° Partager et Communiquer : la démarche, la Connaissance du patrimoine, la cible et les perspectives ;
+Promouvoir et faire utiliser les livrables de l'urbanisation dans les comités de tous niveaux et Utiliser
+le référentiel d'urbanisation pour la production des cadres stratégiques ministériels.
+
+8.4. L'URBANISATION ET LA TRANSFORMATION PERMANENTE DU SI
+
+8.4.1. PREALABLE ET LEVIERS D'OPTIMISATION
+
+impacts mesurés, leur mise en œuvre maîtrisée et planifiée avec un bénéfice optimisé.
+Il s’agit donc d'organiser la transformation continue du Sl, en cherchant :
+° À garantir l'alignement Permanent du SI sur le métier ; tant par l'assurance de l'apport de valeur
+
+ajoutée que par la parfaite maitrise de la conformité ;
+
+° À assurer la cohérence Permanente du fait (conception et mise en œuvre) de l’urbanisation ;
+
+REFERENTIEL D'URBANISA TION DES SYSTÈMES D ‘INFORMATION (S)
+DES ORGANISMES DE L "ETAT BURKINABE
+
+* À le rendre plus flexible dans ses évolutions : soit en augmentant sa modularité et en réduisant les
+relations de dépendance ;
+
+° À intégrer les objectifs et contraintes de dimensionnement des capacités et des disponibilités ;
+
+* À optimiser les services rendus aux clients et clientèles des $1 ; et cela tant en situation de
+fonctionnement normal que de fonctionnement résilient et de fonctionnement exceptionnel ;
+
+° À simplifier les Pratiques de gestion et d'exploitation : idéalement à l'échelle des pratiques courantes
+et quotidiennes :
+
+transformation métier ;
+e À maitriser les risques dues aux différentes sources d'influence technologique : tant pour la maitrise
+des évolutions technologiques que pour l’évitement des incidences négatives due à l’obsolescence
+
+technologique.
+
+Processus, données) avec ses caractéristiques opérationnelles PrOpres, sa stratégie d'évolution et son Champ
+de contrainte, le tout dans un cadre formel, compréhensible et Partagé.
+
+8.4.2. DANS LE CONTEXTE DES SI DE L'ETAT
+
+Dans le contexte des Sl de l'Etat, la maîtrise de la transfor
+
+évaluation (par exemple : évaluer le patrimoine applicatif).
+Dans un contexte de fonctionnement étatique, les organismes de l’état construisent et entretiennent des services
+ou des produits à Partir de ressources (humaines, mobilières, immobilières, immatérielles, informationnelles,
+
+financières, information). Ces services et produits sont caractérisés comme suit :
+
++ Ils peuvent être de natures très différentes comme des infrastructures (de santé par exemple, comme
+les hôpitaux, ou de transport comme les routes), ou encore des services de redistribution des richesses
+(comme les aides à la personne) ;
+
+° Ils sont utilisés et consommés par les usagers. Ces usages provoquent des effets observables et
+mesurables qui permettent ainsi d'évaluer si telle ou telle politique publique, ou action de
+modernisation de l'Etat a atteint le ou les résultats escomptés.
+
+L'évaluation de la performance globale, de l'efficacité donc, d’un tel système complexe ne peut se faire
+qu’indirectement ; en étudiant les usages et leurs effets induits. La mesure des effets induits par l'usage des
+Produits et services, même qualitativement et approximativement, est donc indispensable pour pouvoir
+évaluer la performance globale de l’action de l'Etat,
+
+Le SI de l'Etat intervient bien sûr dans la délivrance des services (ou produits) aux usagers, mais aussi dans la
+
+mesure des effets induits par l'usage de ces services, et donc dans la réalisation d'indicateurs.
+
+REFERENTIEL D'URBANISA TION DES SYSTÈMES D ‘INFORMATION (51)
+DES ORGANISMES DE L’ET: AT BURKINABE
+
+15
+
+9. REGLES A RESPECTER PAR TOUTE ENTITE DE L'ADMINISTRATION POUR L'URBANISATION DE SON SI
+
+9.1. PERTINENCE DES REGLES ET PRINCIPES D'URBANISATION DES SI
+
+Avant de décrire les activités opérationnelles de la démarche d'urbanisation, il est nécessaire de définir et de
+
+décrire formellement les règles et principes qui sous-tendent une telle démarche.
+
+Les principes énoncés ci-dessous sont catégorisés comme suit ;
+° Cohérence globale de l'Urbanisation :
+° Gouvernance et de coopération ;
+° Gestion des Données ;
++ Conception Générale ;
+° Conception et Mise en œuvre des Services S] ;
+° Conception ; mise en œuvre et exploitation des Applications informatiques ;
+
+° Conception, mise en œuvre et exploitation des infrastructures et ressources réseautiques.
+
+9.2. PRINCIPE DE COHERENCE GLOBALE
+
+Un conflit récurrent avec un principe (incompréhension, mauvaise interprétation, inadaptation, etc.) sera
+résolu par des Propositions d’évolutions du présent cadre.
+
+fondateur de la démarche d'urbanisation ; adopter les besoins opérationnels des métiers comme point
+d'ancrage et aborder les questions suivantes :
+
+° Quelles sont les évolutions de la vue métier du SI ?
+
+dans ce contexte opérationnel métier ?
+
+La conformité comme axe important de gouvernance :
+
+16
+REFERENTIEL D'URBANISA TION DES SYSTÈMES D'INFORMATION (SI)
+
+DES ORGANISMES DE L'ETAT BURKINABE
+
+politiques et des règlements est au cœur de la maîtrise des SI de l'Etat. Cela ne doit pas pour autant
+limiter ou freiner l'amélioration continue des processus métiers, la recherche de leur simplification, et
+donc la transformation des sl. Idéalement ; les transformations produites doivent Pouvoir également
+Proposer où influencer à leur tour la règlementation dans le but de trouver un optimum en matière
+de coût / efficacité de solution.
+
++ Veiller à la propriété intellectuelle des Gomposants du 51 de l'Etat (charte graphique, modèle, code,
+interface, données...) : La propriété intellectuelle des administrations, notamment dans les activités
+d'architecture (modélisation), de développement logiciel, mais aussi d'exploitation de données, doit
+être protégée. Certaines données et leur accès doivent également être protégés. Les données produites
+et gérées par l'administration doivent pouvoir être utilisées librement même dans le cas où les outils
+informatiques qui les supportent sont exploités par un tiers, et cela eu égard aux diverses dispositions
+
+d'assurance de la cybersécurité encadrant l'exploitation des SI de l'Etat.
+
+Les travaux de rationalisation ou d'optimisation nécessitent également de penser avañt tout à l'usage par le
+
+métier, et donc impose le plus souvent une implication des métiers, notamment dans là conduite du
+changement que cela demande.
+
+Maximiser les bénéfices pour l'ensemble de l'Etat: Dans les actions de transformation du SI de l'Etat, l'analyse
+et le choix doivent s'orienter vers les solutions (métier, fonctionnelle, applicative et technique) qui maximisent
+la valeur apportée à l’ensemble de l'Etat (et donc pas seulement au niveau ministériel ou d’une structure
+locale). Les solutions retenues doivent apporter un gain global. L'Etat doit être considéré comme une
+organisation unique, étendue, dont les composantes collaborent en réseau, en utilisant des cadres communs
+
+Ouverts et transparents de manière à améliorer la qualité, la cohérence et l'efficience des services rendus aux
+
+Utiliser les services, applications, composants ou infrastructures, qualifiés de transverses ou construites pour
+
+l’ensemble de l'Etat. La mise en œuvre d'applications ou d'infrastructures utilisées dans l'Etat, ou au sein de
+
+REFERENTIEL D'URBANISA TION DES SYSTEMES D'INFORMATION (1)
+DES ORGANISMES DE L'ETAT BURKINABE
+
+plusieurs administrations est préférable au développement d'applications ministérielles ou locales similaires,
+qui répondent à un même besoin, un même type d'usage.
+
+La duplication de services, d'applications ou d'infrastructures est coûteuse, et la duplication des données, qui
+
+en est souvent l’une des Principales conséquences, source d'erreurs, donc d’inefficacité de fonctionnement.
+
+Pour tous les besoins qualifiés de transverses (zones dites transverses du POS du SI de l'Etat : Pilotage &
+contrôle, échange, support et référentiel), les administrations ne doivent plus développer de services ou
+d'applications ministérielles similaires pour leurs besoins Propres, mais s'appuyer sur les solutions transverses
+construites pour y répondre. L'utilisation des services interministériels doit être privilégiée sur les démarches de
+construction locale. De la même manière l’utilisation d'applications ou d'infrastructures, ou de composants
+applicatifs ou d’infrastructures, qualifiés d’interministériels doit être privilégiés sur les Constructions locales
+spécifiques.
+
+Principe de l'interopérabilité de la solution : Se conformer au Cadre Commun d'Interopérabilité, le RGI des si
+de l'Etat Burkinabè.
+
+Contrôler la diversité technologique : || s'agit de contrôler et limiter La multiplication de choix redondants en
+matière de technologies, de produits, et de versions de produits. La définition et l'entretien de la Nomenclature
+de Référence Applicative et la Nomenclature de Référence Infrastructure, Permettent de structurer l'analyse
+
+les administrations. Identification et la cartographie des risques portant sur le SI de l'Etat facilitent cette prise
+en compte du besoin de continuité. L'élaboration de « Plan de Continuité d'Activité » et de « Plan de Reprise
+d'Activité SI » permet également d'identifier les services critiques.
+
+Le positionnement de l'ensemble du portefeuille des initiatives et des projets des administrations dans la
+cartographie de leurs macro Processus, et leur POS ministériel (déclinaison du POS du 51 de l'Etat) doit faciliter
+l'appropriation et les arbitrages stratégiques.
+
+REFERENTIEL D'URBANISA TION DES SYSTÈMES D ‘INFORMATION (51)
+DES ORGANISMES DE L'ET: AT BURKINABE
+
+9.4. LA GESTION DES DONNEES
+
+Le terme de « données » utilisé dans ce cadre est à comprendre dans son acception la plus large, il désigne aussi
+bien des données non-structurées, semi-structurées ou structurées, brutes ou agrégées, et cela, quel que soit la
+nature, le métier ou le sujet sur lequel porte ces données (par exemple : tous les documents ou encore les «
+informations géographiques » ne sont pas des cas à part et rentrent bien dans cette définition).
+
+des données et de leur usage est d'informer, transmettre une Connaissance et dans la plupart des cas d'aider à
+la prise de décision. Des données précises, à jour sont indispensables et critiques pour des décisions précises et
+prises à temps. Les actifs de l'Etat doivent être gérés avec rigueur : des règles, une organisation, des
+
+Gouvernance des données : la Gouvernance des données doit être clairement établie. Pour cela ; les points
+suivants sont à respecter :
+
++ Une identification, une classification et un inventaire des données et de leurs usages ; le POS du SI de
+
+manipulées par une administration est absolument nécessaire, Une méthode d'estimation de la valeur
+d’une donnée, (positionnement selon la Chaine de valeur Par exemple, ou le BIA ; Business Impact
+Analysis) ;
+
+sécurité des SI (Réf : le RGS des SI de l'Etat), qui favorise la transparence et la Confiance
+° Un contrôle de la qualité des données.
+
+Standardisation et Normalisation de la donnée : Les données doivent être standardisées, définies:sur la base
+d’un vocabulaire commun, contextualisées, et combinables les unes aux autres et cela en vue de faciliter l’usage,
+la réutilisation, le Partage, le traitement, le rapprochement et l'archivage des données. |] est nécessaire d’en
+standardiser leurs définitions, et leurs descriptions : concepts, caractéristiques, formats, et informations de
+contextualisation. Il est aussi nécessaire de développer la capacité à associer, c'est-à-dire à relier les données les
+unes aux autres grâce à des identifiants non ambigus et partagés (Exemple : Identifiants nationaux de référence
+1...) des relations et des classements connus, des métadonnées standardisées et renseignées (Ex: Géolocalisation:
+
+Codifications internationales de référence ou encore des codifications nationales référentielles);
+
+Rationalisation de l'usage de la donnée : les données doivent être facilement réutilisables, Partageables et
+accessibles aux différentes administrations. L'utilisation et le traitement de données, notamment à des fins
+décisionnelles, dépendent directement de la capacité de l'administration à collecter et partager ses données à
+travers l'ensemble de l'Etat, Ce Principe reprend le précepte du «tell us once » : il s'agit de partager les données
+
+à travers l'ensemble de l'administration, et donc de privilégier une collecte unique des données, pour faciliter
+
+REFERENTIEL D'URBANISA TION DES SYSTÈMES D'INFORMATION (5)
+DES ORGANISMES DE L'ETAT BURKINABE
+
+19
+
+la diffusion, ou plus précisément la mise à disposition de ces données à l’ensemble des acteurs de l'Etat pour
+une plus grande efficience collective.
+Il est nécessaire pour faciliter la déclinaison de ce principe de :
+e _ Constituer et entretenir le catalogue des référentiels de données, et des services d'accès (c’est à dire les
+moyens d'accès) à ces données :
++ Standardiser les moyens d'accès aux données, les échanges de données, et la sécurisation des données :
++ Proscrire la multiplication des dispositifs locaux et spécifiques de stockage de données, qui sont à la
+fois source de surcoût en matière d'exploitation et de MCO, mais aussi source de complexité
+supplémentaire dans la maîtrise de la qualité des données. Les données identifiées comme « référence
+» pour l'ensemble de l'Etat, ne doivent pas être dupliquées, et doivent être accessibles depuis un «
+guichet » unique ;
+° Encourager la convergence et la mutualisation des dispositifs de stockage persistant et sécurisé au juste
+niveau ;
++ Eviter la prolifération non contrôlée de dispositifs locaux ad hoc et encourager, voire inciter leur
+convergence vers des dispositifs sécurisés pérennes et mutualisés, facilitant à la fois le partage, la
+sécurisation et la qualité des données gérées. Au-delà des dispositifs de stockage, il est nécessaire
+
+également d'encourager la mutualisation des systèmes d'archivages électroniques intermédiaires.
+
+Sécurité et archivage des données : Le respect de la vie privée, la protection des données personnelles, la
+disponibilité des données et leur archivage sont un impératif pour toutes les politiques publiques et donc leurs
+outillages. La sécurisation des données ne concerne pas uniquement l'accès ou la diffusion et la publication,
+mais bien également en amont les Processus de collecte, d'entretien et de validation des données. Dans ce
+cadre ; la conception- mise en place des dispositions de l'ASSI et le maintien des objectifs de conformité sont
+un préalable.
+
+Gestion des données publiques : Les données publiques doivent être mises à disposition librement et
+ouvertement sur internet. L'ensemble des données publiques des administrations doit être mis à disposition du
+public librement, sous « licence ouverte / open licence », sur la plate-forme interministérielle « open data ».
+
+La mise à disposition des données publiques, selon le respect des règles, notamment de sécurité et
+d’interopérabilité, doit être envisagée dès leur conception.
+
+REFERENTIEL D'URBANISATION DES S: YSTEMES D'INFORMATION (5)
+DES ORGANISMES DE L'ETAT BURKINABE
+
+20
+
+9.5. PRINCIPES DE CONCEPTION GENERALE
+
+Il s'agit de Principes portant sur les phases amont de construction de composants du Sl, principalement les
+phases de conception générale, Ces Principes sont au cœur de l'architecture logicielle, mais ils ne concernent
+Pas uniquement la vue applicative du SI. Ils régissent également la construction et l’entretien de l'architecture
+fonctionnelle, l'architecture technique (exécution et exploitation), ainsi que l'architecture métier.
+
+Analyse des processus et alignement des S1 : L'analyse des processus existants, la définition des processus cibles,
+
+de l’organisation et des responsabilités associées doivent être engagées en amont des projets de transformation
+qui de fait incluent la conduite du changement.
+
+Le processus d'analyse des besoins doit être conduit et réalisé dans le souci d'identifier les besoins réels des
+utilisateurs dans leur cadre d'activité. Utilisé également dans le domaine de l'aménagement du territoire, la
+
+notion de « maîtrise d'usage » introduit la Participation des utilisateurs, des usagers, au cœur du processus
+
+sont également des techniques efficaces et reconnues permettant de capter rapidement les usages métiers et les
+solutions à plus forte valeur ajoutée y répondant.
+
+l’ensemble du périmètre fonctionnel adressé par le cadre commun d'urbanisation. Néanmoins : le principe de
+modularité propose de découper SI en sous-ensembles en y affectant un niveau de responsabilité adéquat.
+
+Cette modularité permet de décomposer la complexité du SI et de rendre chaque composant plus réactif, Il
+
+que soit la vue du S1 qu'il adresse). Dans le cas de grand projet de transformation, le découpage en sous-projets
+ou en lots doit également s'inspirer, en dehors des considérations de sourcing ou de planning, des
+
+nomendlatures en vigueur sur les vues fonctionnelle, applicative, et infrastructure.
+
+Subsidiarité et cohérence de la solution : Le POS du SI de l'Etat définit un découpage fonctionnel qui, par
+
+construction, positionne chaque fonctionnalité et objet métier dans un secteur fonctionnel (une zone, un
+
+pour préciser des cas fonctionnels qui nécessitent une spécialisation, soit au contraire pour généraliser et
+regrouper des cas fonctionnels qui se révèlent similaires et plus simples à traiter de manière homogène.
+
+Réutilisation et Acquisition des Solutions : Réutiliser, mutualiser, voire intégrer et/ou acheter des solutions
+disponibles (logiciels libres ou logiciels du marché), plutôt que développer. Il s’agit d'optimiser et de simplifier
+
+REFERENTIEL D'URBANISA TION DES SYSTEMES D'INFORMATION (51)
+DES ORGANISMES DE L'ETAT BURKINABE
+
+21
+
+le SI par la mise en commun de composants d'infrastructure, d'application, ou encore de fonctionnalités et
+d'objets métier (service d’accès à des données communes),
+
+Le deuxième objectif de ce principe au-delà de la réutilisation, ou de la mutualisation est également d'éviter
+de construire des briques spécifiques pour le SI de l'Etat, quand des solutions « sur étagères » existent :
+application opérationnelle ou logiciels libres disponibles dans divers Data Centers de l'administration ou des
+organismes de l'Etat. Il s'agit donc d'étudier l'intégration de solutions dans le $1 de l'Etat, et au-delà du choix
+de la solution elle-même, d'avoir une réflexion en amont sur la stratégie de conception, d'achat, sur les
+compétences nécessaires à ces travaux d'intégration et/ou de mise en œuvre soit via progiciels ou encore via
+des Développements spécifiques et cela en optant pour des solutions propriétaires ou des solution Open
+Source.
+
+Rechercher la Progressivité dans la mise en place de solutions :La couverture du SI de l'Etat et sa complexité
+sont telles que sa transformation et son urbanisation ne peut se faire que de façon progressive, au fur et à
+mesure de la réalisation des évolutions, de façon opportuniste ou dirigée, mais guidée par le cadre stratégique
+(pour les enjeux et les objectifs) et le cadre commun d'urbanisation du Sl de l'Etat (pour les principes de
+construction ou de transformation).Les projets de transformation SI doivent être limités dans le temps. Les
+grands projets, de plus de 2 ans, sont dans la mesure du possible à éviter, surtout quand ils ne portent pas sur
+
+une zone transverse du POS (qui Par construction sont plus complexes à transformer).
+
+Gestion opérationnelle de la mise en œuvre : Toutes les actions (Projets) doivent formellement identifier, dès
+les phases préalables (études d'opportunité et de faisabilité), les processus et les activités d’une part, et les zones
+du POS ; plan d'occupation des sols, du SI de l'Etat qu'elles impactent, d'autre part.
+
+Les démarches agiles sont clairement à encourager, avec les principes suivants : une action limitée-un apport
+de valeur dès la première itération, des tests et un déploiement dès que possible, et'suttout un rôle et un
+
+positionnement central de l'utilisateur (usager ou agent).
+
+9.6. PRINCIPES DE CONCEPTION GENERALE DES SERVICES ET APPLICATIONS SI
+
+Concevoir des services orientés utilisateurs et résultats : Concevoir des services orientés utilisateurs et résultats.
+Un retour d'information précis à l'utilisateur sur l'avancement du traitement et une gestion des incidents avec
+une communication appropriée aux utilisateurs sont deux éléments indispensables à tout service. La démarche
+de conception des services doit permettre de consolider et de maintenir cette vision de bout en bout des
+
+Processus. || s’agit de ne pas déconnecter d'une part le front office et d’autre part le back office, mais bien
+
+finalité directe à l'utilisateur, qu'il soit un usager dans une démarche, ou un agent dans un processus
+
+opérationnel au sein d’une administration.
+
+Définir et entretenir un répertoire unique des applications : Les applications sont un des éléments clés d'un
+
+système d’information, partagées et connues de tous les acteurs (des utilisateurs aux architectes en passant par
+
+REFERENTIEL D'URBANISATION DES SYSTEMES D'INFORMATION (5)
+DES ORGANISMES DE L'ETAT BURKINABE
+
+22
+
+de considérer également les « petites applications » locales qui parfois rendent des services significatifs, dans les
+études d’impacts, de rationalisation ou de réingénierie,
+
+ensemble des applications qui sont utilisées dans le cadre des processus métier, à
+savoir les applications entretenues et exploitées par la DSI en charge de l'administration considérée, mais
+également les applications construites localement par l'administration elle-même, ou encore celles achetées et
+utilisées directement en mode Saas
+
+d’une application.
+
+Le répertoire des applications doit comprendre également :
+
+e Des informations permettant de mettre en relief ce patrimoine : éléments de volume (nombre
+d'utilisateurs et de transactions), des indications relatives aux architectures et aux technologies de coût
+de mise en œuvre et d'exploitation voire de cout total de possession prévisionnel, d'engagements de
+service et de gestion des opérations SLA ; d'indication de pérennité des technologies ;
+
+e Des informations relatives aux évènements normaux (conception, mises en production, Maintenance
+
+prévue.) et exceptionnels (Bug critiques ; etc..).
+
+successive depuis des dizaines d'années…).
+
+Réduction des dépendances et des adhérences : Via les couplages faibles | s'agit de disposer d'un SI dont les
+différents constituants, au sein de chäque vue (métier, fonctionnelle, applicative, infrastructure) sont le moins
+interdépendants les uns des autres pour simplifier la &estion du cycle de vie des actifs SI,
+
+Ce principe peut se traduire par des modèles d'architecture de type n-tiers, MVC — Model View Controler,
+MVVM — Model View View Model ; Facade PATTERN (ou d'autres pattern de conception) : Publisher-
+Subscriber ; REST — Representational State Transfert, ou encore le modèle d'architecture plus englobant SOA
+— Service Oriented Architecture.
+
+REFERENTIEL D'URBANISA TION DES SYSTEMES D'INFORMATION (1)
+DES ORGANISMES DE L'ETAT BURKINABE
+
+23
+
+Convivialité des applications et Intégration des Applications : Faciliter l’utilisation, l'accessibilité et l'intégration
+des services : La conception de services simples, faciles et homogènes dans leur utilisation, encourage les
+utilisateurs à travailler dans un environnement d'information intégré et évite : la dispersion, le morcèlement
+
+des activités dans leur travail, voire dans le pire des cas, l’utilisation de solutions de contournements locales et
+non maîtrisées.
+
+Ergonomie des applications : Les services sont tenus d’avoir un rendu graphique ergonomique acceptable. En
+
+conséquence ; les démarches de construction des services devraient être adoptées les démarches modernes et
+agiles (Ex : UX, CX, Agile Design,).
+
+9.7. CONCEPTION, MISE EN ŒUVRE ET EXPLOITATION DES INFRASTRUCTURES ET RESSOURCES RESEAUTIQUES
+
+Les principes vus plus haut, notamment dans la section des Principes généraux de conception, encadrent la
+conception, la construction et l'entretien des infrastructures informatiques (hébergement et équipement
+
+d'hébergement, équipement de télécommunication, serveur, stockage.) Il est pertinent d'apporter les
+compléments suivants :
+
+Découplage et Standardisation des infrastructures : Les capacités technologiques actuelles et les prévisions
+d'évolutions des objectifs spécifiques aux infrastructures et composants technologiques supportant les SI et leur
+évolution agile, nécessitent un découplage entre les différentes vues du SI. Les différents éléments
+d'infrastructures (postes de travail, les serveurs d'exécution, de stockage, infrastructure de télécommunication,
+etc.) doivent être standardisé et conçus pour un usage général le plus banalisé possible.
+
+Ce principe n’impose pas nécessairement la convergence des infrastructures. Certains métiers et usages ont des
+caractéristiques très particulières en matière de capacités spécifiques ; de criticité et de sécurité qui doivent être
+prises en compte, mais dans la mesure du possible avec des types d'équipements banalisés.
+
+Ce principe s'applique également à l’environnement de travail des agents (PC, smartphone, tablette, etc.).
+La mise en place d'un (ou plusieurs) cadres de cohérence technique au niveau d’un ministère ou d’une autorité
+
+administrative est un pré requis indispensable, |] garantit la cohérence et la maîtrise des choix technologiques,
+et permet de standardiser les différents éléments d’infrastructures.
+
+REFERENTIEL D'URBANISATION DES SYSTÈMES D'INFORMA TION (51)
+DES ORGANISMES DE L'ETAT BURKINABE
+
+24
+
+10. ARCHITECTURE GENERALE DU SI ET ARCHITECTURES DE HAUT NIVEAU POUR LES DIFFERENTES COUCHES DU SI : LES 5
+
+COUCHES D’URBANISATION DU SI ET LES SEGMENTS COMPLEMENT AIRES
+
+10.1. PRESENTATION DU MODELE PROPOSE
+
+Le présent cadre d'urbanisation introduit un modèle en couches et en segments et compte pour cela les
+
+cinq vues formelles et les deux segments suivants :
+
++ La vue ou couche Stratégie, décrivant les Missions et objectifs stratégiques du SI et aboutissant à
+l'énoncé de la vision ;
+
+délivrance des Prestations et services :
+
+° La vue ou couche Informations, décrivant via les vues fonctionnelles les cas d'usages du SI (les
+fonctionnalités), et les informations manipulées, indépendamment des choix technologiques ;
+
+° La vue ou couche Applications, décrivant les composants logiciels (ex. les applications) retenus, ainsi
+que leurs interdépendances (flux, architecture logicielle, etc.) :
+
+° La vue où couche Infrastructures, décrivant les ressources physiques et réseautiques supportant les
+couches ;
+
++ Le segment Sécurité des Sl * segment transversal a l’ensemble des couches. Il décrit les différents
+contrôles organisationnels et technique en vue de répondre aux objectifs de cybersécurité de
+l'organisme :
+
+° Le segment d'Interopérabilité ; segment transversal a l’ensemble des couches. Il décrit les différentes
+approches et infrastructures nécessaires à la conception et mise en œuvre des différents mécanismes
+d’interopérabilité Organisationnelle, sémantique et syntaxique-Technologique (pour plus de détail ;
+Référer au RGI des SI de l'Etat ; Référentiel General d'Interopérabilité des SI de l'Etat).
+
+REFERENTIEL D'URBANISA TION DES SYSTEMES D'INFORMATION (51)
+DES ORGANISMES DE L'ETAT BURKINABE
+
+25
+
+Segment
+Interoperabilite; maitrise :
+des 3 Niveaux Vue Fonctionnelle >> D: segment Securite du S| :
+d'Interoperabilites : s FOmc ER Maitrise dés Controles
+Organisatonnel ; Ï One LE ROS Organisationnels et
+
+Semantique et : = Techniques
+Syntaxique icai
+
+10.2.PRINCIPE ET PERTINENCE DU DECOUPAGE PROPOSE
+
+Le découpage en couches Pose comme principe que chaque couche s'appuie sur la couche inférieure pour
+fournir à la couche supérieure les réponses attendues. Les interactions directes des différentes couches sont
+également à étudier et à maitriser et sont toutes aussi importantes que les relations « couche inferieure-couche
+supérieure »,
+
+Le modèle en couches est le modèle retenu par les différents modèles de référence ou modèle classiques de
+l'architecture des SI et de l'Urbanisation des SI (Ex : Zachmann-1980'; ou Modèle TOGAF-ADM / 20005).
+Abstraction faire de leur niveau de structuration plus où moins Prononcée et de leur approche de mise en
+
+œuvre ; il apparait utile de retenir l'apport des différents modèles en couche pour la stratification des enjeux
+et des ressources en couches.
+
+Par ailleurs, en considérant les exigences de sécurité des S1 : soit par la maitrise de la sécurité de l'Information
+comme ACTIF principal (Réf : ISO 27001) ainsi que les besoins de sécurité des actifs dits de support (Réf : ISO
+27001-Annexe A) ainsi que les différentes exigences liées à l'interopérabilité et sa mise en œuvre, tant dans le
+cadre du RGI dans sa version actuelle que par les évolutions possibles dudit cadre, en support de
+l'administration INTEGREE et NUMERIQUE ; il apparait clair de compléter le modèle en couche par les deux
+segments transversaux que sont le segment interopérabilité et sécurité. € )
+
+REFERENTIEL D'URBANISATION DES SYSTEMES D'INFORMA TION (51)
+DES ORGANISMES DE L'ETAT BURKINABE
+
+26
+
+Ce découpage du SI en points de vue ou « couches ” Permet d'une part de structurer la démarche
+
+d'urbanisation et permet de définir un langage commun Pour la mise en place d'un cadre commun de
+
+discussion, de coopération et de prise de décisions.
+
+10.3.IMPLICATIONS
+
+Cette conception a deux implications directes :
+
+La Complémentarité : les différentes vues et segments sont complémentaires : ils permettent
+d'appréhender le système d’information dans toutes ses dimensions, c'est-à-dire selon les points de
+vue de toutes les parties Prenantes dans sa transformation et son fonctionnement courant f
+
+Les Services : Ainsi, la couche Infrastructure apporte les éléments et les réponses nécessaires au
+fonctionnement de la couche Applicative. La couche Applicative apporte les éléments et les réponses
+nécessaires à l'exécution de la couche Fonctionnelle, etc. De même ; le segment sécurité apporte les
+garanties raisonnables en termes de besoins de cybersécurité aux différentes couches.
+
+REFERENTIEL D'URBANISA TION DES SYSTEMES D'INFORMATION (51)
+DES ORGANISMES DE 1 "ETAT BURKINABE
+
+27
+
+11. FONDEMENTS DE LA DEMARCHE DE MISE EN ŒUVRE DE L'URBANISATION DES SI DE L'ETAT
+
+11.1. UNE APPROCHE RATIONNELLE DE MISE EN ŒUVRE DE L'URBANISATION DES SI
+
+En vue de rationnaliser la mise en œuvre de l'urbanisation des S1 : il faut considérer :
+*__ L'urbanisation comme un outil de pilotage des actifs :
+° Une mise en œuvre Progressive et continue ;
+
+° _ L'urbanisation comme espace de communication de ses différents acteurs.
+H:2 L'URBANISATION COMME UN OUTIL DE PILOTAGE DES ACTIFS.
+
+° La démarche d'urbanisation est clairement un outil de Pilotage du patrimoine et permet d'agir
+efficacement et durablement sur le SI, il est important de gérer, structurer et outiller la connaissance
+
+de ce patrimoine complexe selon les différents points de vue, ou Perspectives, évoqués précédemment.
+11.3. UNE MIsE EN ŒUVRE PROGRESSIVE ET CONTINUE
+
+* L'organisation de cette transformation du S1 est, d'une part, nécessairement Progressive, car elle
+nécessite de réelles évolutions de maturité de l’ensemble des acteurs (métiers et DSI), et d’autre part,
+obligatoirement continue car son action doit s’inscrire dans le temps. Les résultats d’une démarche
+d'urbanisation ne sont pas visibles immédiatement et sans effort. Cette démarche est donc avant tout
+une aide à la décision Pour la transformation du Sl.
+
+11.4. L'URBANISATION COMME ESPACE DE COMMUNICATION DE SES DIFFERENTS ACTEURS
+
+° De manière à fédérer les points de vue des différents acteurs de la transformation du SI.
+
+REFERENTIEL D'URBANISA TION DES SYSTÈMES D'INFORMATION (5)
+DES ORGANISMES DE L'ETAT BURKINABE
+
+28
+
+12. PROPOSITION D'UN CADRE COMME REFERENTIEL DE L'URBANISATION DES SI DE L'ETAT
+
+12.1. L'ELABORATION D'UN METAMODELE PIVOT
+
+Un modèle est une abstraction de la réalité qui permet de faciliter la compréhension de tout ou partie d'un
+système à étudier. Un Métamodèle est un modèle (sous la forme d'un diagramme de classe UML). Il décrit les
+concepts qui sont utilisés pour élaborer des modèles, Un métamodèle permet de définir un langage de
+modélisation, c'est à dire toutes les caractéristiques nécessaires à l'élaboration de modèles. C'est un niveau
+d'abstraction supplémentaire Par rapport à un modèle.
+
+L’Object Management Group (OMG) définit 4 niveaux d'abstractions de MO à M3 représentés dans la figure
+ci-après.
+
+Carcets lou se Objet méfier. Foncliomnalté Appication
+MS Layer = Meta Netamode! is “a
+
+ds |
+
+Permet de déctre
+
+Pemelde décris
+
+u
+l
+I
+!
+!
+!
+1
+(]
+PERS | Antareniges
+
+Fncioaté
+Permet ds décore 5
+EISONNE
+fs Rechercher
+ns casa LUS | (épars parer ant
+physique !
+u 1 .
+À AT al
+1 es,
+
+Exemple : La modéfsaion ces bas
+mers dans une appheton, pass para
+réalisation un modèle physèque qui tient
+Comple des contraints et opémisalions liées
+au choix schnologiques.
+
+Rechercher une personne Physique
+par son état civil
+mess (écherche synchrone)
+
+Fig 5 : Le Métamodèle pivot de l'OMG.
+
+REFERENTIEL D'URBANISA TION DES SYSTÈMES D'INFORMATION (51)
+DES ORGANISMES DE L'ETAT BURKINABE
+
+12.2.UTILISATION DES METAMODELES ET DU DECOUPAGE DU SI EN COUCHES
+
+Le découpage retenu dans ce cadre distingue 5 couches et 2 segments (celui présenté plus haut).
+
+Les liens entre objets (liens de type utilisation, déclinaison) peuvent traverser une ou plusieurs couches. Par
+exemple, une Activité (Vue Métier) utilise une Application (Vue Applicative), Le Principe de progressivité et
+d'amélioration continue de la gestion de la connaissance impose également une redondance dans certains
+liens. Par exemple : une Activité (Vue métier) utilise une Fonctionnalité, qui est elle-même implémentée dans
+un Service Applicatif d’une Application. Cette succession de lien permet de décrire finement la couverture
+fonctionnelle et métier d’une Application. Mais il est possible, en l'absence d'une maitrise détaillée de la
+connaissance, de décrire directement les Applications utilisées par une Activité.
+
+Chaque vue peut ainsi sommairement se décomposer en 3 sous-ensembles :
+
++ Une partie visant à structurer, classer et réglementer les concepts de la vue,
+
++ Une partie décrivant de manière statique les concepts de la vue, indépendamment de leurs interactions ou
+de leurs transformations dans le temps,
+
+* Et enfin une partie décrivant le comportement dynamique des concepts de chaque vue, au sein d’une vue
+et en lien avec les autres vues. Il s'agit également de décrire la transformation dans le temps des concepts
+
+d’une vue en lien avec la stratégie de transformation SI (et donc en fonction notamment des projets).
+
+Une vue du métamodèle
+
+Utilisation
+par les « couches » supérieures Be
+Ca stratégie) Stratégie
+Sa de si
+traçabilité
+Les responsabilités N
+Les processus de Les transformations
+gestion et les règles
+associés Les concepts
+Le La dynamique
+Nomenclature (échange, interaction)
+Classification Règles de
+Tucene construction Sfandardise
+
+Organisation
+2 Processus
+Rôle
+
+Déclinaison QC LeRGI >
+dans les « couches » inférieures
+
+Fig 6 : Concepts et vues de mise n œuvre du Métamodèle en pivot.
+
+Chacune des vues du métamodèle est décrite selon la même structure :
+
+° Une figure (diagramme de classe UML simplifié), reprenant les concepts et leurs dépendances (matérialisées
+
+sous forme d'associations) : Parfois accompagné d’une deuxième figure précisant des éléments de
+
+REFERENTIEL D'URBANISATION DES SYSTEMES D'INFORMATION (S)
+DES ORGANISMES DE L'ETAT BURKINABE
+
+30
+
+Vues qui sont liés à la vue considérée ;
+° Une description synthétique éclairant les principaux concepts de la vue ;
+
++ Un tableau avec les définitions des concepts de la vue.
+
+Les missions sont organisées en Programmes et Actions qui organisent l'affectation et l'usage des crédits
+nécessaires aux Missions. D'autre part cette vue stratégique reprend les objets de performance et leurs
+indicateurs,
+
+Représentation de la jonction des vues « Stratégie » et « Métier »
+
+Le cas de l'exemple ci-dessous permet d'illustrer les Concepts vus précédemment d’une loi des Finances en
+considérant les définitions produites.
+
+Vue Stratégie Loi de Finance
+
+Axe Mission
+stratégique Métier
+
+1 1
+
+, | Segroupe en aa |
+
+« Fe décline en \] .
+
+Fu tif ) Programme RÉ ————,
+
+: ÿ Meten pce out ésauer ces E
+
+2 estaupar fonctionnalités, doper oe 1
+Indicateur de äh « - . à
+performance réalisation de Projet | Action
+
+AA:
+contribue à la ë Est Est
+réalisation de est confié à est conf à RE
+. 1
+1
+Processus L Acteur . Personne
+Vue métier En |
+1
+Est responsable de
+
+Fig7 : Passage de la Vue Stratégie a la Vue Métier.
+
+REFERENTIEL D'URBANISA TION DES SYSTÈMES D'INFORMATION (51)
+DES ORGANISMES DE L'ETA T BURKINABE
+
+31
+
+Définitions des concepts en jeu
+
+Ci-dessous les définitions qui serviront à l'illustration par l'exemple.
+
+Concept
+
+Définition
+
+Mission
+
+Une mission comprend un ensemble de programmes concourant à une grande
+politique
+
+Publique définie. Elle traduit la raison d'être sur le plan social de l'Organisme.
+Dans le contexte des organismes de l'état ; les missions sont définies dans le
+cadre des arrêtés d'organisation des organismes concernées et peuvent être
+influencées de manière significative par les contrats Programmes de l'organisme
+et de l'état ou enfin des Lois.
+
+Programme
+
+Dans le contexte de la finance publique de l’Exemple ; Le Programme est l'unité
+de spécialité des crédits et le niveau de l'autorisation de la dépense. Le
+Programme constitue le cadre de la gestion opérationnelle des politiques de
+l'État. La Plupart des Programmes correspondent directement à des politiques.
+À chaque programme correspond un responsable unique au sein de
+l'administration. Pour l'exemple ; le Programme regroupe les crédits destinés à
+mettre en œuvre une action ou un ensemble cohérent d'actions relevant d'un
+même ministère et auxquels sont associés des objectifs précis, définis en fonction
+de finalités d'intérêt général, ainsi que des résultats attendus et faisant l'objet
+d'une évaluation.
+
+Action
+
+Une action est la composante d'un programme. Les projets de loi de finances
+présentent les crédits en missions, détaillées en Programmes, eux-mêmes
+composés d'actions. Une action identifie sa destination : elle peut rassembler des
+crédits visant un public particulier d'usagers ou de bénéficiaires, un service ou un
+mode particulier d'intervention de l'administration. Au sein d'un programme,
+au moment de l'autorisation, la répartition des crédits entre les actions est
+indicative sous réserve de la couverture des dépenses obligatoires.
+
+La plupart des actions correspondent à des éléments de politique. En
+complément, certaines actions
+
+Supportent des moyens de pilotage, de soutien ou polyvalents et contribuent
+par là même à d’autres actions voire à plusieurs programmes. C'est l'analyse des
+coûts qui donnera la vision des coûts réels de chaque action.
+
+Axe Stratégique
+
+Un axe stratégique est un ensemble d'objectifs de performance de même nature.
+
+Objectifs
+Stratégiques
+
+Les objectifs stratégiques expriment les Priorités stratégiques de chaque
+Programme, c'est-à-dire des priorités stratégiques de la politique de l'Etat. Les
+objectifs sont mesurés au moyen d'indicateurs de performance.
+
+Indicateurs de
+performance
+
+Quantifié, l'indicateur mesure la réalisation de l'objectif précédemment défini et
+permet d'apprécier l'atteinte d'une performance le plus objectivement possible.
+On distingue deux catégories d'indicateurs qui sont déclinés de manière
+spécifique à leur contexte d'Utilisation :
+
+Des indicateurs d'efficacité - de résultat- et des Indicateurs d'efficience - De
+fonctionnement.
+
+REFERENTIEL D'URBANISATION DES SYSTEMES D'INFORMATION (1)
+
+DES ORGANISMES DE L'ETAT BURKINABE
+
+32
+
+Concept Définition 5]
+
+Projets Un projet est un ensemble de tâches confiées à une équipe, qui transforment
+tout où partie du système d'information en vue d’atteindre un ou plusieurs
+objectifs donnés, dans un cadre contractuel donné (calendrier, coût, exigences
+réglementaires, etc.). Le projet se distingue par sa portée et son contenu qui
+peut agréger des livrables de différentes natures : Techniques (Une application,
+Un Module ; Une Infrastructures) et Organisationnel (Une Procédure
+d'exploitation : la réalisation d'une session de formation : le Lot de gestion du
+Changement).
+
+Le concept de Projet permet d'identifier les impacts d'une transformation sur le
+Sl et donc sur les Principaux concepts des différentes vues.
+
+Uustration de | ‘impact de la transformation sur le SI Par les projets S1.
+
+mar?) Processus
+Transformation au
+# Sl
+ë A] Secteur
+Action Nauece || Inpat 7] fonctionnel
+| l'impact | |fonctonnel
+Prost ——— Vision macro
+Obettsde L' À m2] Applitation de l'impact
+periomance | ere | nl |
+re Socle
+: d'exécution
+responsaité | | corespondant eppitatf
+re à Infrastructure
+1 ta ifastnetre
+
+Structure Personne
+
+Fig 8 : Illustration de l'impact de la transformation sur le S1 par les projets SI.
+
+12.3. FACTEURS CLEFS DE SUCCES POUR LA MISE EN ŒUVRE DE L'URBANISATION
+
+° Leadership : L'urbanisation appartient à l'organisation dans son ensemble, pas à une entité
+spécifique. Même si globalement la fonction d'urbanisation est portée aujourd'hui
+
+REFERENTIEL D'URBANISA TION DES SYSTÈMES D'INFORMATION (S1)
+DES ORGANISMES DE 1 "ETAT BURKINABE
+
+Gouvernance : L'urbanisation doit s'appuyer sur une &Ouvernance solide, avoir des objectifs
+connus, mesurables et suivis. La démarche de consolidation du patrimoine SI doit-être soutenue
+au plus haut niveau et la Connaissance associée, cœur de la démarche, Goit être partagée
+
+largement, et l'usage d'outil commun encouragé ;
+
+Portée de l'Urbanisation des 51 : l'urbanisation est Pluridisciplinaire par nature (connaissance de la
+stratégie, du métier et de sa législation, des données, des applications, des infrastructures). Les
+urbanistes doivent avant tout assurer un rôle de Promoteur, de facilitateur, d’animateur, de
+médiateur. Ils doivent créer les conditions favorables aux travaux d'urbanisation qui sont le fait
+
+de l’ensemble des acteurs impliqués dans le SI (métier, architecte, production, etc...) ;
+
+Structuration de l'Urbanisation des 51 : le positionnement de cette fonction et sa diffusion feront
+probablement l'objet d'ajustement ou d’évolutions en fonction du positionnement des DSI au sein
+des ministères ou des administrations d'une Part, et en fonction de l'évolution de la maturité de
+la fonction d'urbanisation elle-même d'autre part. L'urbanisation nécessite des ressources : en
+particulier des RH dédiées, même s’il s’agit Principalement de réaffecter des ressources et de faire
+Participer l’ensemble des acteurs MOA et MOE, métiers et techniques. L'’urbanisation exige un
+
+engagement réciproque des acteurs impliqués, en particulier des acteurs métiers :
+
+Organisation de /a Démarche : l'urbanisation est une démarche, pas un projet. Elle doit s'inscrire
+durablement dans le temps. C’est Pourquoi elle doit démarrer sur un périmètre limité, puis
+s'étendre Progressivement en fonction de l’évolution de la maturité des acteurs sur le sujet. Son
+action doit être OPportuniste sur toutes les actions de transformation du SI. Tous les effets ne
+seront pas visibles immédiatement et sans effort et, de fait, chacun doit le comprendre, s’y
+Préparer et agir en conséquence. Ce n'est Pas contradictoire avec la délivrance de premiers
+résultats observables très tôt dans la démarche. Ce n'est Pas Une prestation de service mais une
+coproduction. L’urbanisation doit être couplée et coordonnée avec d’autres démarches (gestion
+de portefeuilles Projets, programmation et gestion budgétaire, gestion de programmes et de
+Projets, gestion des changements...). Il faut garder une logique Coopérative et équilibrée entre
+toutes ces démarches, notamment en matière de maturité. Elles s’enrichissent toutes mutuellement
+Pour une meilleure gouvernance globale du SI. 1 s'agit donc d'éviter une logique de domination
+d'une démarche au profit d’une autre :
+
+Industrialisation de l’Urbanisation : L'industrialisation de la démarche sur le long terme, par
+contre, est essentielle. Un cadre est nécessaire et utile, s'il est un fil rouge et un garde-fou, pas s’il
+est une idéologie rigide et figée. C'est ce Principe qui a régit l'élaboration de cette première version
+du Cadre Commun d'Urbanisation du S1 de l'Etat :
+
+REFERENTIEL D'URBANISA TION DES SYSTEMES D'INFORMATION (51)
+DES ORGANISMES DE L'ETAT BURKINABE
+
+34
+
+essentiel.
+
+12.4. ACTEURS ET ROLES DE L'URBANISATION
+
+L'objectif de ce chapitre est de définir les différents intervenants, encore appelés acteurs (personnes ou
+
+&roupes), dans la démarche d'urbanisation du $l de l'Etat.
+
+Il ne s'agit pas à ce stade d'imposer une Organisation particulière -type- pour piloter et réaliser
+cette démarche d'urbanisation : l’organisation des Processus et activités d'urbanisation est du
+ressort de chaque organisme de l'Etat. Il n'empêche qu’au stade de conception actuel, il reste
+
+pertinent de proposer des éléments de référence Pouvant impacter positivement l'Urbanisation
+
+Il ne s’agit pas NON plus de décider des rôles et responsabilités quant aux différentes activités
+constituant le processus d'urbanisation des SI de l'Etat ; ceux-ci seront apportées plus tard dans le
+cadre d’une matrice des affectations de responsabilités RACI qui sera développée plus bas.
+
+Par conséquent. chaque administration et ministère Peuvent s'inspirer de la présente définition des acteurs
+Pour décliner ou aligner, en fonction de leur contexte et environnement Propre, la démarche
+d'urbanisation.
+
+Les acteurs de l'urbanisation de l’état se répartissent en structures, instances, fonctions et rôles, et sont soit
+
+existantes, soit des Propositions du présent cadre.
+
+Comité de gouvernance str. ique des S1 de l'Etat - x CGST] T-S1 » : Ce comité est l'instance
+suprême de gouvernance de l'urbanisation du SI de l'Etat. Il prend les décisions stratégiques en la
+matière d'urbanisation en intégrant les orientations générales de la politique du &ouvernement,
+des mandats spécifiques aux ministères et politiques sectorielles, et en considérant les bilans
+d'étapes et autres recommandations formulées par le Comité interministériel d'orientation
+urbanistique du SI de l'Etat. 1] devra être composé des hautes instances officielles de l’état,
+notamment celles-ci : la Cabinet du Premier ministre ; le SGG-PM : le MDENP ; l'ANPTIC :
+
+L'ANSSI, la CLI ; le Ministère de la Fonction publique, du Travail et de la Protection sociale et le
+MINEFID.
+
+Comité interministériel d'orientation urbanistique du S1 de l'Etat — « CINTERMIN-URBASI »: Ce
+
+comité appuie le comité de 8Ouvernance stratégique des SI. Ce comité se concentre sur la maîtrise
+
+de la continuité entre la réflexion stratégique et les transformations qui mèneront à l'atteinte des
+cibles ainsi que sur les orientations et choix d'urbanisation des S de l'Etat et des prévisions des
+
+investissements qui en découlent, Il facilite la prise de décision des deux instances : « Comité de
+
+REFERENTIEL D'URBANISA TION DES SYSTEMES D'INFORMATION (51)
+DES ORGANISMES DE L'ETAT BURKINABE
+
+35
+
+8&ouvernance stratégique des S1 de l'Etat » et « Comité stratégique SI de l'Organisme » auxquels il
+apporte des recommandations et des orientations, communique ou rend compte des dossiers en
+matière d'urbanisation des SI.
+
+Il a notamment pour tâches de :
+
+o Recommander les orientations stratégiques relatives à l'urbanisation Sl:
+
+o Communiquer la vision, les cibles et les Principes de l'urbanisation SI ainsi que les
+exigences et les contraintes de l’environnement ;
+
+© Observer les initiatives d'urbanisation Sl et établir les Comptes rendus au comité de
+&ouvernance stratégique des SI de l'Etat :
+
+© Organiser et dynamiser la veille nécessaire aux S1 de l'Etat ;
+
+© Apporter les éclairages méthodologiques relativement à l’Urbanisation des S1 :
+
+© Promouvoir la valeur de l'urbanisation des SI à travers les organisations et communiquer
+
+ses réussites.
+
+* Comité stratégique S! de l'O) anisme « COSTRAT-SI » : il constitue l’instance de Pilotage
+stratégique de plus haut niveau au sein d'un organisme (Ministère, organisme de l'état, etc.). Il est
+chargé de la déclinaison spécifique de l'Urbanisation du 51 à l'échelle de l’Organisme. Il est
+constitué des membres suivants :
+
+© Un représentant du conseil d’administration de l'Organisme :
+© Le Dirigeant de l'Organisme ou son représentant ;
+
+© Le Directeur de la fonction informatique de l’organisme :
+
+© Le Directeur de la fonction financière de l’organisme ;
+
+©  L'Urbaniste SI,
+
+Cette équipe transversale veille à la qualité de l'urbanisation du Sl et à la conformité des solutions
+proposées et des transformations qu’elles induisent
+
+lrbaniste 51 de l'Organisme — « 1510 » (ou bien « Architecte SI ”, OU encore « Enterprise Architect
+») : l’urbaniste SI est l’un des rôles clés de la démarche d'urbanisation. Il doit veiller à la cohérence
+de la transformation du Sl dans son ensemble (sur le périmètre qui lui est défini : un ministère,
+une administration, une zone du POS — Plan d'occupation des Sols- du Sl de l'Etat), dans le respect
+des objectifs de l'Etat définis dans le présent cadre. Il doit être dans le circuit de validation de
+toutes actions d’évolutions structurantes du SI, et doit soumettre à la décision des recadrages
+éventuels, voire soumettre d’autres actions d'évolutions permettant de garantir à long terme une
+transformation plus efficiente du Sl, plus aligné sur la stratégie métier. Le positionnement dans
+l'organisation de l'urbaniste SI n'est pas unique et dépend fortement du niveau de maturité des
+métiers en matière SI, du niveau de maturité de la conduite des projets (rôle MOA et MOE), et
+de l'organisation de la fonction SI. L'urbaniste est avant tout Un pivot de coordination entre les
+métiers, les projets et les DSI, et un soutien à ces acteurs Pour toutes les décisions stratégiques de
+
+transformation, notamment les décisions d'influence externe. Cette fonction peut être créée au
+
+REFERENTIEL D'URBANISATION DES SYSTÈMES D'INFORMATION (sl)
+DES ORGANISMES DE L'ETAT BURKINABE
+
+sein des DSI, sans exclure la possibilité de rattacher cette fonction ; sur le plus long terme : aux
+premiers dirigeants opérationnels (Ministre ; DG ; SG, etc.) ou même au sein de Direction
+d’ « Organisation et Transformation Digitale des SI » en veillant aux distinctions nécessaires entre
+urbanisation et transformation digitale ; l'objectif ultime étant d'adresser de la manière la plus
+appropriée les objectifs spécifiques à l'urbanisation des fonctions Métier et la réalisation des
+interactions des différentes couches du SI,
+
+Architecte Technique du 51 de | ‘organisme — « ATO-SI »: l'architecte technique définit l'architecture
+technique ; soit l’ensemble des éléments de conception technique de tout ou partie du SI d’un
+organisme de l'état. Il garantit la cohérence et la pérennité de l'ensemble des moyens
+informatiques (vue infrastructure et applicative), en exploitant au mieux les possibilités
+technologiques ; les best-practices, la mise en œuvre des recommandations de l'Etat de l'art et le
+respect du présent cadre commun d'urbanisation du SI de l'Etat.
+
+L'Equipe Projet $1- « EP-S1 »: cette équipe est considérée comme un acteur unique (MOA+MOE).
+C'est une structure temporaire, non pérenne, rassemblant plusieurs compétences; réalisant.un
+ensemble d'activités et d'actions dans le but d'obtenir un résultat optimalfet conforme aux
+exigences métiers formulées par un commanditaire et dont les activités sont encadrées par les
+Processus appropriés.
+
+Responsable de Zone Fonctionnelle « RZF » : \e RZF est en charge de la stratégie d'évolütion du
+SI sur un sous ensemble du S1 de l'Etat, sur une zone du POS (Le Plan d’Occupation des-Sols du SI
+de l'Etat définit l’ensemble des zones fonctionnelles à considérer). Le RZF définit le schéma
+directeur ou feuille de route de sa zone, et décline localement la démarche d'urbanisation, selon
+les principes définis par le présent cadre, pour assurer la cohérence et la maîtrise des actions de
+transformation du SI de l’Etat sur cette zone. En dehors du responsable lui-même, il est également
+nécessaire d'identifier un urbaniste référent par zone du POS.
+
+Direction Métier « DM »: Assure la responsabilité fondamentale d'un métier de l'administration
+dans toutes ses dimensions : stratégiques, humaines, organisationnelles, financières, techniques,
+etc. Toutefois, certaines de ces composantes dans leur gestion et leur mise en place peuvent être
+déléguées et/ou mutualisées (notion de fonction support). Une direction métier pilote l’ensemble
+des projets de transformation de ce métier dans toute sa complexité. Elle est garant de l’enjeu
+stratégique de la transformation du métier concerné, pour l’administration de l'Etat et l’ensemble
+des tiers. Le terme direction métier, désigne de manière générique dans ce cadre, le responsable
+d'un métier d’une administration et les agents qui y travaillent ou des fonctions dites « Support »
+
+DSI ministériel, ou DS d'une autorité administrative ou d'un Organisme « DSI-O »: Le terme de
+
+DSI désigne tout autant le « Directeur des S » lui-même que l’ensemble des ressources humaines
+de la DSi.
+
+o Le Directeur 5] conduit la mise en œuvre : la réalisation, des orientations stratégiques en
+
+matière de systèmes d'information et de communication. Il est garant de l'alignement du
+SI sur la stratégie de l'administration concernée, formalisée dans le cadre stratégique
+ministériel. Il est responsable de la conception, de la mise en œuvre et du maintien en
+
+condition opérationnelle du SI et de sa qualité. Il anticipe les évolutions nécessaires en
+
+REFERENTIEL D'URBANISATION DES SYSTÈMES D'INFORMATION (51)
+DES ORGANISMES DE L'ETAT BURKINABE
+
+37
+
+fonction du cadre stratégique ministériel et interministériel. Il évalue et préconise les
+investissements en fonction des sauts technologiques souhaités. 1] s'assure de l'efficacité et
+de la maîtrise des risques liés au SI, 1] gère les ressources humaines, financières et techniques
+dont il a la responsabilité Pour assurer ses missions.
+
+© Les Ressources Humaines de la DS ; contribuent fortement a la conception des SI en
+
+Support du Directeur S1 : réalisent, testent et valident ; mettent en production et
+enfin exploitent et améliorent les différents services et infrastructures technologiques et
+applications SI composant le SI pris dans sa globalité.
+o Les sous-traitants et prestataires : contribuent au support de la DS aux différentes activités
+de Gestion du cycle de vie des SI.
+Expert 5j « Exp-S1 » : L'intervention d'experts sera nécessaire Pour certaines activités de la démarche
+d'urbanisation. Il s'agit de l’expertise sur les compétences suivantes : métier, sécurité SI, archive,
+
+ergonomie, accessibilité, juridique, etc.
+
+REFERENTIEL D'URBANISA TION DES SYSTÈMES D'INFORMATION [EP]
+DES ORGANISMES DE L’ETA T BURKINABE
+
+38
+
+13. ORGANISATION ET MISE EN ŒUVRE DETAILLEE DE L'URBANISATION DES SI DE L'ETAT
+
+13.1. MATRICE DES PROCESSUS ORGANISANT LA DEMARCHE D'URBANISATION DES SI
+
+La Matrice ci-dessous identifie dans le cadre d’une cartographie en processus, les différents processus
+
+nécessaires à la maitrise de la démarche détaillée de |’
+
+urbanisation des SI
+
+Nature du Processus Codification du Identification du processus
+processus
+e PI Etablissement de la Vision
+Pilotage de l'Urbanisation mp2 Gouvernance et Gestion de l'Urbanisation des SI
+e__P3 Définir la Portée de l'Urbanisation
+e__P4 Monitorer l'Urbanisation
+Co) Conception de l'Architecture et du POS
++ Opérationnalisation de °_O2 Concevoir les SDSI pour la transformation des SI
+l'Urbanisation °_O3: Renforcer les SI
+e__O4: Réaliser les projets SI
+e Si: S1: Supporter la réalisation de l'Urbanisation des SI
+Support de l'Urbanisation e S2: Diffuser la Connaissance du SI
+
+Fig 9: Matrice des Processus de mise en œuvre de l’Urbanisation des Sl de l'Etat.
+
+REFERENTIEL D'URBANISATION DES SYSTEMES D'INFORMATION (51)
+
+DES ORGANISMES DE L
+
+"ETAT BURKINABE
+
+39
+
+13.2.SYNOPTIQUE DU PROCESSUS GENERAL DE MISE EN ŒUVRE DE L'URBANISATION DES SI DE L'ETAT
+
+des SI. Fig-10 : Illustration de la mi
+
++ Etablir les objectifs de Gouvernance;
+2 Etablir les principes de la Vision qui
+
+Le synoptique ci-dessous Processus offre une vision simple et illustrative de la cascade tem
+de la d he de mi
+
+pm
+*Identifier les Structures de Gouvernance et de Gestion et proceder a leur constitution
+
+P2
+
+* Elaborer les Mecanismes de Communication ‘d'integration et de Suivi monitoring ; et d'Ajustement de la Demarche Globale d'Urbanisation
++ Elaborer les mecanismes "types" de gestion operationnelle et de maitrise des projets SI pour toutes less couches et Segements a Urbamsier
+
+NA + Definir ce qui est concerne par l'Urbanisation et ce qui NE l'est PAS.
+
+P3
+
++ Concrétiser la vision et les orientations stratégiques et contribuer à la priorisation des projets de transformation et à l'operationnalisation de l'Urbanisation;
++ Preparer l'acte d'engagement des capacités stratégiques et budgets pour la réalisation des priorités.
+
+* Comprendre et Analyser la chaine de valeur de l’Organisme considéré.
+Comprendre et Analyser les applications, composants de Si et infrastructures TI.
++Comprendre et Analyser les composants des Segments Cybersécurité et Interopérabilité si.
+
+*’Identifier les forces et points d'amélioration sur ces couches et segments.
+
+‘Réaliser le Plan d’Occupation des Sols incluant l’ensemble des Zones ; Secteurs et Quartiers.
+
+«Identifier et Evaluer les Projets de Transformation
+*Determiner les Vecteurs de Transformation du Si
+* Elaborer une ou plusieurs feuilles de routes activables et mesurables
+
+* Realiser les Transition et Quick Wins
++ Realiser les Feuilles de Routes Si
+
++ Realiser les projets et reussir les Feuilles de Route Si
+* Reussir et Apprendre des projets
+
+pa
+
++’ Ajuster les POS et le cadre globale de l'Urbanisation des SI
+
+* Considerer les processus de Gestion decides en amont lors de l'activite de Structuration de la gouvernance
+* Realiser les Feuilles de Route et monitorer la performance de l'evolution de l'Urbanisation des si
+
+et de la gestion de l'Urbanisation des SI
+
+«Achats et approvisionnement; Logi tique .…
++ Gestion des RHs..
+° Gestion
+
+* Planifier l'Acquisition des Savoirs pour Toutes les Couches et Savoirs
+* Realiser l'Acquisition du Savoir
+
+14. ORGANISATION DE LA DEMARCHE D’URBANISATION DES SI
+14.1. DESCRIPTION DES PROCESSUS DE PILOTAGE DE LA DEMARCHE D'URBANISATION
+
+14.1.1. P1 : L'ÉTABLISSEMENT DE LA VISION ET LES PRINCIPES D'ARCHITECTURE DU $]
+
+La vision est le regard stratégique de l'organisme vers l’organisation. Elle doit permettre de projeter la
+
+réussite future et la réalisation des objectifs de &ouvernance fixés par les administrateurs et les premiers
+dirigeants. Dans le contexte des organisations de l'Etat ; la vision est la traduction, voire la projection de
+haut niveau de l'engagement de l'Etat envers les citoyens et les parties prenantes.
+
+La vision est exprimée par des énoncés simples et faciles à comprendre, soit à travers les notes
+d'interprétation des politiques gouvernementales pour les secteurs et filières considérées ; les énoncés des
+
+Contrats programmes, où autres documents d'orientation de haut niveau.
+
+instances de gouvernance et/ou de haute Direction ; soit les notes d interprétation des politiques sectoriels,
+
+les contrats Programmes, les plans long-termistes d'action, ou d’autres directives stratégiques.
+
+Elle doit :
+
+de départ essentiel à toute transformation ;
+
+* __ Permettre à l’organisation de se projeter dans le futur, sur les moyen et long termes (3 ans -5 ans);
+
+*__ S’établir en cohérence avec les orientations gouvernementales :
+
+* Tenir compte des contraintes et des priorités de l’organisation :
+
+* Servir de base à l'établissement des orientations et des objectifs d'affaires :
+
+*  Guider les décisions et fédérer les actions de tous en vue d’atteindre les objectifs fixés ;
+
+* Permettre également de communiquer un message clair à la clientèle quant aux ambitions de
+l’organisation pour les années à venir :
+
+P1: Etablissement de® Enonce de la
+
+e la Vision pour les SI Vision SI
+: .
+
+* Identifier les Objectifs et Axes de Gouvernance des S] qui + Enoncé de la Vision stratégique de
+
+permettent la Cohérence de l'Urbanisation des SI avec les l'organisme ;
+
+Engagements de l'Etat; la politique. INotes de Synthèse relatives aux
+* Etablir les priorités de Gouvernance: les Objectifs des contrats programmes et/ou aux
+
+Politiques Sectorielles les Ressources et Capacités documents d’orientations stratégiques,
+
+Budgétaires Globales; et les Principaux Enjeux et Risques [Note d'orientation générale relatives
+* Etablir les principes de la Vision qui guideront les Décisions aux Ressources de l'Organisme.
+
+de Transformation des SI au profit des parties prenantes + Principes de Vision SI
+
+ENote d'Objectifs priorisés
+
+Fig 11: Illustration du processus d'Établissement de la Vision pour le Sl.
+
+Le plan d'urbanisation joue un rôle majeur dans la concrétisation de cette vision. Elle accompagne
+l’organisation dans l'établissement de sa vision, de sa stratégie et de sa mise en œuvre. De plus, elle
+
+assure la maîtrise de ses transformations Pour atteindre les objectifs fixés.
+
+représentent en ce sens un ensemble de lignes directrices qui servent de base à la prise de décision à travers
+l’organisation et conditionnent le choix des transformations à mener
+
+14.1.2.P2 : STRUCTURATION DE LA GOUVERNANCE ET LA GESTION DE L'URBANISATION DU SI
+
+La conception et mise en Œuvre d'un plan d'urbanisation des ST représentent des actes de portée
+stratégique et en tant que tels ; méritent d'être adressées de manière appropriée concernant leur
+
+REFERENTIEL D'URBANISA TION DES SYSTEMES D'INFORMATION (51)
+DES ORGANISMES DE L'ETAT BURKINABE
+
+Gouvernance et
+Structurer la Gouvernance@
+
+Gestion S|
+et la Gestion de Concues ;
+e l'Urbanisation Organisées et
+€ e gs & Outillées.
+. e
+*Identifier les Structures de Gouvernance et de Gestion et *TDB de la Gouvernance et de Gestion
+procéder a leur constitution de l'Urbanisation des SI
+* Elaborer les Mécanismes de Communication d'intégration *POS et Plan d'Urbanisation Ajusté ;
+et de Suivi monitoring ; et d'Ajustement de la Démarche + Note d'Orientation Générale des Si de
+Globale d'Urbanisation l'Etat
+
+* Elaborer les mécanismes "types" de gestion opérationnelle
+et de maitrise des projets SI pour toutes les couches et
+segments a Urbaniser
+
+Fig 12: Illustration du processus de Structuration de la Gouvernance et de la gestion de l'Urbanisation
+du $l
+
+Pour cela ; il est IMPERATIF de designer les instances de 8ouvernance et de gestion adéquates et de
+produire les définitions les Plus claires des rôles et des responsabilités pour :
+
+* Le pilotage et monitoring de haut niveau des trajectoires d'évolution ;
+* La conception,
+
+* _ L'exécution et la mise en œuvre,
+
+* Le contrôle et la validation des résultats d'étapes ou les bilans partiels ;
+
+* _ L’ajustement nécessaire des objectifs et trajectoires.
+
+14,1.3.P3 : DEFINITION DE LA PORTEE DE L'URBANISATION CIBLE
+La définition de la portée de l'urbanisation permet de déterminer clairement ce qu'elle comprend, mais
+aussi ce qu’elle ne Comprend pas et d'éviter TOUTES les ambiguïtés éventuelles.
+Le choix de la portée dépend de plusieurs facteurs dont :
+
+* La nature de l’organisation :
+
+* La maturité et les attentes de l’organisation ;
+
+* Les projets de transformation en cours ainsi que ceux à venir et leur ampleur ;
+* Les capacités disponibles :
+
+* Le positionnement de la fonction d'urbanisation Sl au sein de l’organisation ;
+* LIETG
+
+REFERENTIEL D'URBANISA TION DES SYSTEMES D'INFORMATION (5)
+DES ORGANISMES DE L'ETAT BURKINABE
+
+43
+
+)
+ss &
+[2 © é e
+Structurer la Portée de®
+e l'Urbanisationsl
+
+Portée et de
+périmètre de
+l'Urbanisation
+
+Le
+& é définis
+.e
++ Définir ce qui est concerne par l'Urbanisation et ce qui NE * Enoncé de la Définition de Portée et de
+l'est PAS. périmètre de l'Urbanisation
++ Concrétiser la vision et les orientations stratégiques et + Matrice des projets et programmes
+contribuer à la priorisation des projets de transformation et priorisée
+à la constitution d’une feuille de route ;
+
+‘Matrice du Budget prévisionnel et Acte
++ Préparer l'acte d'engagement des capacités stratégiques et d'engagement pluriannuel
+budgets pour la réalisation des priorités
+
+ig 13:_Illustration du processus e Structuration de la portée d l'urbanisation du Sl.
+
+La définition de la portée demande de ne pas perdre de vue la finalité de l'urbanisation SI:
+
+* _ Concrétiser la vision et les orientations stratégiques ;
+
+* Soutenir la prise de décision dan: l’atteinte des objectifs métier fixés :
+
+* Contribuer à la priorisation des projets de transformation et à la constitution d’une feuille de route :
+* Et au final ; de permettre aux gouvernants et aux premiers dirigeants d'engager les capacités
+
+stratégiques (les budgets) pour la réalisation des priorités.
+
+14.1.4.P4 : MONITORER L'URBANISATION ET OPERER LA TRANSFORMATION ORGANISATIONNELLE
+L’urbanisation des SI est certes un exercice de conception et d'architecture d'entreprise et un outil d'aide
+à la décision dont les avantages sont significatifs, mais aussi une démarche de transformation effective de
+
+l'organisme la mettant en œuvre.
+
+Afin de réaliser les avantages et de mesurer les effets de l'urbanisation des SI, une attention particulière
+doit être accordée à l'arrimage des objectifs, des indicateurs et des cibles établies lors de l’élaboration de
+l'urbanisation des SI. Tout comme dans le cas d’un plan stratégique, leur bonne adéquation facilitera la
+reddition de comptes de l’organisation. En effet, l'instauration de bons indicateurs permettra de mesurer
+la progression de projets indiqués sur la feuille de route ainsi que les résultats accomplis quant à la portée
+et à l'atteinte des cibles établies de la Vision. C'est à travers les indicateurs et les résultats d'activités
+fonctionnelles des organisations que l’on peut mesurer la valeur, la pertinence et la contribution de
+
+l'urbanisation SI dans une démarche de transformation.
+
+Sur ce volet ; et par souci de cohérence des référentiels d'organisation des services SI ; nous référons au
+référentiel de Management de la Qualité des SI de l'Etat qui produit la définition suivante :
+
+REFERENTIEL D'URBANISATION DES 5YS TEMES D'INFORMATION (51)
+DES ORGANISMES DE L'ETAT BURKINABE
+
+44
+
+« L'évaluation est une appréciation rigoureuse et indépendante des activités réalisées ou en cours visant à
+déterminer leur niveau de réalisation des objectifs fixés et leur niveau de contribution à la prise de
+décision. »
+
+L'évaluation permet de :
+- apprécier la conformité des Processus et du service aux dispositions préétablies :
+- mesurer le niveau de qualité et de sécurité :
+
+- mesurer la satisfaction des utilisateurs.
+
+e .
+° &
+AT | é&
+e e
+Monitorer L'urbanisation et @
+
+Opérer la Transformation
+e Organisationnelle
+
+Dispositif de
+Monitoring de
+l'Urbanisation
+
+structuré et mis
+
+& en oeuvre
+@.0e°
+.e
+
+* Considérer les processus de Gestion décidés en amont lors
+de l'activité de Structuration de la Bouvernance et de la
+
+jôn de l'Urbasle den es *TDB de la Gouvernance et de Gestion
+gestion de l'Urbanisation des
+
+de l'Urbanisation des 51
+
+* Réaliser les Feuilles de Route et monitorer la performance + POS et Plan d'Urbanisation Ajusté ;
+de l'évolution de l'Urbanisation des Si Note d'Orientation Générale des Si de
++ Ajuster les POS et le cadre globale de l'Urbanisation des si l'Etat
+
+Fig 14 : Illustration du processus de Monitoring de l’Urbanisation et de l'induction de la
+Transformation organisationnelle.
+
+En particulier ; et s'agissant de l'évaluation de la performance de l'Urbanisation des SI de l'état ; nous
+suggérons la mise en œuvre d’’un TDB spécifique contenant a minima des KPI abordant :
+
++ La politique et la stratégie ;
+
++ La qualité des services :
+
++ La mise en œuvre des activités :
+e Les risques et la sécurité :
+
+° L'amélioration.
+
+REFERENTIEL D'URBANISATION DES SYSTEMES D'INFORMATION (5)
+DES ORGANISMES DE L'ETAT BURKINABE
+
+45
+
+14.2. DESCRIPTION DES PROCESSUS OPERATIONNELS ET DE REALISATION DE LA DEMARCHE
+D’URBANISATION
+
+14.21.01 : ANALYSE D'ARCHITECTURE ET ETABLISSEMENT DU POS
+
+14.2.1.1. APPROCHE DE REALISATION
+
+N.B : La présente section complète la section « Architecture générale du SI et architectures de haut niveau
+pour les différentes couches du SI »
+
+En considerant la vision pour les SI et les principes de vision (Voir le Processus de planification P1 : plus-
+haut) , cette analyse est d’abord réalisée par les domaines d'activités des organismes, et ensuite par les TI
+
+qui agissent en soutien aux affaires.
+
+Dans un contexte dynamique ; cet exercice ne vise Pas uniquement à combler les besoins latents ; il prend
+en considération les ambitions de l’organisation qui se traduisent par la vision établie. Cet exercice tient
+également compte des exigences, des contraintes, des risques, des opportunités et de la capacité de
+l’organisation de mener à bien les transformations souhaitées. Le contexte &ouvernemental dans lequel
+s'inscrit l’analyse est également important, puisque tous les organismes sont interpellés pour concrétiser
+
+la vision gouvernementale.
+
+* «Où sommes-nous ? : L ‘analyse de la situation actuelle permet de définir le point de départ de
+toute transformation
+
+*  « Où souhaitons-nous être en 20xx 2 » : L'architecture cible témoigne des ambitions de
+l'organisation en vue d'atteindre ses objectifs d'affaires.
+
+* « Quelle est la trajectoire à adopter ?» : La détermination des écarts permet de répertorier les
+
+Projets de transformation à mener Pour atteindre la cible de manière organisée et contrôlée
+
+REFERENTIEL D'URBANISATION DES SYSTi EMES D'INFORMATION (51)
+DES ORGANISMES DE L'ETAT BURKINABE
+
+46
+
+Plan d'occupation
+des sols POS
+exhaustif adressant
+les 5 Couches et les
+2 Segments et ses
+Intrants maitrisés
+
+Analyse d'Architecture
+@  ‘tétablissement du POS
+
+* Chaine de Valeur de l'Organisme modelisee
+
+* Comprendre et Analyser la chaine de valeur de + Matrice des Interactions fonctionnelles de l'Organisme
+l’Organisme considéré, + Rapport d'évaluation de la couverture fonctionnelle par
+
++ Comprendre et Analyser les applications, Zone fonctionnelle; par Secteur et Quartier urbain
+composants de SI et infrastructures TI. couvert; Enonce des Exigences Ajustées ( Exigences
+
+* Comprendre et Analyser les composants des Fonctionnelles ; Techniques .. ) et Listing des Editions
+Segments Cybersécurité et Interopérabilité 5], etReportings et des Interfaces d'Echanges de Flux ;
+
+* Réaliser le Plan d'Occupation des Sols incluant Rapport d'Evaluation Technique
+l'ensemble des Zones ; Secteurs et Quartiers. Q poldaue ïe ou ro chitectures de
+
+AGE à Topologie Techniques et de Mise en œuvre des
+pe Points d'amélioration sur ces contrôles Techniques de Cybersécurité; Notes
+
+Spécifiques de Configurations et de Gestion des
+privilèges et des Accès;
+
++ Plan d'occupation des Sols POS détaillée pour
+l'ensemble des Zones; Secteur et Quartier sur les 5
+Couches et les 2 Segments.
+
+Fig 15 : Illustration d ssus d'Analyse des relation d’architectur, et d'Établissement du POS-SI.
+
+ENONCE DE LA VISION
+
+La vision est le regard stratégique de l'organisme vers l’organisation. Elle doit permettre de projeter la
+réussite future et la réalisation des objectifs de gouvernance fixés par les administrateurs et les premiers
+dirigeants. Dans le contexte des organisations de l’Etat ; la vision est la traduction, voire la projection de
+haut niveau de l'engagement de l'Etat envers les citoyens et les parties prenantes.
+
+La vision est exprimée par des énoncés simples et faciles à comprendre, soit à travers les notes
+d'interprétation des politiques gouvernementales pour les secteurs et filières considérées : les énoncés des
+contrats programmes, ou autres documents d'orientation de haut niveau.
+
+LES METIERS ET LES ACTIVITES STRATEGIQUES DE L'ORGANISME |
+
+Le volet « Activités de l'Organisme » est la pierre angulaire de toute transformation. Il décrit le contexte
+de prestation de l'organisme de l'Etat, les domaines ou secteurs d'activité dits « Stratégiques », la clientèle
+et les services qui lui sont offerts, les processus mis en œuvre pour rendre ces services, ÿ compris les
+Processus de soutien, les partenaires qui y participent, les Processus de gouvernance, etc. On peut
+
+également trouver dans ce volet les modèles d'affaires, les flux de Valeur, les services et les projets.
+
+Cet état de situation de départ, accompagné de bilans et de diagnostics (constats) parallèlement à la
+
+vision, contribue à définir la trajectoire à emprunter
+
+REFERENTIEL D'URBANISATION DES SYSTEMES D'INFORMATION (51)
+DES ORGANISMES DE L'ETAT BURKINABE
+
+47
+
+L'ASPECT FONCTIONNEL ET LA COUCHE INFORMATIONS
+
+Le volet Information est au cœur de fonctionnement de l'organisme. Ce volet représente, en complément
+du volet activités, une composante de l'architecture à la base des transformations à mener. En effet,
+l'information, vue d’abord par les domaines d'activités, représente la matière première employée par
+l’organisation pour rendre les services et produire les résultats attendus par les clientèles (Ex : Une
+attestation X ; Une déclaration de revenus, Une rente de retraite, Un avis médical, Un permis de
+
+construire ; Un permis d’exploitation : Un enregistrement d’un brevet ; ..).
+
+L'information, lorsque connue, documentée et adéquatement représentée, permet d'augmenter la
+collaboration, le partage et la réutilisation tout en assurant l'interopérabilité et la pérennité. De ce fait, le
+
+volet Information d’une organisation est le volet le plus stable de l'architecture d'entreprise.
+
+À noter que l’ensemble de l'information, vis-à-vis des Processus, est un élément essentiel de toute
+architecture orientée services ; SOA.
+
+LA COUCHE APPLICATIONS
+
+La couche application de l'urbanisation SI identifie et précise les solutions applicatives employées par
+l'organisation pour soutenir à la fois ses processus d'activités et particulièrement les relations avec sa
+clientèle. Il porte notamment sur la connaissance, la valeur, les exigences, les rôles, les utilisateurs et les
+interactions propres à chaque système.
+
+Du point de vue fonctionnel, la couche applications participe à l'automatisation des processus et appuie
+la couche activités en définissant des cas d'utilisation et des spécifications fonctionnelles pour chacun des
+
+processus d’affaires.
+
+Pour assurer une conception et une construction flexibles et adéquates des systèmes d’information, le
+volet Application traite de l’ensemble des pratiques, des outils, des standards et des tendances du marché
+en la matière.
+
+La couche Application emploie souvent un langage Propre au domaine du développement des systèmes
+d'information. Il est recommandé de privilégier des diagrammes simples et facilement compréhensibles
+pour les non-initiés. Un tel diagramme doit viser la mise en valeur des interactions entre les systèmes.
+
+Pour y arriver, le portrait des TI permet d'établir l'inventaire et l’état des actifs afin de dresser une vue
+
+d'ensemble des systèmes de mission et de soutien de l’organisation
+
+Dans une perspective de modernisation des 51 de l'Etat, de réalisation des objectifs particuliers de
+mutualisation des SI, de réutilisation des ressources, de réduction des couts et dépenses relatives aux 51 de
+
+REFERENTIEL D'URBANISATION DES SYSTÈMES D'INFORMATION (S)
+DES ORGANISMES DE L'ETAT BURKINABE
+
+48
+
+l'Etat, dépenses prises dans leur globalité, et plus généralement de réalisation des objectifs d'urbanisation
+des S, l'architecture orientée services SOA est largement recommandée et constituera un objectif, principal
+d'urbanisation sur cette couche.
+
+Pour permettre un diagnostic adéquat et la formulation d'une cible cohérente ; il est utile de :
+
+* __ Procéder au découpage des services applicatifs ;
+
+* _ Respecter lors de ce découpage les finalités des composants d'architecture des applications :
+(Utilité fonctionnelle des modules ; des Sous-modules ; des composants techniques des
+applications)
+
+* Analyser les modalités d'interopérabilité des S1 :
+
+* Analyser les potentiels de réutilisation des services Si,
+
+LA COUCHE INFRASTRUCTURES
+
+La couche Infrastructures identifie et classifie les infrastructures et ressources réseautiques du Sl de
+l'organisation. Elle détaille les Composantes technologiques en soutien aux volets Information et
+Application et représente l'infrastructure technologique par laquelle sont fournis les services
+d'infrastructure et sont déployés les systèmes informatiques.
+Cette couche définit également les objectifs spécifiques, les principes et les orientations de type
+technologique qui appuient la démarche de transformation.
+
+Cette dernière inclut, à l'exemple des autres couches, une analyse de la situation actuelle qui conduit à
+l'identification de projets de transformation, lesquels devront permettre d'atteindre la situation cible
+
+conformément aux exigences d’affaires.
+
+Au même titre que sur la couche « Applications » ; et dans une Perspective de modernisation des 51 de
+l'Etat , de réalisation des objectifs particuliers de mutualisation des SI, de réutilisation des ressources, de
+réduction des couts et dépenses relatives aux S] de l'Etat, dépenses Prises dans leur globalité , et Plus
+généralement de réalisation des objectifs d'urbanisation des SL | ‘approche de découpage par
+Infrastructures Orientée Services - SOI est largement recommandée et constituera un objectif Principal
+d'urbanisation sur cette couche. C. ette recommandation est d'autant plus pertinente qu'elles permettent
+de capitaliser les efforts de l'Etat « Le RESINA et G-Cloud, les Partenariats stratégiques aux éditeurs
+mondiaux » ; les technologies Cloud prenant de Plus en plus place au niveau planétaire et mettant en
+œuvre, via abstraction importante des capacités de scalabilité variable et quasi-infinie et des mécanismes
+de garantie de service, de disponibilité et de résilience des services d'infrastructures.
+
+REFERENTIEL D'URBANISATION DES SYSTEMES D'INFORMATION (5)
+DES ORGANISMES DE L'ETAT BURKINABE
+
+49
+
+LE SEGMENT CYBERSECURITE
+
+Le segment Sécurité est représenté par l'architecture de sécurité de l'information ASl , laquelle s'intègre
+transversalement aux quatre couches de l’architecture d'entreprise. L'ASI permet principalement de
+circonscrire les préoccupations des organismes publics en matière de disponibilité, d'intégrité et de
+confidentialité de l’information et d'introduire les abstractions nécessaires. Elle permet également aux
+Dirigeant de prendre des décisions éclairées quant aux mesures de sécurité qu'il est nécessaire d'appliquer
+pour atténuer les risques, et ce, dès l'émergence de nouveaux projets, lors de l'évolution des orientations
+
+stratégiques ou dans le cas d’un changement contextuel majeur.
+
+À cet égard, Le cadre de de référence RGS « Référentiel général de Sécurité des SI de l'Etat » servira de
+modèle et de canevas. Ce cadre est mis à la disposition des organismes publics pour les aider à concevoir
+
+et à réaliser leur propre architecture de sécurité de l'information.
+
+De toutes les activités relatives à l'architecture de sécurité de l'information, ce sont principalement celles
+qui sont liées à la gestion des risques qui interpelleront davantage l’urbaniste SI. Cela s'explique
+
+notamment par le fait que les décisions des instances dirigeantes sont souvent tributaires de leur appétence
+aux risques.
+
+LE SEGMENT INTEROPERABILITE
+
+Le segment Interopérabilité est transversal aux différentes couches d'urbanisation auxquels il s'intègre. À
+cet égard, le RGI -Référentiel General d'Interopérabilité- des SI de l'Etat a été élaboré afin de servir de
+référence pour l'atteinte des objectifs de la planification stratégique gouvernementale en terme
+d’interopérabilité.
+
+Ce cadre référentiel contribue à l'amélioration des services offerts par l'ensemble des organismes publics
+à leurs clients, et cela en établissant une vision commune de ! ‘interopérabilité au sein de | ‘administration
+publique et en favorisant la simplification et l'intégration des services offerts.
+
+REFERENTIEL D'URBANISATION DES SYSTEMES D'INFORMATION [0]
+DES ORGANISMES DE L'ETAT BURKINABE
+
+50
+
+14.2.1.2. SYNTHESE DES ACTIVITES ET LIVRABLES PO
+
+*  Latable ci
+
+SEGMENTS DU POS POUR L’URBANISATION DU sl
+
+du SI. (Voir Fig 4 plus haut).
+
+UR LES DIFFERENTES COUCHES ET
+
+-dessous synthétise les activités et les livrables des différentes couches et segments d'urbanisation
+
+Couche ou Activités Livrables
+segment
+Vision Un ou plusieurs documents parmi les
+*__ Formulation des Exigences stratégiques des SI : suivants ou équivalents.
+*__ Formulation des notes de synthèse relatives aux contrats
+Programmes de l'état ; des politiques sectorielles ° Enoncé de la Vision stratégique de
+spécifique ; et plus généralement du contexte de l'organisme ;
+l'Organisme ; + Notes de Synthèse relatives aux
+* Décision d'engagement des ressources financières et de contrats programmes et/ou aux
+l'essentiel de la stratégie d'allocation et de documents d’orientations
+l’ordonnancement des ressources et budgets : stratégiques.
+* Gouvernance et pilotage stratégique du Si : + Note d'orientation générale
+* Monitoring et suivi des performances des politiques et relatives aux Ressources de
+des ressources de l'organisme ; et en particulier la l'Organisme.
+réalisation des objectifs d’alignement des 51 et les
+objectifs stratégiques du Si :
+Couches Cartographie des Services rendus aux
+Métiers, * Organisation des prestations de services aux citoyens, bénéficiaires :
+Domaines aux tiers bénéficiaires et en veillant aux organisations Cartographie des processus et
+d'activité et appropriées des relations Client-fournisseurs en interne ; procédures d'organisation :
+Fonctions * Définition du plan d'occupation des sols ; en apportant Plan d'occupation des sols ;
+les niveaux d’agrégation approprie des prestations : Recensement des principaux
+* _ Spécification des organigrammes ; des structures et : indicateurs de performance clefs ;
+* Définition des contributions (rôles et fonctions Cartographie des référentiels qui
+spécifiques) eu égard aux prestations de services et au encadrent l'organisme.
+plan d'occupation des sols ;
+* Recensement des principales éditions et besoins de
+reportings fonctionnels et autres indicateurs de
+performance.
+Couche
+Informations * _ Spécification des données : Standards de données :
+* Dictionnaire des données : Formalisation des Métadonnées des SI
+* Dictionnaire des métadonnées : de l’Etat :
+* Description des bases de données et de leurs relations. Modèles conceptuels des données ;
+Couche
+Applications * Description des applications : Inventaire et registre des actifs
+*__ Définition du fonctionnement des applications ; informationnels ;
+* Intégration applicative et approche orientée services — Représentation des applications ;
+SOA ; Architecture générale des applications
+(Modules fonctionnels :; Modules
+d'administration et de paramétrage ;
+Module de production des Editions et
+de reportings fonctionnels ; etc.)
+Représentation des flux d'échanges de
+données.
+
+Couche ou
+
+Activités
+
+Livrables
+
+Description des infrastructures et systèmes réseautiques ; | «
+Définition du fonctionnement des infrastructures et
+systèmes réseautiques ; .
+Description des infrastructures orientées service ;
+
+Inventaire et registre des infrastructures
+et systèmes réseautiques ;
+Représentation des infrastructures et
+systèmes réseautiques :
+
+Architecture générale des
+infrastructures (Aspect Administration
+des Ressources ; Virtualisation des
+serveurs ; Mutualisation des
+ressources ; Conteneurisation,
+Stockage physique et logique ;
+Infrastructure de Redondance et de
+Résilience) ; etc.
+
+Représentation des composants et des
+flux d'échanges de données.
+
+Conception d’une architecture appropriée aux besoins
+de sécurité en Support aux « couches information », |.
+« Couche application » et « couche infrastructures SI ».
+
+Documents de politiques de
+cybersécurité ;
+
+Notes de conception de la
+cybersécurité :
+
+Notes techniques spécifiques à la
+réalisation de la cybersécurité.
+
+_segment
+Couche
+Infrastructures
+Segment
+Sécurité
+Segment
+
+Interopérabilité
+
+° Conception d’une architecture appropriée aux
+besoins d’interopérabilité en support aux « couches | .
+information » et à la « Couche application ».
+
++ Dictionnaire des métadonnées ;
+
+Intégration applicative et approche orientée services
+— SOA ;
+
+e Description des infrastructures orientées service. -
+
+sOI
+
+Formalisation des Métadonnées des SI
+de l'Etat ;
+
+Notes techniques spécifiques à la
+réalisation de la cybersécurité des
+Echanges Interopérables.
+
+REFERENTIEL D'URBANISATION DES $ YSTEMES D'INFORMATION (S1) 52
+
+DES ORGANISMES DE L'ETAT BURKINABE
+
+142.2. O2 : Les SDSI Er LA CONCEPTION DE LA TRANSFORMATION DES SI
+
+14.2.2.1. DU ROLE DES SDS]
+Le SDSI est probablement le document le plus usuel de la Planification structurée des sl. Bien que conceptuel,
+et dans le cadre de la démarche d'urbanisation des Sl, l'élaboration du SDS1 est certainement la première pierre
+de construction de l'édifice Sl-urbanisé.
+Le SDSI instancie un protocole de communication fiable et faisant foi pour l’ensemble des parties prenantes de
+l'urbanisation des Si.
+Les phases types de la réalisation du SDSI sont :
++ L'évaluation du Sl actuel, soit l'évaluation de l’ensemble des ressources le composant ;
++ La conception d’une cible réaliste de l'évolution du Sl et cela :
+© En abordant les couches « Applications » et « Infrastructures » ;
+© En répondant aux besoins spécifiques sur les segments « Cybersécurité » et « interopérabilité » :
+© Eten couvrant l'axe transformation organisationnelle de la fonction SI.
+
+° La planification de mise en œuvre opérationnelle du schéma cible retenu,
+
+Pour converger vers la démarche d'urbanisation des SI ; la conception de la transformation des SI utilise les
+activités suivantes :
+
++ Evaluation des programmes de transformation des Sl :
+
++ Détermination des vecteurs de transformation stratégiques du SI :
+
+° Elaboration d'une ou plusieurs feuilles de route sl
+
+° Adaptation des structures de &ouvernance et de gestion des Si.
+
+Concevoir Les SDSI et @ Le SDSI et les
+Planifier la Feuilles de
+© Transformation du SI route
+
++ Evaluation des Programmes de transformation des S] * Note d'évaluation des Programmes de
+* Détermination des vecteurs de transformation stratégiques du transformation des S|
+
+SI * Matrice des Axes-Vecteurs de
+* Elaboration d’une ou plusieurs feuilles de route SI Transofrmation. { Fonctionnel; Décisionnel
++ Adaptation des structures de gouvernance et de gestion des Si et informationnel; Technique;
+
+Cybersécurité; Environnements de Travail;
+Organisationnel; Structurel; RH; etc.)
+
+*Planification de la Réalisation du SDSI en
+Feuilles de Routes "annuelles".
+
+Fig 16: Illustration du processus de Conception du SD$I et de planification de la Transformation du SI.
+
+REFERENTIEL D'URBANISATION DES SYSTEMES D'INFORMATION (51) 53
+DES ORGANISMES DE L'ETAT BURKINABE
+
+14.2.2.2. EVALUATION DES PROGRAMMES ET DES PROJETS DE TRANSFORMATION DU $1
+
+De l'exercice précédent d'analyse des couches d'urbanisation, il découle une liste de programmes et de de projets
+de transformation. Les Projets de transformation identifiés requièrent une analyse d'opportunité qui permettra
+
+d'en valider la pertinence, d'en aborder au plus tôt l'étude de faisabilité et d'en valider les Prérequis et conditions
+de viabilité.
+
+En particulier ; il est pertinent de répondre aux questions suivantes :
+
+Alignement stratégique : Les objectifs poursuivis par le Programme de transformation sont-ils en phase avec
+
+la vision et les orientations stratégiques de l’organisation ?
+
+* Justification légale ou économique : Les bénéfices sont-ils suffisants pour assurer le rendement des
+investissements sous le prisme de la conformité et la justification économique ?
+
+* Suivi des résultats attendus : Les avantages du projet de transformation sont-ils clairement identifiés et leur
+
+concrétisation sera-t-elle suivie à l'aide d'indicateurs adéquats ?
+
+Enfin, une étude du cout de | ‘opportunité permettra d' opérer les analyses de sensibilité appropriées et de valider
+définitivement les opportunités de projets de transformation.
+
+14.2.2.3. DETERMINER LES VECTEURS STRATEGIQUES DE TRANSFORMATION
+La détermination des vecteurs de transformation dans la mise en œuvre de l'urbanisation cible vise à accroître
+les chances de succès des projets de transformation. Après avoir évalué les projets de transformation à mener en
+tenant compte des capacités organisationnelles disponibles, il importe d'identifier des vecteurs qui conduiront à
+regrouper et à organiser la séquence des projets de transformation : les « quick-wins », les projets structurants :
+les opportunités de transformation organisationnelle.
+
+Vision d'affaires Vecteurs stratégiques
+ein eme Less "2
+Des servces smpiñés et miagres
+“ns naraee Lure. 2
+Une informabor au cœur de lontroprese
+Du an Luna 2
+Une colsboration stratégique avec les partenaires
+ter Lens
+Une organisation effciente et ouverte
+
+Un acbi, une force et une contribution ,
+mot ans ses 2
+
+Fig 17 : Croisement des Objectifs Stratégiques de l'Organisme et des Vecteurs Stratégiques de Transformation
+des SI.
+
+REFERENTIEL D'URBANISATION DES SYSTEMES D'INFORMATION (51)
+DES ORGANISMES DE L'ETAT BURKINABE
+
+54
+
+Les réponses aux questions suivantes pourront aider à les reconnaître :
+
+° Quelles sont les forces et les points d'amélioration de l'Organisation et de la fonction SI,
+particulièrement ?
+° Quelles sont les capacités clés « distinctives » de l’organisation ?
+
+° Comment améliorer l'expérience client et l’adhérence à ses besoins ?
+
+° Comment faire face à la redondance des services « via l’optimisation des SOA et IOA » ?
++ Comment éviter ; réduire et/ou contingenter l’obsolescence des technologies en production ?
+
++ Comment composer, fédérer et amener l'information au cœur de l'organisme ?
+
+14.2.2.4, ELABORER UNE OU PLUSIEURS FEUILLES DE ROUTE DES SI
+
+des segments complémentaires de cybersécurité et d’interopérabilité, d'évaluation des portefeuilles et de projets,
+et de définition des vecteurs de transformation du SI.
+
+L'élaboration de feuilles de route SI permet de décliner de manière la plus concrète et en un seul coup d'œil, les
+transformations à mener de manière organisée sur les court-moyen termes et permettra l'intégration de
+
+l'urbanisation via la mise en œuvre agile des différentes itérations de projets.
+
+Pour répondre à cette finalité, une bonne feuille de route comporte les caractéristiques suivantes :
+
+*__ Alignée et correspond aux attentes des parties prenantes.
+
+* _ Compréhensible et facile à comprendre par les non-initiés.
+
+*  Collaborative et implique les parties prenantes dans la création.
+
+*__ Activable à l'échelle des atomes -Projets la composant.
+
+* _ Maïtrisable : permet d'en planifier la réalisation, d'exécuter les activités et d'en mesurer la performance sur
+
+une base de planification budgétaire annuelle.
+
+L'image ci-dessous illustre la structuration de la réalisation de l'urbanisation et la mise en œuvre du SDS] en
+
+Plusieurs feuilles de route avec diverses portées « temporelles » couvrant un ou Plusieurs axes de transformation
+des SI
+
+REFERENTIEL D'URBANISA TION DES SYSTEMES D'INFORMATION (51)
+DES ORGANISMES DE L'ETA T BURKINABE
+
+55
+
+Ï :_ réalisation de l’urbanisation et la mi du SDSI en plusieurs feuilles de roi
+
+L'organisation de la mise en œuvre de l'urbanisation des SI dans le cadre de « feuilles de route itératives » apparait
+comme la meilleure garantie possible pour réussir les transformations Par vecteur de transformation et les
+
+livrables qui s’y rapportent, leur séquence ainsi que les grands jalons qui, ultimement, mèneront à concrétiser la
+vision cible.
+
+La feuille de route 51 évolue Progressivement au fil du temps et est idéalement ajustée annuellement en donnant
+le parallèle aux exercices de Planification stratégique annuels PSA.
+
+Les éclairages que procure la feuille de route permettent ainsi aux dirigeants de faire des choix et d'établir les
+Priorités compte tenu des capacités de l'organisation à soutenir l'évolution de l'urbanisation S1.
+
+14.2.2.5. STRUCTURER LA GOUVERNANCE ET LA GESTION DU SDSI AU NIVEAU DE
+L'ORGANISME À URBANISER
+
+La mise en œuvre de l'urbanisation des SI apportant une réelle valeur ajoutée en soutien à la prise de décision
+devra :
+
+°__ Intégrer les orientations générales de 8ouvernance et de gestion provenant du cadre global
+d'urbanisation des SI de l'Etat,
+
++ Devra impliquer les instances de Gouvernance et les organes de Direction de l'organisme à urbaniser
+et,
+
++ S’appuiera sur la collaboration pleine et entière des parties prenantes de l'organisme objet de
+l'Urbanisation.
+
+REFERENTIEL D'URBANISATION DES 5YS. TEMES D'INFORMATION (SD) 56
+DES ORGANISMES DE L'ETAT BURKINABE
+
+Cette gouvernance implique l'instauration d'une structure ainsi qu’une définition claire des rôles et des
+
+responsabilités, tant dans l'exécution, la validation et la mise en œuvre de l'urbanisation du SI de l'organisme
+considérée.
+
+14.23. O3 : LE RENFORCEMENT DES SI
+
+L'organisation d’un SDSI en une ou plusieurs feuilles de route SI, idéalement annuelles, implique généralement
+la présence des éléments suivants :
+
+* L'identification d’un ensemble de portefeuilles et de programmes de Projets et la validation des
+opportunités desdits projets ;
+
+* La classification des projets validés selon divers vecteurs de transformation possibles ; soit sur l'axe
+temporelle (Quick wins ou Feuilles de Route) ou encore axes d'infrastructures et technologies diverses
+ou enfin l'axe organisationnel :
+
+* Des activités de renforcement des systèmes et infrastructures des SI seront organises comme suit :
+
+© Un plan de transition dit de « Quick Wins », c'est-à-dire une stratégie associée à la mise en œuvre
+Proposée, indiquera les premières actions de mobilisation sur des cycle microcycles de
+Programmation (Trimestres ou mois) et/distinguant des jalons d'intégration.
+
+o Les autres projets des « feuilles de routes » sont à programmer et cibleront les différents axes de
+transformation
+
+©
+e e
+e
+.°@ °.
+Les projets
+
+e
+Renforcer le SI a mettre
+
+& e en oeuvre
+. e
++ Réaliser les Transitions et Quick Win
++ Préparer la Mise en œuvre de projets Structurants *Liste des projets Quick Win et Leur
+fiche de projet
+
++ Liste des projets Structurants et
+Leur fiche de projet
+
+Fig 19 : Illustration du processus de Renforcement des SI.
+
+* Les projets de renforcement. et plus généralement tous les projets retenus et qui serviront à la mise en
+œuvre de l'Urbanisation du SI, sont à identifier par leurs objectifs, leur portée, leurs Parties prenantes,
+
+REFERENTIEL D'URBANISATION DES SYSTÈMES D'INFORMATION (S)
+DES ORGANISMES DE L'ETAT BURKINABE
+
+57
+
+leurs exigences, leurs contraintes, leurs jalons et Points d'intégration, leurs risques, et enfin par les et leur
+échéancier respectif ainsi que leurs apprentissages.
+
+14.24. O4 : REALISER LES PROJETS POUR URBANISER LES S]
+
+14.2.4.1. LES PROJETS POUR AGIR ET URBANISER LE SI
+L'élaboration des études d'opportunité des projets permet de conclure quant aux éléments suivants :
+* _ Pertinence
+*  Faisabilité ;
+*  Viabilité.
+
+Cette analyse permet de préciser davantage les paramètres du projet, sans oublier qu'il peut :
+
+* Ne pas y avoir de suite, par exemple si le projet et jugé non rentable ou trop risqué ;
+*  Y avoir un changement de portée au regard du scope de projet initialement défini :
+
+*  Occasionner la proposition de phases qui induisent un découpage du projet initial en plusieurs projets ;
+en EC.
+
+Urbanisation SI par © Evolution de
+
+û : .
+ñ 5
+. l'Action l'Urbanisation
+& dus
+. e
++ Réaliser les Transitions et Quick Win + Projets clôturés et Notes de Synthèse du
++ Préparer la Mise en œuvre de projets Structurants projet
+
+* Note d'intégration des Feuilles de Route
+Si.
+
+Fig 20 : Illustration du processus d’Urbanisation S1 par l’Action,
+
+Il s'agit, au stade de « L'ACTION POUR l'URBANISATION », de mettre en œuvre les projets identifiés sur les
+SDSI et autres feuilles de route dans | ‘ordre indiqué, en prenant Pour acquis que l'urbanisation des 51 aura servi
+
+de base à la réflexion, que tous les éléments produits ont été soumis à la gouvernance et qu'ils ont fait objet
+des décisions appropriées.
+
+REFERENTIEL D'URBANISATION DES SYSTEMES D'INFORMATION (5)
+DES ORGANISMES DE L'ETAT BURKINABE
+
+58
+
+14.2.4.2. SYSTEMIQUE DE L'URBANISATION ET DES PROJETS SI
+
+l'urbanisation des Si,
+
+L'incidence est mutuelle entre ces deux éléments. En effet, l'urbanisation des S1 induit l'initiation des projets à
+
+mener, la direction à suivre Pour concrétiser la vision cible et, d'un autre côté, les projets SI réalisés contribuent
+
+à faire évoluer l’urbanisation et l'architecture de départ vers une nouvelle urbanisation et architecture
+d'entreprise cibles.
+
+La trajectoire à suivre peut évoluer, notamment à la suite :
+
+D'événements non prévus — changement de loi, événement extérieur qui influe sur les projets ou leur
+priorité, décision politique, réduction budgétaire, etc. :
+
+De conclusions et bilan d'étapes qui suggèrent, voire nécessitent ajustement de l'occupation des Sols et de
+l'ajustement des relations d'architecture :
+
+De la transformation d'un projet local en projet d'intérêt &ouvernemental — intérêts communs pour plusieurs
+organismes publics :
+
+De l’actualisation des Priorités gouvernementales énoncées à travers des stratégies et portées par
+l'urbanisation globale ;
+
+Certaines opportunités et/ou éléments induisant des évolutions de rupture sur les fondements de la version
+actuelle de l'urbanisation et des relations d'architecture des SI.
+
+Mission politique du
+Gouvernemen
+tet Politique
+Sectorielle
+
+dé Vision et
+
+Objectifs de Objetifs
+Gouvernance Strategique
+
+nception
+
+du SDSI et
+
+À des Feuilles
+de Route
+
+Urbaniser via
+l'ora a RS) les Projets Si
+Mission et Cadre de Transformation Organisationnelle
+Gouvernance de Urbanisation du Si operee et Nouveau Cycle
+l'Organisme d'urbansiation des Si
+
+Â
+
+art lant à
+
+Fig 21 : Cycles de Transformation oi anisationnelle et d’Urbanisation des SI.
+
+REFERENTIEL D'URBANISATION DES SYSTEMES D'INFORMATION (51) 59
+DES ORGANISMES DE L'ETAT BURKINABE
+
+Ainsi, d'une conception d'urbanisation de départ pourrait découler Plusieurs projets, et une solution envisagée
+SOUS une conception pourrait se concrétiser sous une autre forme et enfin d'une version d'urbanisation pourrait
+naitre une nouvelle version d ‘occupation des sols et/ou des relations d'architecture.
+
+14.3. DESCRIPTION DES PROCESSUS DE SUPPORT À L'URBANISATION DES Sl
+
+14.3.1.51 : SUPPORTER LA REALISATION DE L'URBANISATION DES SI
+
+Sur ce volet ; et par souci de cohérence des référentiels d'organisation des services SI ; nous référons au référentiel
+de Management de la Qualité des SI de l'Etat ; référentiel qui couvre les domaines suivants :
+
++ Gestion des Ressources humaines et des Compétences
+
++ Gestion des infrastructures et ressources matérielles
+
++ Gestion des Environnements pour la mise en œuvre des processus
+
+° Gestion des Connaissances organisationnelles
+
+° Gestion des Ressources pour la Surveillance et la Mesure
+
++ Gestion de la Traçabilité de la Mesure.
+
+N.B: le domaine Acquisition de diffusion de la connaissance des S] ; dans la section gui suit ; couvre de manière
+spécifique la gestion des compétences des S1.
+
+143.2. S2 : SUPPORTER L'ACQUISITION ET LA DIFFUSION DE LA CONNAISSANCE DES S|
+Cette activité de support à la démarche d'urbanisation est particulièrement importante. Elle aborde les activités
+principales suivantes :
++ L’acquisition et la diffusion des connaissances des SI.
++ L'organisation d’un processus de veille î
+
++ Le développement des compétences en Sl.
+
+14,3.2.1. L’ACQUISITION ET LA DIFFUSION DES CONNAISSANCES DES SI.
+Cette activité se décompose de la manière suivante :
+
++ La définition et l'entretien d’un métamodèle commun : il s’agit du dictionnaire des données manipulées
+avec leur structure. Dans un objectif de partage de la connaissance, il est nécessaire d’aligner l’ensemble
+des pratiques sur un métamodèle unique au niveau de l'Etat.
+
++ La mise en œuvre du référentiel permettant de gérer et d'outiller cette connaissance sur la base du
+métamodèle unique. La mise en place d'un outil unique n’est pas à ce stade un objectif recherché.
+
+°+ Toutefois, la convergence des choix au moment de renouvellement de marché par exemple, est un
+levier fort de convergence des pratiques et de partage de la connaissance. Dans tous les cas, les outils
+devront se conformer au métamodèle commun.
+
+° La mise en place de dispositifs de collecte, d'entretien, de validation et de publication de la connaissance
+ancrés dans les processus courant des DS| (gestion de portefeuille projets et gestion des changements).
+
+Ces dispositifs comprendront :
+
+REFERENTIEL D'URBANISATION DES 5YS TEMES D'INFORMATION [7]
+DES ORGANISMES DE L'ETAT BURKINABE
+
+60
+
+© Des processus formalisés à minima pour accompagner la mise en place,
+
+o Des guides de modélisation Pour structurer la collecte et la modélisation de la connaissance.
+
+14.3.2.2. ORGANISER ET UTILISER LA VEILLE METIER ET TECHNOLOGIQUE
+La démarche d'urbanisation s'engage clairement sur le long terme, la maîtrise de la transformation du Sl
+passe donc également Par une action de veille visant à suivre et à identifier les évolutions du métier et ses
+Pratiques, de ses environnements de conformité divers (Règlementation, Normalisation, Coopération et
+Opportunités) et des technologies pouvant en améliorer l'exécutions ; la mise en œuvre et le support,
+notamment les SI.
+
+Il ne s’agit pas ici d'organiser et d'exécuter une veille spécifique pour l'urbanisation, mais bien de définir que
+
+l’action de veille qui est l’une des fonctions assurées par les DSI, concoure à la démarche d'urbanisation du
+SI.
+
+Il s’agit :
+
+° _ D'anticiper ces évolutions et leurs impacts sur le SL à identifier et accompagner de façon proactive les
+opportunités technologiques de nature à modifier le métier ou son environnement ou encore à créer
+des opportunités Pour les administrations.
+
+°__ D'anticiper de façon proactive | ‘impact de ces technologies sur l'architecture globale du Si
+
+des SI de l'Etat. La réussite de la conception et de la mise en œuvre d'une ingénierie de formation ciblant
+l'urbanisation des SI et intéressant l’ensemble des parties prenantes du SI ; soit les Maitres d'Ouvrages : les
+Maîtres d'œuvres ; et plus généralement les RHs de l'Etat permet :
+
++  L'unification des concepts et la mise en œuvre de protocoles de communication structurants et qui
+normalisent la communication et l’évolution des Pratiques d'urbanisation et des S] de l'Etat.
+
+° _ D’améliorer la justesse des conceptions d'urbanisation proposées ;
+
+e D'améliorer les approches de mise en œuvre : notamment par la normalisation des approches de gestion
+de projets :
+
++ De généraliser les savoirs : notamment par rapport aux technologies innovantes et cela Pour l’ensemble des
+technologies de développement des S1 ; des infrastructures réseautiques ; des Solutions et technologies de
+cybersécurité ; des pratiques d'organisation et de gestion des SI ; Etc.
+
+Cette activité comprend avant tout un travail de Promotion, à travers des communications, des évènements
+
+spécifiques, des rencontres avec des experts externes du sujet. Il s'agit également de former durablement les
+
+REFERENTIEL D'URBANISA TION DES SYSTEMES D'INFORMATION (51)
+DES ORGANISMES DE L'ETAT BURKINABE
+
+61
+
+l’état ; soit via les cursus académiques structurés et l’ensembles des cursus de formation continue. L'entretien
+
+d’un vivier de « RHs disposant des compétences et aptitudes adéquates » est également un moyen efficace pour
+
+identifier les agents à potentiel et être en mesure de leur Proposer une évolution de carrière,
+
+L'animation permanente de / "ensemble de ce dispositif est un impératif a la réussite de la démarche.
+
+Compte tenu de la portée du SI de l'Etat, cette démarche d'urbanisation peut être réalisée en combinant la
+centralisation et la déconcentration des dispositifs d'apprentissage profitant en cela des infrastructures
+Principales ; soit les centres d'expertises spécifiques ; les cursus décentralisés ; et les modes d'
+
+‘apprentissages
+virtuels (LMS ; ELearning et académies des Partenaires technologiques de ! Etat.)
+
+REFERENTIEL D'URBANISATION DES SYSTEMES D'INFORMATION (51)
+DES ORGANISMES DE L'ETAT BURKINA BE
+
+62
+
+15 ANNEXES :
+15.1
+
+La table ci-dessous synthétise les activités du processus d'urbanisation des SI ; les inputs et outputs des différentes activités : les KPI de suivi.
+
+Activité principale du processus Sous Activité Suivi de Performance Interaction Processus
+ID Processus | Activité Principale du processus KP! - Indicateur de Mesure Intrants Livrables
+* Etablir les priorités de Priorités de programmes SI | Documents d'Orientation Note d'Objectifs
+Gouvernance ; les Objectifs |définies Générale ; Note de Synthèse priorisés
+
+des Politiques Sectorielles les
+Ressources et Capacités
+
+Budgétaires Globales ; et les
+Principaux Enjeux et Risques
+
+des Objectifs et Axes de
+Gouvernance des SI
+
+* Etablir les principes de la
+Vision qui guideront les
+Décisions de Transformation
+des SI au profit des parties
+prenantes
+
+Principes de Vision SI
+définis
+
+Documents d'Orientation
+Générale ; Note d'Objectifs
+priorisés
+
+Principes de Vision
+
+Structurer la Gouvernance et la
+
+* Identifier les Structures de
+Gouvernance et de Gestion
+et procéder à leur
+constitution
+
+Agenda annuel du comité
+stratégique SI défini et mis
+en œuvre
+
+Documents d'Orientation
+Générale ; Note de Synthèse
+des Objectifs et Axes de
+Gouvernance des SI
+
+Définition des
+Structures de
+Gouvernance et de
+Gestion
+
+* Elaborer les Mécanismes de
+Communication !
+d'intégration et de Suivi
+monitoring ; et d'Ajustement
+
+Rapport de performance
+de la Fonction SI intégré à
+la revue annuelle de
+gouvernance et de gestion
+
+Définition des Structures de
+Gouvernance et de Gestion
+
+Protocoles de
+Communication et
+documents Type
+
+Le Gestion de l'Urbanisation de la Démarche Globale de l'Organisme
+d'Urbanisation
+* Elaborer les mécanismes Dispositif de gestion Documents d'Orientation PAQ; Protocole de
+"types" de gestion opérationnelle des S1 Générale ; Note de Synthèse | suivi de
+opérationnelle et de maitrise | défini, validé et publié des Objectifs et Axes de performance et
+des projets Sl pour toutes les Gouvernance des SI d'intégration des
+couches et segments à Projets.)
+Urbaniser
+* Définir ce qui est concerné | SDSI validé Documents d'Orientation Enonce de la
+D : par l'Urbanisation et ce qui Générale ; Note de Synthèse | Définition de
+P3 pre se NE l'est PAS. des Objectifs et Axes de Portée et de
+Gouvernance des $l périmètre de
+
+l'Urbanisation
+
+REFERENTIEL D'URBANISATION DES $SYS TEMES D
+
+DES ORGANISMES DE L'ETAT BURKINABE
+
+"INFORMATION (51)
+
+64
+
+Activité principale du processus Sous Activité Suivi de Performance Interaction Processus
+ID Processus | Activité Principale du processus KP - Indicateur de Mesure Intrants Livrables
+* Concrétiser la vision et les | Planification de la mise en | Note de Synthèse des Matrice des projets
+orientations stratégiques et | œuvre du SDSI validée Objectifs et Axes de et programmes
+
+contribuer à la priorisation
+des projets de
+transformation et à la
+constitution d’une feuille de
+route ;
+
+Gouvernance des SI ; Enonce
+de Portée d'Urbanisation S1
+
+priorisée
+
+* Préparer l'acte
+d'engagement des capacités
+stratégiques et budgets pour
+la réalisation des priorités
+
+Planification de la mise en
+œuvre du SDSI validée
+
+Note de Synthèse des
+Objectifs et Axes de
+Gouvernance des $1 ; Enonce
+de Portée d'Urbanisation Sl :
+Matrice des projets et
+programmes priorisée ;
+Documents de Planification
+Budgétaire établis par la
+Fonction Financière
+
+Matrice du Budget
+prévisionnel et
+Acte d'engagement
+pluriannuel
+
+p4
+
+Monitorer L'urbanisation et
+Opérer la Transformation
+Organisationnelle
+
++ Considérer les processus de
+Gestion décidés en amont
+lors de l'activité de
+Structuration de la
+&ouvernance et de la gestion
+de l'Urbanisation des SI
+
+TDB de la fonction SI
+Existant et Calculé
+
+Indicateurs KPI des Autres
+processus Opérationnels et
+des Processus de Support
+
+TDB de la
+Gouvernance et de
+Gestion de
+l'Urbanisation des
+sl
+
+* Réaliser les Feuilles de
+Route et monitorer la
+performance de l'évolution
+de l'Urbanisation des SI
+
+TDB de la Fonction SI
+permet de calculer la
+performance annuellement
+
+Indicateurs KPI des Autres
+processus Opérationnels et
+des Processus de Support
+
+TDB de la
+Gouvernance et de
+Gestion de
+l'Urbanisation des
+SI
+
+*Ajuster les POS et le cadre
+globale de l'Urbanisation des
+sl
+
+Revue annuelle de
+l'Urbanisation des SI
+intégrée a la Revue
+annuelle de gouvernance
+de l'Organisme
+
+TDB de la Gouvernance et
+de Gestion de l'Urbanisation
+des SI
+
+POS et Plan
+d'Urbanisation
+Ajusté ; Note
+d'Orientation
+Générale des SI de
+l'Etat
+
+REFERENTIEL D'URBANISATION DES SYSTEMES D
+
+DES ORGANISMES DE L'ETAT BURKINABE
+
+"INFORMATION (51)
+
+65
+
+Activité principale du processus Sous Activité Suivi de Performance Interaction Processus
+ID Processus | Activité Principale du processus KP] - Indicateur de Mesure Intrants Livrables
+*Comprendre et Analyser la | Matrice des Interactions Arrêté d'Organisation de Modélisation de la
+chaine de valeur de fonctionnelles de l'Organisme ; Eléments de Chaine de Valeur
+l’Organisme considéré. l'Organisme validée référence (Organigramme: ) | de l'Organisme et
+Contrats programmes et Matrice des
+Documents de Stratégie de Interactions
+l'Organisme fonctionnelles de
+l'Organisme
+* Comprendre et Analyser les Cartographies Documents d'architecture Rapport
+applications, composants de | fonctionnelles et existants ; Inventaire des d'évaluation de la
+SI et infrastructures TI. applicatives actualisées Environnements ; Inventaire | couverture
+des Solutions et Progiciels ;: | fonctionnelle par
+Inventaire des Equipements |Zone fonctionnelle
+4 À réseautiques et Solutions de |: par Secteur et
+Analyse d'Architecture et communication On Cloud et | Quartier urbain
+
+O1
+
+établissement du POS
+
+On Premise; Contrats des
+prestations et Contrats
+Cadres d'achats ; Matrice des
+Interactions Fonctionnelles :
+Enonces des Besoins
+d'Editions Fonctionnelles :
+Liste des Besoins en Echanges
+de Flux Informationnels :
+Liste succincte des Exigences
+fonctionnelles
+
+couvert; Enonce
+des Exigences
+Ajustées (
+Exigences
+Fonctionnelles ;
+Techniques … ) et
+Listing des Editions
+et Reportings et
+des Interfaces
+d'Echanges de Flux
+; Rapport
+d'Evaluation
+Technique
+
+REFERENTIEL D'URBANISATION DES SYS TEMES D
+
+DES ORGANISMES DE L'ETAT BURKINABE
+
+"INFORMATION (51)
+
+Activité principale du Processus
+
+Sous Activité
+
+Suivi de Performance
+
+Interaction Processus
+
+ID Processus | Activité Principale du processus
+
+KP! - Indicateur de Mesure
+
+intrants
+
+Livrables
+
+* Comprendre et Analyser les
+composants des Segments
+Cybersécurité et
+Interopérabilité SI.
+
+Gestion automatisée des
+Configurations et des
+Changements sur les
+Environnements techniques
+du SI
+
+Inventaire des
+Environnements et des
+Technologies et Solutions de
+Cybersécurité On Cloud et
+On Premise ; Contrats des
+prestations et Contrats
+Cadres d'achats ; Documents
+d'architecture ( Applications
+et Progiciels Actuels et
+Cibles) existants et
+Recensement des Flux
+d'Echanges et des
+technologies organisant les
+Flux ; Documents de
+Politiques De sécurité et
+Stratégie et Plan d'actions de
+mise en œuvre des Contrôles
+de Cybersécurité ;
+Documents d'Organisation et
+processus d'exploitation de la
+Fonction SI
+
+Politique de
+Sécurité; Notes
+d'architectures et
+de Topologie
+Techniques et de
+Mise en œuvre des
+contrôles
+Techniques de
+Cybersécurité;
+Notes Spécifiques
+de Configurations
+et de Gestion des
+privilèges et des
+Accès;
+
+* Réaliser le Plan
+d'Occupation des Sols
+incluant l’ensemble des
+Zones ; Secteurs et Quartiers.
+
+Plan d'Occupation des Sols
+définie et validée
+
+Cartographie cible des
+Applications; Progiciels on
+Premise ; on Cloud et SAAS :
+et des Technologies
+Réseautiques et autres
+Configurations techniques
+majeures et relatives aux
+Solutions de Stockages; de
+Virtualisation et de
+Containerisation et notes
+d'architectures des XAAS on
+Cloud
+
+Plan d'occupation
+des Sols POS
+détaillée pour
+l'ensemble des
+Zones; Secteur et
+Quartier sur les 5
+Couches et les 2
+Segments.
+
+REFERENTIEL D'URBANISATION DES SYST: EMES D
+
+DES ORGANISMES DE L'ETAT BURKINABE
+
+‘INFORMATION (51)
+
+67
+
+Activité principale du Processus Sous Activité Suivi de Performance Interaction Processus
+ID Processus | Activité Principale du processus KP - Indicateur de Mesure intrants Livrables
+‘Identifier les forces et Matrice des projets et Note de Synthèse des Note de Synthèses
+
+points d'amélioration sur ces
+couches et segments.
+
+programmes priorisée
+
+Différentes Cartographies et
+Intégration des Besoins en
+considérant le POS Cible
+
+des Forces et des
+Points
+d'Amélioration à
+
+O2
+
+Concevoir Les SDSI et Planifier la
+Transformation du SI
+
+produire
+* Identifier et Evaluer les Matrice des programmes et Documents d'Orientation Note d'évaluation
+Programmes de projets priorisée Générale; Note de Synthèse |des Projets;
+
+transformation du SI
+
+des Objectifs et Axes de
+Gouvernance des SI; Note de
+Synthèse des Différentes
+Cartographies Plan
+d'occupation des Sols POS
+détaillée pour l'ensemble des
+Zones; Secteur et Quartier
+sur les 5 Couches et les 2
+Segments.; Note de
+Synthèses des Forces et des
+Points d'Amélioration à
+produire
+
+Matrice des projets
+priorisés
+
+* Déterminer les Vecteurs de
+Transformation
+
+Matrice des programmes et
+projets priorisée
+
+Documents d'Orientation
+Générale; Note de Synthèse
+des Objectifs et Axes de
+Gouvernance des SI; Note de
+Synthèse des Différentes
+Cartographies Plan
+d'occupation des Sols POS
+détaillée pour l'ensemble des
+Zones; Secteur et Quartier
+sur les 5 Couches et les 2
+Segments.; Note de
+Synthèses des Forces et des
+Points d'Amélioration a
+produire
+
+Organisation des
+Projets de
+transformation en
+Axes de
+Transformation
+(Temporel ;
+Fonctionnel :
+Décisionnel et
+informationnel ;
+Technique ;
+Cybersécurité :
+Environnements
+de Travail ;
+
+Organisationnel :
+
+REFERENTIEL D'URBANISATION DES SY5. TEMES D
+
+DES ORGANISMES DE L'ETAT BURKINABE
+
+"INFORMATION (51)
+
+68
+
+Activité principale du processus
+
+Sous Activité
+
+Suivi de Performance
+
+Interaction Processus
+
+ID Processus
+
+Activité principale du processus
+
+KP! - Indicateur de Mesure
+
+Intrants
+
+Livrables
+
+Structurel ; RH :
+etc.)
+
+* Elaborer une ou plusieurs
+feuilles de routes activables
+et mesurables
+
+Matrice des programmes et
+projets priorisée
+
+Le Plan d'occupation des Sols
+POS détaillée ; Note
+d'évaluation des Projets :
+Matrice des projets de
+transformation priorisée ;
+Organisation des Projets en
+Axes de Transformation
+(Temporel ; Fonctionnel :
+Décisionnel et
+informationnel ; Technique ;
+Cybersécurité;
+Environnements de Travail:
+Organisationnel; Structurel:
+RH; etc.)
+
+Planification de la
+Réalisation du SDSI
+en Feuille de
+Routes
+
+« annuelles » et
+Note d'alignement
+de la Feuille de
+Routes aux
+Processus de
+Planification
+Stratégique de
+l'organisme en
+Question
+
+O3
+
+Renforcer les SI
+
+Réaliser les Transitions et
+Quick Win
+
+Portefeuille des Quick Win
+budgétisé et validé
+
+Planification de la
+Réalisation du SDSI en
+Feuille de Routes annuelles
+et Note d'alignement de la
+Feuille de Routes aux
+Processus de Planification
+
+Stratégique de l'organisme en
+
+Question
+
+Liste des projets
+Quick Win et Leur
+fiche de projet
+
+Préparer la Mise en œuvre
+de projets Structurants
+
+Portefeuille des projets
+structurants budgétisé et
+validé
+
+Planification de la
+Réalisation du SDSI en
+Feuille de Routes annuelles
+et Note d'alignement de la
+
+Liste des projets
+Structurants
+organisés selon les
+axes de
+
+REFERENTIEL D'URBANISATION DES SYSTEMES D
+
+DES ORGANISMES DE L'ETAT BURKINABE
+
+"INFORMATION (S1)
+
+69
+
+Activité principale du Processus Sous Activité Suivi de Performance Interaction Processus
+ID Processus | Activité Principale du processus KPI - Indicateur de Mesure intrants Livrables
+Feuille de Routes aux transformation et
+Processus de Planification Leur fiche de
+Stratégique de l'organisme en projet
+Question
+* Réaliser les projets et réussir Rapports de Clôture des Fiches de Projet et PAQ Projet clôture;
+les Feuilles de Route S] Projets SI Standard Note de Synthèse
+
+Réaliser les Projets SI et Mettre
+
+du projet ; Note
+d'intégration des
+Feuilles de Route
+sl
+
+5: en œuvre l'Urbanisation des 51 | Réussir et Apprendre des Revue annuelle de la Fiches de Projet et PAQ Projet clôturé:
+projets Feuille de Route S1 Standard Note de Synthèse
+du projet ; Note
+d'intégration des
+Feuilles de Route
+sl
+Achats et Taux d'Engagement et Fiches de projet; Ligne Performance
+approvisionnement; Taux de Réalisation du Budgétaire; Documents budgétaire des
+Logistique Budget de la Fonction Sl juridiques projets ; Contrats
+calculés annuellement En cours de
+Réalisation et
+Contrats Clôturés.
+Gestion des RH. REC - DSI actualisé Référentiel d'emplois et des Référentiel
+FL S compétences. Organigramme d'emplois et des
+si . . E a GE de la DSI ; Politiques de la compétences ;
+RRÉSLORRES DSI ; Politiques Plan de
+d'organisation et Arrêté Recrutement
+d'Organisation
+Taux d'Engagement et Fiches de projet; Ligne Performance
+
+Gestion Comptable et
+Financière
+
+Taux de Réalisation du
+Budget de la Fonction SI
+calculés annuellement
+
+Budgétaire; Documents
+juridiques
+
+budgétaire des
+projets ; des
+programmes et des
+
+REFERENTIEL D'URBANISATION DES SYSTEMES D
+DES ORGANISMES DE L'ETAT BURK
+
+"INFORMATION (51)
+INABE
+
+70
+
+Activité principale du processus Sous Activité Suivi de Performance Interaction Processus
+ID Processus | Activité principale du Processus KP! - Indicateur de Mesure Intrants Livrables
+Feuilles de route
+Annuelles des SI
+Planifier l'Acquisition des Ingénierie de la Formation |Référentiel d'emplois et des | Ingénierie de
+Savoirs pour Toutes les DSI actualisée compétences; Inventaire des | formation pour
+Couches et Savoirs Besoins en compétence tous les métiers de
+compte tenu des Besoins du | la DSl et les
+SD$I et des Cartographie compétences
+cibles ; spécifiques
+Supporter l'Acquisition et la | Réaliser l'Acquisition du Taux d'engagement de de {Référentiel d'emplois et des | Performance de
+s2 Diffusion de la Connaissance des | Savoir réalisation du Budget compétences; Inventaire des l'ingénierie de
+
+SI
+
+Formation-DSl calculés
+annuellement
+
+Besoins en compétence
+compte tenu des Besoins du
+SDSI et des Cartographie
+cibles ; et Ingénierie de
+formation pour tous les
+métiers de la DSI et les
+compétences spécifiques
+
+formation pour
+tous les métiers de
+la DSI et les
+compétences
+spécifiques
+
+REFERENTIEL D'URBANISATION DES SYSTÈMES D
+
+DES ORGANISMES DE L'ETAT BURKINABE
+
+"INFORMATION (51)
+
+71
