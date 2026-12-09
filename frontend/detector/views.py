@@ -573,6 +573,12 @@ def _analysis_problem_passages(result):
             if passage and passage not in seen:
                 seen.add(passage)
                 passages.append(passage)
+    # Phrases copiées mot pour mot (détection phrase par phrase dans tout le registre).
+    for match in result.get("verbatim_matches", []) or []:
+        passage = (match.get("candidate_sentence") or "").strip()
+        if passage and passage not in seen:
+            seen.add(passage)
+            passages.append(passage)
     return sorted(passages, key=len, reverse=True)
 
 

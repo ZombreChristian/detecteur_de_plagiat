@@ -29,6 +29,7 @@ from src.similarity.contextual_engine import analyze_context
 from src.preprocessing.clean_text import clean_text
 from src.similarity.model_manager import get_model, get_model_info
 from src.similarity.relative_similarity import RelativeIndex
+from src.similarity import report_verbatim
 
 
 THRESHOLDS = {"plagiarism": 0.10}  # seuil indicatif du cahier des charges
@@ -101,6 +102,10 @@ def _build_reference_runtime_index(kind: str):
             [row.extracted_text or row.cleaned_text for row in rows],
             get_model(),
             cache_dir=ROOT / "modeles" / ".cache_passages",
+        )
+        # Index des phrases : reprises mot pour mot, même isolées dans un paragraphe.
+        cached["sentences"] = report_verbatim.SentenceIndex(
+            [row.extracted_text or row.cleaned_text for row in rows]
         )
     _REFERENCE_CACHE[kind] = cached
     return cached
@@ -357,6 +362,7 @@ def run_detection(candidate_text: str, kind: str, threshold: float | None = None
         contextual = analyze_context(candidate, source_text)
         passage_groups.append(
             {
+                "index": item["index"],
                 "source_id": document.id,
                 "source": Path(document.file_path).name or document.title,
                 "document_score": item["hybrid_score"],
@@ -388,20 +394,37 @@ def run_detection(candidate_text: str, kind: str, threshold: float | None = None
     )
     best_evidence = evidence_groups[0] if evidence_groups else None
 
-    if best_evidence is not None:
-        score_decision = decision(best_evidence["hybrid_score"], threshold)
-        contextual = best_evidence.get("contextual_analysis", {})
-        context_verdict = best_evidence.get("contextual_verdict", "À EXAMINER")
-        final_decision = "DIFFERENT" if score_decision == "DIFFERENT" else context_verdict
-        result_tfidf = best_evidence["tfidf_score"]
-        result_semantic = best_evidence["semantic_score"]
-        result_hybrid = best_evidence["hybrid_score"]
-        result_source = best_evidence["source"]
-        result_source_id = best_evidence["source_id"]
-        contextual_for_response = contextual
-        explanation_for_response = _contextual_explanation(contextual)
+    # Reprises mot pour mot dans TOUS les rapports du registre (phrase par phrase).
+    sentence_index = index.get("sentences")
+    verbatim = sentence_index.find(candidate_text, [d["index"] for d in scored[:10]]) if sentence_index else []
+    common = sentence_index.common_positions(candidate_text) if sentence_index else set()
+    summary = report_verbatim.summarize(candidate_text, verbatim, evidence_groups, common)
+    source_lines = report_verbatim.sources_summary(verbatim, evidence_groups, rows, candidate_text)
+    threshold_pct = round(threshold * 100)
+
+    # Décision. Reprendre des passages d'un autre rapport est un plagiat même si le
+    # sujet du rapport est différent : l'analyse contextuelle (même étude ?) nuance
+    # la décision mais ne l'annule plus.
+    best_score = best_evidence["hybrid_score"] if best_evidence is not None else 0.0
+    context_verdict = best_evidence.get("contextual_verdict") if best_evidence is not None else None
+    if summary["copied_pct"] >= threshold_pct and summary["copied_sentences"]:
+        final_decision = "SIMILAIRE"
+    elif best_evidence is not None and best_score >= threshold:
+        final_decision = "SIMILAIRE" if context_verdict == "SIMILAIRE" else "À EXAMINER"
+    elif summary["copied_sentences"]:
+        final_decision = "À EXAMINER"
     else:
         final_decision = "DIFFERENT"
+
+    lead = source_lines[0] if source_lines else None
+    if lead is not None:
+        group = next((g for g in passage_groups if g.get("index") == lead["doc"]), None)
+        result_source, result_source_id = lead["source"], lead["source_id"]
+        result_tfidf = group["tfidf_score"] if group else 0.0
+        result_semantic = group["semantic_score"] if group else 0.0
+        result_hybrid = group["hybrid_score"] if group else 0.0
+        contextual_for_response = group.get("contextual_analysis") if group else None
+    else:
         closest = passage_groups[0] if passage_groups else None
         result_tfidf = closest["tfidf_score"] if closest else 0.0
         result_semantic = closest["semantic_score"] if closest else 0.0
@@ -409,7 +432,10 @@ def run_detection(candidate_text: str, kind: str, threshold: float | None = None
         result_source = closest["source"] if closest else best["source"]
         result_source_id = closest["source_id"] if closest else best["id"]
         contextual_for_response = None
-        explanation_for_response = "Aucune correspondance de passages exploitable n'a été trouvée."
+    explanation_for_response = (
+        _contextual_explanation(contextual_for_response) if contextual_for_response
+        else "Aucune correspondance de passages exploitable n'a été trouvée."
+    )
 
     # Le document affiché en premier est toujours celui retenu pour la décision.
     displayed_sources = sorted(
@@ -418,29 +444,71 @@ def run_detection(candidate_text: str, kind: str, threshold: float | None = None
         reverse=True,
     )
 
-    # Explication courte et directe de la décision.
-    source_label = Path(str(result_source or "")).stem
-    score_pct = round(result_hybrid * 100)
-    threshold_pct = round(threshold * 100)
-    if final_decision == "DIFFERENT" or best_evidence is None:
-        plagiarism_explanation = (
-            f"Pas de plagiat détecté : aucun rapport du registre n'atteint le seuil de "
-            f"{threshold_pct} % (score le plus élevé : {score_pct} %)."
-        )
+    # Explication courte, cohérente avec les chiffres affichés.
+    top_score_pct = round(max((g.get("hybrid_score", 0.0) for g in passage_groups), default=0.0) * 100)
+    if final_decision == "DIFFERENT":
+        if top_score_pct < threshold_pct:
+            plagiarism_explanation = (
+                "Aucune phrase ni aucun passage propre à un rapport du registre n'a été retrouvé "
+                f"(score le plus élevé : {top_score_pct} % pour un seuil de {threshold_pct} %)."
+            )
+        else:
+            plagiarism_explanation = (
+                f"La ressemblance globale ({top_score_pct} %) ne repose sur aucune phrase ni aucun passage "
+                "propre à un rapport du registre (contenus communs à de nombreux rapports)."
+            )
     else:
-        count = best_evidence.get("evidence_count", len(best_evidence.get("matches", [])))
-        nature = (
-            "copie quasi littérale" if best_evidence.get("tfidf_score", 0.0) >= 0.60
-            else "reformulation (paraphrase)"
-        )
+        parts = []
+        for line in source_lines[:4]:
+            detail = []
+            if line["copied_count"]:
+                detail.append(f"{line['copied_count']} phrase(s) copiée(s) mot pour mot")
+            if line["reformulated_count"]:
+                detail.append(f"{line['reformulated_count']} passage(s) reformulé(s)")
+            parts.append(f"« {Path(line['source']).stem} » ({', '.join(detail)})")
+        shares = []
+        if summary["copied_pct"]:
+            shares.append(f"{summary['copied_pct']} % du rapport est copié mot pour mot")
+        if summary["reformulated_pct"]:
+            shares.append(f"{summary['reformulated_pct']} % est reformulé")
+        if not shares:
+            shares.append("des passages sont repris")
         plagiarism_explanation = (
-            f"Plagiat probable par {nature} du rapport « {source_label} » : "
-            f"{count} passage(s) reprennent des contenus propres à ce rapport "
-            f"(sujet, zone, données), au-delà du modèle commun aux rapports du registre. "
-            f"Score de {score_pct} % pour un seuil de {threshold_pct} %."
+            f"{'Plagiat probable' if final_decision == 'SIMILAIRE' else 'Reprises à vérifier'} : "
+            + " et ".join(shares)
+            + f" à partir de {len(source_lines)} rapport(s) du registre : " + " ; ".join(parts) + "."
         )
+        if context_verdict == "DIFFERENT" or (lead and lead.get("contextual_verdict") == "DIFFERENT"):
+            plagiarism_explanation += (
+                " Le sujet du rapport diffère de celui des sources : il s'agit de passages repris, "
+                "pas d'une même étude."
+            )
         if final_decision != "SIMILAIRE":
             plagiarism_explanation += " Une vérification humaine est recommandée."
+
+    plagiarism_summary = {
+        **summary,
+        "threshold_percent": threshold_pct,
+        "sources": [
+            {k: v for k, v in line.items() if k != "doc"} for line in source_lines[:TOP_SOURCES]
+        ],
+        "method": (
+            "Copié mot pour mot : phrase retrouvée telle quelle dans un rapport du registre (casse, accents, "
+            "espaces et ponctuation ignorés), dans tous les rapports du registre. Reformulé : passage dont le "
+            "sens est nettement plus proche d'un rapport précis que du reste du registre. Formules communes : "
+            "phrases de gabarit présentes dans de nombreux rapports, qui ne valent pas plagiat. "
+            "Pourcentages pondérés par la longueur du texte."
+        ),
+    }
+    verbatim_for_response = [
+        {
+            "candidate_sentence": m["candidate_sentence"],
+            "source_sentence": m["source_sentence"],
+            "source": Path(rows[m["doc"]].file_path).name or rows[m["doc"]].title,
+            "source_id": rows[m["doc"]].id,
+        }
+        for m in verbatim
+    ]
     return {
         "mode": kind,
         "decision": final_decision,
@@ -460,10 +528,12 @@ def run_detection(candidate_text: str, kind: str, threshold: float | None = None
         "tfidf_score": result_tfidf,
         "semantic_score": result_semantic,
         "hybrid_score": result_hybrid,
-        "novelty_score": round(max(0.0, 1 - result_hybrid), 4),
+        "novelty_score": round(summary["original_pct"] / 100, 4),
         "contextual_analysis": contextual_for_response,
         "contextual_explanation": explanation_for_response,
         "plagiarism_explanation": plagiarism_explanation,
+        "plagiarism_summary": plagiarism_summary,
+        "verbatim_matches": verbatim_for_response,
         "sources": displayed_sources[:TOP_SOURCES],
         "matches": passage_groups,
     }

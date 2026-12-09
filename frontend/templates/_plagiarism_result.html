@@ -1,0 +1,83 @@
+{# Résultat du contrôle de plagiat d'un rapport : synthèse, sources, passages surlignés. #}
+{% load evidence_highlight %}
+<style>
+.pl{margin:14px 0}
+.pl-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+.pl-kpi{padding:12px 14px;border:1px solid var(--hairline,#e5e5e5);border-radius:8px}
+.pl-kpi .num{font-size:1.8rem;font-weight:700;line-height:1.1}
+.pl-kpi .lbl{font-size:.82rem;color:var(--text-dim,#666)}
+.pl-kpi.copied .num{color:#b3261e}.pl-kpi.reform .num{color:#b07d00}.pl-kpi.common .num{color:#6b7280}.pl-kpi.orig .num{color:#2e7d32}
+.pl-bar{display:flex;height:16px;border-radius:99px;overflow:hidden;background:var(--panel-raised,#eee);margin:4px 0 6px}
+.pl-bar span{display:block;height:100%}
+.pl-c{background:#b3261e}.pl-r{background:#e0a100}.pl-m{background:#9ca3af}.pl-o{background:#2e7d32}
+.pl-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.8rem;color:var(--text-dim,#666);margin:0 0 10px}
+.pl-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.pl-table{width:100%;border-collapse:collapse;font-size:.88rem}
+.pl-table th,.pl-table td{border-bottom:1px solid var(--hairline,#e5e5e5);padding:6px;text-align:left;vertical-align:top}
+.pl-pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.8rem;font-weight:600;white-space:nowrap;background:#fbe9e7;color:#8c1d18}
+.pl-pill.reformulation{background:#fff4d6;color:#7a5600}
+.pl-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 4px;font-weight:700;font-size:.86rem}
+.pl-cols .c{color:#1565c0}.pl-cols .r{color:#c62828}
+.pl-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 4px}
+.pl-pair blockquote{margin:0;padding:8px 10px;background:var(--panel-raised,#f7f7f7);font-size:.92rem;border-left:3px solid #1565c0}
+.pl-pair blockquote.ref{border-left-color:#c62828}
+.pl-share{font-size:.78rem;color:var(--text-dim,#666);margin:0 0 12px}
+.pl-kind{font-size:.8rem;font-weight:700;margin:12px 0 2px}
+mark.hl-cand{background:#e3f0fd;color:#1a1a1a;text-decoration:underline;text-decoration-color:#1565c0;text-decoration-thickness:2px;text-underline-offset:3px;padding:0 1px}
+mark.hl-ref{background:#fdecea;color:#1a1a1a;text-decoration:underline;text-decoration-color:#c62828;text-decoration-thickness:2px;text-underline-offset:3px;padding:0 1px}
+@media(max-width:800px){.pl-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.pl-pair,.pl-cols{grid-template-columns:1fr}}
+</style>
+{% with ps=result.plagiarism_summary %}
+<section class="pl" aria-labelledby="pl-title">
+<h3 id="pl-title" style="margin:0 0 4px">Synthèse pour décision : d'où vient le contenu de ce rapport ?</h3>
+<p class="muted" style="margin:0;font-size:.86rem">Chaque phrase du rapport a été recherchée dans tous les rapports du registre.</p>
+<div class="pl-kpis">
+<div class="pl-kpi copied"><div class="num">{{ ps.copied_pct }} %</div><div class="lbl">copié mot pour mot<br>({{ ps.copied_sentences }} phrase{{ ps.copied_sentences|pluralize }})</div></div>
+<div class="pl-kpi reform"><div class="num">{{ ps.reformulated_pct }} %</div><div class="lbl">reformulé à partir d'un autre rapport</div></div>
+<div class="pl-kpi common"><div class="num">{{ ps.common_pct|default:0 }} %</div><div class="lbl">formules communes du registre<br>(gabarit, ne valent pas plagiat)</div></div>
+<div class="pl-kpi orig"><div class="num">{{ ps.original_pct }} %</div><div class="lbl">original</div></div>
+</div>
+<div class="pl-bar" role="img" aria-label="{{ ps.copied_pct }} % copié, {{ ps.reformulated_pct }} % reformulé, {{ ps.common_pct|default:0 }} % commun, {{ ps.original_pct }} % original"><span class="pl-c" style="width:{{ ps.copied_pct }}%"></span><span class="pl-r" style="width:{{ ps.reformulated_pct }}%"></span><span class="pl-m" style="width:{{ ps.common_pct|default:0 }}%"></span><span class="pl-o" style="width:{{ ps.original_pct }}%"></span></div>
+<div class="pl-legend"><span><i class="pl-c"></i>Copié mot pour mot</span><span><i class="pl-r"></i>Reformulé</span><span><i class="pl-m"></i>Formules communes</span><span><i class="pl-o"></i>Original</span></div>
+
+{% if ps.sources %}
+<h3 style="margin:16px 0 6px">Rapports du registre d'où proviennent les reprises ({{ ps.sources|length }})</h3>
+<table class="pl-table">
+<tr><th>Rapport du registre</th><th>Phrases copiées</th><th>Passages reformulés</th><th>Part du rapport copiée</th><th>Nature</th></tr>
+{% for src in ps.sources %}
+<tr>
+<td>{% if src.source_id %}<a href="{% url 'detector:open_reference_document' src.source_id %}" target="_blank" rel="noopener">{{ src.source }}</a>{% else %}{{ src.source }}{% endif %}</td>
+<td><strong>{{ src.copied_count }}</strong></td>
+<td><strong>{{ src.reformulated_count }}</strong></td>
+<td>{{ src.copied_pct }} %</td>
+<td><span class="pl-pill {% if src.nature == 'reformulation' %}reformulation{% endif %}">{{ src.nature }}</span></td>
+</tr>
+{% endfor %}
+</table>
+
+<h3 style="margin:18px 0 4px">Passages repris, source par source</h3>
+<p style="margin:0 0 4px;font-size:.85rem"><mark class="hl-cand">Souligné en bleu</mark> : texte du rapport contrôlé retrouvé dans la source · <mark class="hl-ref">Souligné en rouge</mark> : passage correspondant dans le rapport du registre (au moins 3 mots identiques à la suite).</p>
+{% for src in ps.sources %}
+<details style="margin:10px 0" {% if forloop.first %}open{% endif %}><summary><strong>{{ src.source }}</strong> — {{ src.copied_count }} phrase{{ src.copied_count|pluralize }} copiée{{ src.copied_count|pluralize }}, {{ src.reformulated_count }} passage{{ src.reformulated_count|pluralize }} reformulé{{ src.reformulated_count|pluralize }}{% if src.source_id %} · <a href="{% url 'detector:open_reference_document' src.source_id %}" target="_blank" rel="noopener">Ouvrir le rapport</a>{% endif %}</summary>
+<div class="pl-cols"><div class="c">Rapport contrôlé</div><div class="r">{{ src.source }}</div></div>
+{% if src.copied %}<div class="pl-kind" style="color:#b3261e">Copié mot pour mot</div>{% endif %}
+{% for item in src.copied %}{% highlight_texts item.candidate item.source as hl %}
+<div class="pl-pair"><blockquote>{% if hl %}{{ hl.candidate }}{% else %}{{ item.candidate }}{% endif %}</blockquote><blockquote class="ref">{% if hl %}{{ hl.reference }}{% else %}{{ item.source }}{% endif %}</blockquote></div>
+{% endfor %}
+{% if src.reformulated %}<div class="pl-kind" style="color:#b07d00">Reformulé (même contenu, autre formulation)</div>{% endif %}
+{% for item in src.reformulated %}{% highlight_texts item.candidate item.source as hl %}
+<div class="pl-pair"><blockquote>{% if hl %}{{ hl.candidate }}{% else %}{{ item.candidate }}{% endif %}</blockquote><blockquote class="ref">{% if hl %}{{ hl.reference }}{% else %}{{ item.source }}{% endif %}</blockquote></div>
+{% if hl %}<p class="pl-share">Mots repris à l'identique : {{ hl.candidate_share }} % du passage — le reste est reformulé.</p>{% endif %}
+{% endfor %}
+</details>
+{% endfor %}
+{% else %}
+<p style="margin:12px 0 0"><strong>Aucune reprise :</strong> aucune phrase ni aucun passage propre à un rapport du registre n'a été retrouvé dans ce rapport.</p>
+{% endif %}
+
+<details style="margin-top:12px"><summary class="muted">Comment ces pourcentages sont-ils calculés ?</summary>
+<p class="muted" style="font-size:.85rem;margin:6px 0">{{ ps.method }}</p>
+<p class="muted" style="font-size:.85rem;margin:0">Indicateurs techniques du rapport le plus proche (non calibrés) : lexical {{ result.tfidf_score|floatformat:3 }} · sémantique {{ result.semantic_score|floatformat:3 }} · score hybride {{ result.hybrid_score|floatformat:3 }} pour un seuil de {{ ps.threshold_percent }} %.</p>
+</details>
+</section>
+{% endwith %}

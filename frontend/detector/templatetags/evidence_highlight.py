@@ -105,3 +105,15 @@ def highlight_similarity(similarity):
     result["candidate"] = mark_safe(result["candidate"])  # mots échappés dans _render
     result["reference"] = mark_safe(result["reference"])
     return result
+
+
+@register.simple_tag
+def highlight_texts(candidate, reference):
+    """Deux textes libres (passage du document testé, passage de la source), parties communes surlignées."""
+    try:
+        result = highlight_pair(str(candidate or ""), str(reference or ""))
+    except Exception:
+        return {}
+    result["candidate"] = mark_safe(result["candidate"])
+    result["reference"] = mark_safe(result["reference"])
+    return result
