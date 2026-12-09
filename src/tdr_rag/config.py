@@ -137,6 +137,10 @@ BOILERPLATE_MIN_SHARE = _float("TDR_BOILERPLATE_MIN_SHARE", 0.05)
 # (numéros, titres isolés) ne sont pas comptées.
 COVERAGE_CLOSE_SEMANTIC = _float("TDR_COVERAGE_CLOSE_SEMANTIC", 0.75)
 COVERAGE_MIN_CHARS = _int("TDR_COVERAGE_MIN_CHARS", 25, minimum=5)
+# Documents de la base dont des phrases sont reprises mot pour mot : ajoutés aux
+# références examinées (au-delà de RAG_TOP_K) même si le document entier est
+# peu proche, dans la limite de ce nombre.
+VERBATIM_EXTRA_REFERENCES = _int("TDR_VERBATIM_EXTRA_REFERENCES", 3, minimum=0, maximum=5)
 MIN_DEMONSTRATED_FOR_MATCH = _int("TDR_MIN_DEMONSTRATED", 2, minimum=1)
 MIN_DEMONSTRATED_FOR_STRONG = _int("TDR_MIN_DEMONSTRATED_STRONG", 3, minimum=2)
 

@@ -163,8 +163,17 @@ def _compact_text(index, number: int) -> str:
 
 
 def compute_coverage(candidate, index, model, labels: dict, similarities: list[dict],
-                     reference_label: str = "") -> dict:
-    """Part du TDR déjà présente dans la base, globalement et par partie, et contenu nouveau."""
+                     reference_label: str = "", verbatim: dict | None = None) -> dict:
+    """Part du TDR déjà présente dans la base, globalement et par partie, et contenu nouveau.
+
+    `verbatim` : résultat de src.tdr_rag.verbatim.find_verbatim (reprises mot pour
+    mot dans toute la base et vecteurs des phrases, réutilisés ici).
+    """
+    verbatim = verbatim or {}
+    verbatim_doc = {}
+    for match in verbatim.get("matches", []):
+        verbatim_doc.setdefault(match["sentence"], match["doc"])
+    known_vectors = verbatim.get("vectors", {})
     cited_themes = _sentence_themes(candidate, similarities)
     rows = []  # (numéro, texte, forme compacte, thème du titre ou None)
     for number, sentence in enumerate(candidate.sentences):
@@ -184,7 +193,11 @@ def compute_coverage(candidate, index, model, labels: dict, similarities: list[d
     best_passage = np.full(len(rows), -1, dtype=np.int64)
     vectors = None
     if model is not None and len(index.vectors):
-        vectors = encode(model, [text for _, text, _, _ in rows])
+        missing = [i for i, row in enumerate(rows) if row[0] not in known_vectors]
+        fresh = encode(model, [rows[i][1] for i in missing]) if missing else None
+        fresh_of = {i: k for k, i in enumerate(missing)}
+        vectors = np.stack([known_vectors[row[0]] if row[0] in known_vectors else fresh[fresh_of[i]]
+                            for i, row in enumerate(rows)]).astype(np.float32)
         for start in range(0, len(rows), _CHUNK):
             sims = vectors[start:start + _CHUNK] @ index.vectors.T
             arg = sims.argmax(axis=1)
@@ -217,7 +230,11 @@ def compute_coverage(candidate, index, model, labels: dict, similarities: list[d
     for i, (number, text, key, title_theme) in enumerate(rows):
         owner = int(best_owner[i])
         source, status = None, "nouveau"
-        for doc_number in examined + ([owner] if owner >= 0 and owner not in examined else []):
+        if number in verbatim_doc:
+            source, status = verbatim_doc[number], "identique"
+        candidates_docs = [] if source is not None else (
+            examined + ([owner] if owner >= 0 and owner not in examined else []))
+        for doc_number in candidates_docs:
             if key in _compact_text(index, doc_number):
                 source, status = doc_number, "identique"
                 break

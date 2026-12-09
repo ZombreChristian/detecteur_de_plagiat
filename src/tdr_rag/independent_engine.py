@@ -32,7 +32,8 @@ import numpy as np
 
 from src.extraction.structured import StructuredDocument, page_label, structured_from_text
 from src.tdr_rag import config
-from src.tdr_rag.coverage import compute_coverage
+from src.tdr_rag.coverage import compute_coverage, theme_from_content
+from src.tdr_rag.verbatim import documents_by_share, find_verbatim, group_runs
 from src.tdr_rag.evidence import (
     CheckedSimilarity,
     Quote,
@@ -481,7 +482,19 @@ def analyze_tdr_independently(candidate_text: str | None = None, *,
         raise IndependentTDRError("Aucun document exploitable n'a été trouvé dans la base documentaire.")
     top_k = max(1, min(10, top_k or config.RAG_TOP_K))
     selected = ranked[:top_k]
+    # Reprises mot pour mot dans toute la base : leurs documents sources sont
+    # examinés même si le document entier est peu proche du TDR.
+    step = time.perf_counter()
+    verbatim = find_verbatim(candidate, index, model)
+    selected_numbers = {item.number for item in selected}
+    by_number = {item.number: item for item in ranked}
+    extra = [doc for doc in documents_by_share(verbatim["matches"]) if doc not in selected_numbers]
+    for doc in extra[: config.VERBATIM_EXTRA_REFERENCES]:
+        selected.append(by_number.get(doc) or RankedReference(
+            number=doc, document=index.documents[doc], lexical=0.0, semantic=0.0, hybrid=0.0))
     labels = {f"R{i}": item for i, item in enumerate(selected, start=1)}
+    perf["verbatim_ms"] = round((time.perf_counter() - step) * 1000)
+    perf["verbatim_sentences"] = len({m["sentence"] for m in verbatim["matches"]})
 
     # 3. Lots du candidat et contexte
     step = time.perf_counter()
@@ -554,6 +567,8 @@ def analyze_tdr_independently(candidate_text: str | None = None, *,
         limits.extend(verdict.limits)
 
     case_id, reference_label, notes = _aggregate(lot_verdicts, checked)
+    checked.extend(_verbatim_evidence(verbatim["matches"], labels, checked, candidate, candidate_full,
+                                      index, model))
     limits.extend(notes)
     if candidate_quality.get("status") == "degrade":
         limits.append("Qualité d'extraction dégradée du TDR candidat : "
@@ -587,7 +602,7 @@ def analyze_tdr_independently(candidate_text: str | None = None, *,
             limits.append("Correspondance forte proposée par le modèle, mais les preuves démontrées ne "
                           "justifient qu'une correspondance partielle.")
     else:
-        strong = [i for i in checked if i.status == "demontree"
+        strong = [i for i in checked if i.status == "demontree" and i.origin != "verbatim"
                   and i.category in {"passage_identique", "reformulation"} and i.theme in CORE_THEMES]
         if len(strong) >= config.MIN_DEMONSTRATED_FOR_MATCH:
             raise InsufficientEvidenceError(
@@ -602,7 +617,7 @@ def analyze_tdr_independently(candidate_text: str | None = None, *,
         checked=checked, differences=differences, limits=limits, lot_verdicts=lot_verdicts,
         audits=audits, candidate=candidate, candidate_kind=candidate_kind,
         candidate_quality=candidate_quality, index=index, view=view, perf=perf, started=started,
-        thinking=thinking or config.LLM_THINKING, model=model,
+        thinking=thinking or config.LLM_THINKING, model=model, verbatim=verbatim,
     )
     return result
 
@@ -667,7 +682,7 @@ def _aggregate(verdicts: list[Verdict], checked: list[CheckedSimilarity]) -> tup
 
 def _build_result(*, case_id, reference_label, labels, ranked, checked, differences, limits,
                   lot_verdicts, audits, candidate, candidate_kind, candidate_quality, index, view,
-                  perf, started, thinking, model=None) -> dict:
+                  perf, started, thinking, model=None, verbatim=None) -> dict:
     matched = labels.get(reference_label) if reference_label else None
     matched_doc = matched.document if matched else None
     matched_row = matched_doc.row if matched_doc else None
@@ -710,11 +725,21 @@ def _build_result(*, case_id, reference_label, labels, ranked, checked, differen
     else:
         recommendation = ("Aucune étude similaire démontrée dans le registre : le TDR peut poursuivre "
                           "le circuit normal de validation.")
+    verbatim_sources = _verbatim_sources(demonstrated, labels)
+    if case_id == CASE_3 and verbatim_sources:
+        names = ", ".join(f"« {Path(v['filename']).stem} »" for v in verbatim_sources[:3])
+        recommendation = (
+            "Le TDR dans son ensemble ne correspond à aucune étude du registre, mais "
+            f"{sum(v['sentences'] for v in verbatim_sources)} phrase(s) sont reprises mot pour mot de "
+            f"{len(verbatim_sources)} document(s) de la base ({names}) : faire vérifier ces reprises "
+            "avant toute validation."
+        )
 
     section_table = _section_comparison(candidate, matched, similarities, differences, reference_label, view, index)
     step = time.perf_counter()
     try:
-        coverage = compute_coverage(candidate, index, model, labels, similarities, reference_label or "")
+        coverage = compute_coverage(candidate, index, model, labels, similarities, reference_label or "",
+                                    verbatim=verbatim)
     except Exception:  # la synthèse ne doit jamais faire échouer l'analyse
         logger.exception("[TDR RAG] calcul de la couverture par partie impossible")
         coverage = {}
@@ -818,6 +843,7 @@ def _build_result(*, case_id, reference_label, labels, ranked, checked, differen
             "qualification": qualification(checked, reference_label or None),
             "section_comparison": section_table,
             "coverage": coverage,
+            "verbatim_sources": verbatim_sources,
             "candidate_document": {
                 "kind": candidate_kind,
                 "quality": {k: v for k, v in candidate_quality.items() if k != "pages"},
@@ -869,6 +895,59 @@ def _build_result(*, case_id, reference_label, labels, ranked, checked, differen
         "hybrid_score": None,
         "novelty_score": None,
     }
+
+
+def _verbatim_evidence(matches, labels, checked, candidate, candidate_full, index, model) -> list:
+    """Similitudes « passage identique » issues de la détection mot pour mot (sans le modèle).
+
+    Une phrase déjà citée par une similitude démontrée du modèle pour la même
+    référence n'est pas répétée.
+    """
+    label_of = {item.number: label for label, item in labels.items()}
+    cited = {(item.reference, q.sid) for item in checked if item.status == "demontree"
+             for q in item.candidate_quotes}
+    items = []
+    for doc in documents_by_share(matches):
+        label = label_of.get(doc)
+        if label is None:
+            continue
+        reference = labels[label].document
+        for run in group_runs(matches, doc):
+            run = [m for m in run if (label, f"C{m['sentence'] + 1}") not in cited]
+            if not run:
+                continue
+            first = candidate.sentences[run[0]["sentence"]]
+            section = candidate.sections[first.section] if candidate.sections else None
+            theme = section.theme if section is not None and section.theme in THEMES else None
+            if theme is None:
+                guessed = theme_from_content(" ".join(candidate.sentences[m["sentence"]].text for m in run))
+                theme = guessed if guessed in THEMES else "autre"
+            ref_positions = list(dict.fromkeys(m["ref_sentence"] for m in run))
+            items.append(check_similarity(
+                reference=label, theme=theme, category="passage_identique", dimension="lexicale",
+                candidate_quotes=[_quote(candidate, m["sentence"], f"C{m['sentence'] + 1}") for m in run],
+                reference_quotes=[_quote(reference, p, f"{label}.{p + 1}") for p in ref_positions],
+                explanation="Phrase(s) reprise(s) mot pour mot d'un document de la base "
+                            "(détection automatique, indépendante du modèle).",
+                candidate_text=candidate_full, reference_text=reference.structured.plain_text(),
+                candidate_kind=candidate.kind, reference_kind=reference.kind, index=index, model=model,
+                origin="verbatim",
+            ))
+    return items
+
+
+def _verbatim_sources(demonstrated: list[dict], labels: dict) -> list[dict]:
+    """Documents de la base d'où proviennent des phrases reprises mot pour mot (démontrées)."""
+    sources: dict[str, dict] = {}
+    for item in demonstrated:
+        if item.get("origin") != "verbatim":
+            continue
+        entry = sources.setdefault(item["reference"], {
+            "label": item["reference"], "filename": item.get("reference_file", item["reference"]),
+            "source_id": item.get("reference_id"), "sentences": 0,
+        })
+        entry["sentences"] += len(item.get("candidate_quotes", []))
+    return sorted(sources.values(), key=lambda e: -e["sentences"])
 
 
 def _section_comparison(candidate, matched, similarities, differences, reference_label, view, index) -> list[dict]:

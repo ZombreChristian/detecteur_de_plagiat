@@ -42,6 +42,7 @@ mark.hl-ref{background:#fdecea;color:#1a1a1a;text-decoration:underline;text-deco
 {% if rag.confidence_reasons %}<details style="margin:0 0 10px"><summary class="muted">Sur quoi repose cet indice ?</summary><ul style="margin:6px 0 0">{% for reason in rag.confidence_reasons %}<li>{{ reason }}</li>{% endfor %}</ul><p class="muted" style="margin:6px 0 0">{{ rag.confidence_note }}</p></details>{% endif %}
 {% if rag.explanation %}<p style="margin:0 0 10px">{{ rag.explanation }}</p>{% endif %}
 {% endif %}
+{% if rag.verbatim_sources %}<p style="margin:0 0 8px;padding:8px 10px;border-left:3px solid #c62828;background:#fdecea;color:#1a1a1a"><strong>Phrases reprises mot pour mot détectées dans la base :</strong> {% for v in rag.verbatim_sources %}{% if v.source_id %}<a href="{% url 'detector:open_reference_document' v.source_id %}" target="_blank" rel="noopener">{{ v.filename }}</a>{% else %}{{ v.filename }}{% endif %} ({{ v.sentences }} phrase{{ v.sentences|pluralize }}){% if not forloop.last %} · {% endif %}{% endfor %}. <span style="font-size:.85rem">Voir « Preuves détaillées » ci-dessous.</span></p>{% endif %}
 {% if rag.recommendation %}<p><strong>Recommandation :</strong> {{ rag.recommendation }}</p>{% endif %}
 {% if rag.qualification and rag.correspondence_level != 'nulle' %}<p class="muted" style="font-size:.88rem">{{ rag.qualification.note }}</p>{% endif %}
 </div>
@@ -92,12 +93,12 @@ mark.hl-ref{background:#fdecea;color:#1a1a1a;text-decoration:underline;text-deco
 {% endif %}{% endwith %}
 
 {% if rag.similarities %}
-<details style="margin:14px 0"{% if not rag.coverage.parts %} open{% endif %}><summary><strong>Preuves détaillées — Similitudes démontrées ({{ rag.similarities|length }})</strong> <span class="muted">: citations des deux documents, vérifiées par le serveur</span></summary>
+<details style="margin:14px 0"{% if not rag.coverage.parts or rag.verbatim_sources %} open{% endif %}><summary><strong>Preuves détaillées — Similitudes démontrées ({{ rag.similarities|length }})</strong> <span class="muted">: citations des deux documents, vérifiées par le serveur</span></summary>
 <p class="muted" style="margin:0 0 6px;font-size:.88rem">Chaque similitude cite le texte exact des deux documents ; le serveur a vérifié la présence des citations et mesuré leur ressemblance.</p>
 <p style="margin:0 0 4px;font-size:.85rem"><mark class="hl-cand">Souligné en bleu</mark> : texte du document testé retrouvé dans la base · <mark class="hl-ref">Souligné en rouge</mark> : passage correspondant dans le document de la base (au moins 3 mots identiques à la suite).</p>
 <div class="rag-cols"><div class="c">Document testé (TDR candidat)</div><div class="r">Document de la base</div></div>
 {% for s in rag.similarities %}{% highlight_similarity s as hl %}
-<div><span class="rag-badge demo">{{ s.category_label }}</span><span class="rag-badge">{{ s.theme_label }}</span><span class="rag-badge">dimension {{ s.dimension_label }}</span>{% if s.origin == 'moteur' %}<span class="rag-badge">trouvée par le moteur</span>{% endif %} {{ s.explanation }}{% if s.reasons %} <span class="muted">({{ s.reasons|join:" ; " }})</span>{% endif %}</div>
+<div><span class="rag-badge demo">{{ s.category_label }}</span><span class="rag-badge">{{ s.theme_label }}</span><span class="rag-badge">dimension {{ s.dimension_label }}</span>{% if s.origin == 'moteur' %}<span class="rag-badge">trouvée par le moteur</span>{% elif s.origin == 'verbatim' %}<span class="rag-badge" style="border-color:#c62828">copie exacte — détection automatique</span>{% endif %} {{ s.explanation }}{% if s.reasons %} <span class="muted">({{ s.reasons|join:" ; " }})</span>{% endif %}</div>
 <div class="rag-pair">
 <blockquote class="cand"><span class="src">TDR candidat — {% with q=s.candidate_quotes.0 %}{{ q.section|default:"section" }} — {{ q.page_label }}{% endwith %}</span>{% if hl %}{{ hl.candidate }}{% else %}{% for q in s.candidate_quotes %}{{ q.text }} {% endfor %}{% endif %}</blockquote>
 <blockquote class="ref"><span class="src">{% if s.reference_id %}<a href="{% url 'detector:open_reference_document' s.reference_id %}" target="_blank" rel="noopener">{{ s.reference_file }}</a>{% else %}{{ s.reference_file }}{% endif %} — {% with q=s.reference_quotes.0 %}{{ q.section|default:"section" }} — {{ q.page_label }}{% endwith %}</span>{% if hl %}{{ hl.reference }}{% else %}{% for q in s.reference_quotes %}{{ q.text }} {% endfor %}{% endif %}</blockquote>

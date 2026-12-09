@@ -377,3 +377,51 @@ def test_new_work_item_is_classified_as_activity():
     from src.tdr_rag.coverage import theme_from_content
 
     assert theme_from_content("Les travaux comprendront l'installation d'un système photovoltaïque.") == "activites"
+
+
+# ---------------------------------------------------------------------------
+# Phrases copiées de plusieurs documents de la base (détection mot pour mot)
+# ---------------------------------------------------------------------------
+COPIED_MAIS = "Une enquête auprès de 400 producteurs de maïs et des entretiens avec les coopératives seront réalisés."
+COPIED_EAU = "Un rapport d'inventaire des points d'eau et un guide de gestion seront remis."
+
+
+def _patchwork():
+    """TDR sans rapport, dans lequel on a collé une phrase du TDR « maïs » et une du TDR « eau »."""
+    return (unrelated_tdr()
+            .replace("3. Méthodologie\n", "3. Méthodologie\n" + COPIED_MAIS + "\n")
+            .replace("5. Livrables\n", "5. Livrables\n" + COPIED_EAU + "\n"))
+
+
+def test_sentences_copied_from_two_documents_are_detected_even_if_the_model_misses_them():
+    llm = FakeLLM(response(verdict_json("CAS_3", "", explanation="Aucun recoupement métier.")))
+    rag = run(_patchwork(), llm, top_k=1)["rag_analysis"]  # 1 seule référence classée
+    found = {(s["reference_file"], s["candidate_quotes"][0]["text"]) for s in rag["similarities"]}
+    assert ("TDR_mais.docx", COPIED_MAIS) in found
+    assert ("TDR_eau.docx", COPIED_EAU) in found
+    for item in rag["similarities"]:
+        assert item["origin"] == "verbatim" and item["category"] == "passage_identique"
+        assert item["reference_quotes"][0]["text"]
+    assert {v["filename"] for v in rag["verbatim_sources"]} == {"TDR_mais.docx", "TDR_eau.docx"}
+    assert "mot pour mot" in rag["recommendation"]
+    assert rag["case_id"] == CASE_3  # le TDR dans son ensemble reste différent
+
+
+def test_copied_sentences_count_as_identical_in_the_coverage():
+    llm = FakeLLM(response(verdict_json("CAS_3", "", explanation="Aucun recoupement métier.")))
+    coverage = run(_patchwork(), llm, top_k=1)["rag_analysis"]["coverage"]
+    method = next(p for p in coverage["parts"] if p["theme"] == "methodologie")
+    assert method["identical_pct"] > 0
+    assert method["main_source"]["filename"] == "TDR_mais.docx"
+
+
+def test_common_administrative_formula_is_not_reported_as_a_copy():
+    from tests.rag_helpers import BOILERPLATE
+
+    llm = FakeLLM(response(verdict_json("CAS_3", "", explanation="Aucun recoupement métier.")))
+    rag = run(unrelated_tdr(), llm)["rag_analysis"]
+    quoted = " ".join(q["text"] for s in rag["similarities"] for q in s["candidate_quotes"])
+    for sentence in BOILERPLATE.split("\n"):
+        if len(sentence) > 40:
+            assert sentence not in quoted
+    assert rag["verbatim_sources"] == []
