@@ -1,53 +1,22 @@
-{% load static %}
-<!doctype html>
-<html lang="fr">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TDRDOC-SCAN — Résultat de l'analyse</title>
-<link rel="stylesheet" href="{% static 'css/app.css' %}" /><link rel="stylesheet" href="{% static 'css/institutional.css' %}">
-<script src="{% static 'js/theme.js' %}"></script><style>
-.document-reader-title h3{margin:0}
-.source-open{font-size:12px}
-.progress-heading{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:12px 0 10px;font-weight:650}
-.progress-track{height:10px;overflow:hidden;background:var(--panel-raised);border-radius:999px}
-.progress-fill{height:100%;background:linear-gradient(90deg,var(--gold) 0%,#d7c48d 50%,var(--gold) 100%);background-size:200% 100%;animation:progress-shimmer 1.6s linear infinite;border-radius:999px;transition:width .5s ease}
-@keyframes progress-shimmer{from{background-position:100% 0}to{background-position:-100% 0}}
-.progress-status{margin:12px 0;color:var(--text);font-weight:650}
-.progress-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px 0}
-.progress-step{padding:10px 8px;border:1px solid var(--hairline);border-radius:var(--radius-s);color:var(--text-dim);font-size:.82rem;text-align:center}
-.progress-step.current{border-color:var(--gold);background:var(--gold-wash);color:var(--text);font-weight:700}
-.progress-step.done{border-color:var(--hairline);color:var(--text-dim)}
-@media(max-width:700px){.progress-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(prefers-reduced-motion:reduce){.progress-fill{animation:none;transition:none}}
-</style></head>
-<body>
-<div class="console">
-<aside class="rail"><div class="rail-brand"><div class="brand"><span class="brand-mark">TDRDOC-SCAN</span></div></div>
-<nav class="rail-nav">
-<a class="rail-link" href="{% url 'detector:dashboard' %}"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"></rect><rect x="14" y="4" width="6" height="6" rx="1"></rect><rect x="4" y="14" width="6" height="6" rx="1"></rect><rect x="14" y="14" width="6" height="6" rx="1"></rect></svg></span><span>Tableau de bord</span></a>
-<a class="rail-link{% if analysis.mode != 'plagiarism' %} active{% endif %}" href="{% url 'detector:reception' %}"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"></path><path d="M14 3v5h5"></path><path d="m10 15 2 2 4-4"></path></svg></span><span>Vérifier un TDR</span></a>
-<a class="rail-link{% if analysis.mode == 'plagiarism' %} active{% endif %}" href="{% url 'detector:analyser' %}"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v8M8 12h8"></path></svg></span><span>Nouvelle analyse</span></a>
-<a class="rail-link" href="{% url 'detector:resultats' %}"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v5l3 2"></path><path d="M5 5 3 7"></path></svg></span><span>Historique</span></a>
-{% if request.user.is_staff %}<a class="rail-link" href="{% url 'detector:administration' %}"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 6v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"></path><path d="M9 12l2 2 4-4"></path></svg></span><span>Administration</span></a>{% endif %}
-</nav>
-<div class="rail-foot"><div class="rail-user"><strong>{{ request.user.get_full_name|default:request.user.username }}</strong><small>Session active</small></div><a class="rail-logout" href="{% url 'detector:logout' %}">Déconnexion</a></div></aside>
-<main class="main">
-<div class="ctxbar"><div><h1>{% if analysis.mode == 'plagiarism' %}Résultat du contrôle de plagiat{% else %}Résultat de l'analyse TDR{% endif %}</h1><div class="lede">Conclusion de la vérification du document</div></div><div class="actions"><a class="btn" href="{% url 'detector:analyser' %}">← {% if analysis.mode == 'plagiarism' %}Contrôler un autre rapport{% else %}Vérifier un autre TDR{% endif %}</a><a class="btn" href="{% url 'detector:resultats' %}">Historique</a></div></div>
-<div class="page-pad">
+{% extends "base.html" %}
+{% block title %}{% if analysis.mode == 'plagiarism' %}Contrôle de plagiat{% else %}Vérification de TDR{% endif %}{% endblock %}
+{% block page_title %}{% if analysis.mode == 'plagiarism' %}Résultat du contrôle de plagiat{% else %}Résultat de la vérification du TDR{% endif %}{% endblock %}
+{% block page_subtitle %}{{ analysis.document_name }} · {{ analysis.created_at|date:'d/m/Y à H:i' }}{% endblock %}
+{% block actions %}<a class="btn" href="{% url 'detector:resultats' %}">← Historique</a>{% if analysis.status == "success" and document_path and analysis.mode == 'plagiarism' %}<a class="btn" href="{% url 'detector:download_annotated_document' analysis.pk %}"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v3h16v-3"/></svg>Document annoté</a>{% endif %}<a class="btn btn-primary" href="{% url 'detector:analyser' %}?mode={{ analysis.mode }}">{% if analysis.mode == 'plagiarism' %}Contrôler un autre rapport{% else %}Vérifier un autre TDR{% endif %}</a>{% endblock %}
+{% block content %}
 {% if analysis.status == "running" %}
-<section class="panel national-bar-red"><div class="panel-body">
-<h2>Analyse en cours</h2>
-<p>Le TDR <strong>{{ analysis.document_name }}</strong> est en cours de traitement par le moteur distant.</p>
-
-<div class="progress-heading"><span>Progression de l'analyse</span><span id="analysis-elapsed">00:00</span></div>
-<div class="progress-track" role="progressbar" aria-label="Progression indicative de l'analyse" aria-valuemin="0" aria-valuemax="100" aria-valuenow="3"><div id="analysis-progress-fill" class="progress-fill waiting" style="height:100%;width:3%"></div></div>
-<p id="analysis-live-status" class="progress-status" role="status" aria-live="polite">Analyse en cours…</p>
-<div class="progress-steps" id="analysis-progress-steps">
-<div class="progress-step current">1. Réception du document</div><div class="progress-step">2. Extraction du texte</div><div class="progress-step">3. Chargement des références</div><div class="progress-step">4. Recherche des similarités</div><div class="progress-step">5. Sélection des références</div><div class="progress-step">6. Analyse par Qwen</div><div class="progress-step">7. Préparation du verdict</div><div class="progress-step">8. Enregistrement du résultat</div>
-</div>
-<a class="btn" href="{% url 'detector:analyser' %}">Retour à la vérification TDR</a>
-</div></section>
-
+<section class="panel">
+  <div class="panel-body">
+    <h2>Analyse en cours</h2>
+    <p class="muted">Le document <strong>{{ analysis.document_name }}</strong> est en cours de traitement. Vous pouvez quitter cette page : le résultat sera enregistré dans l'historique.</p>
+    <div class="progress-heading"><span>Progression</span><span id="analysis-elapsed" class="mono">00:00</span></div>
+    <div class="progress-track" role="progressbar" aria-label="Progression indicative de l'analyse" aria-valuemin="0" aria-valuemax="100" aria-valuenow="3"><div id="analysis-progress-fill" class="progress-fill" style="width:3%"></div></div>
+    <p id="analysis-live-status" class="progress-status" role="status" aria-live="polite">Analyse en cours…</p>
+    <div class="progress-steps" id="analysis-progress-steps">
+      <div class="progress-step current">1. Réception du document</div><div class="progress-step">2. Extraction du texte</div><div class="progress-step">3. Chargement des références</div><div class="progress-step">4. Recherche des similarités</div><div class="progress-step">5. Sélection des références</div><div class="progress-step">6. Analyse par Qwen</div><div class="progress-step">7. Préparation du verdict</div><div class="progress-step">8. Enregistrement du résultat</div>
+    </div>
+  </div>
+</section>
 <script>
 (async function(){
  const statusUrl="{{ analysis_status_url|escapejs }}";
@@ -82,13 +51,41 @@
 </script>
 {% elif analysis.status == "error" %}
 {% include "_analysis_failure.html" with failure=result.failure %}
-<section class="panel national-bar-red"><div class="panel-body"><h2>Analyse non terminée</h2><p>{{ analysis.error_message }}</p><a class="btn btn-primary" href="{% url 'detector:analyser' %}">Relancer une analyse</a><a class="btn" href="{% url 'detector:resultats' %}">Historique</a></div></section>
 {% else %}
-<section class="panel national-bar-red"><div class="panel-head"><div><h2>{{ analysis.document_name }}</h2><div class="muted" style="font-size:12px;margin-top:5px">{{ analysis.created_at|date:'d/m/Y H:i:s' }}</div></div><div>{% if analysis.decision == 'SIMILAIRE' %}<span class="status status-alert">{% if analysis.mode == 'plagiarism' %}PLAGIAT PROBABLE{% else %}SIMILAIRE{% endif %}</span>{% elif analysis.decision == 'DIFFERENT' %}<span class="status status-ok">{% if analysis.mode == 'plagiarism' %}PAS DE PLAGIAT{% else %}DIFFERENT{% endif %}</span>{% elif analysis.decision == 'À EXAMINER' and analysis.mode == 'plagiarism' %}<span class="status status-neutral">REPRISES À VÉRIFIER</span>{% else %}<span class="status status-neutral">{{ analysis.decision|default:'—' }}</span>{% endif %}</div></div>
-<div class="panel-body"><div class="engines" style="margin:0"><div class="engine"><div class="engine-kicker muted">Type de contrôle</div><h3>{{ analysis.get_mode_display }}</h3><p>{% if analysis.mode == 'duplicate' %}Comparaison du TDR avec les études déjà enregistrées dans le registre.{% else %}Analyse de similarité d'un rapport avec les documents déjà enregistrés dans le corpus.{% endif %}</p></div>{% if analysis.mode == 'duplicate' %}<div class="engine"><div class="engine-kicker muted">Résultat</div><h3>Contrôle du TDR</h3><p>Les références pertinentes sont présentées ci-dessous.</p></div>{% else %}<div class="engine"><div class="engine-kicker muted">Seuil de décision</div><h3>{{ result.threshold_percent|floatformat:0|default:'—' }} %</h3><p>Seuil utilisé pour le contrôle de plagiat du rapport.</p></div>{% endif %}</div></div></section>
-<div class="pulse">{% if analysis.mode == 'duplicate' %}<div class="pulse-cell"><b class="mono">{% if duration_seconds %}{{ duration_seconds }}{% else %}—{% endif %}</b><span>Durée de l'analyse RAG</span></div>{% elif result.plagiarism_summary %}<div class="pulse-cell"><b class="mono">{{ result.plagiarism_summary.copied_pct }} %</b><span>Copié mot pour mot</span></div><div class="pulse-cell"><b class="mono">{{ result.plagiarism_summary.reformulated_pct }} %</b><span>Reformulé</span></div><div class="pulse-cell"><b class="mono">{{ result.plagiarism_summary.original_pct }} %</b><span>Original</span></div><div class="pulse-cell"><b class="mono">{{ result.plagiarism_summary.sources|length }}</b><span>Rapport(s) source</span></div><div class="pulse-cell"><b class="mono">{% if duration_seconds %}{{ duration_seconds }}{% else %}—{% endif %}</b><span>Durée</span></div>{% else %}<div class="pulse-cell"><b class="mono">{{ analysis.tfidf_score|floatformat:3|default:'—' }}</b><span>Analyse lexicale (TF-IDF)</span></div><div class="pulse-cell"><b class="mono">{{ analysis.semantic_score|floatformat:3|default:'—' }}</b><span>Analyse sémantique</span></div><div class="pulse-cell"><b class="mono">{{ analysis.hybrid_score|floatformat:3|default:'—' }}</b><span>Score hybride</span></div><div class="pulse-cell"><b class="mono">{{ analysis.novelty_score|floatformat:3|default:'—' }}</b><span>Nouveauté</span></div><div class="pulse-cell"><b class="mono">{% if duration_seconds %}{{ duration_seconds }}{% else %}—{% endif %}</b><span>Durée</span></div>{% endif %}</div>
-<section class="panel national-bar-green"><div class="panel-head"><h2>Résultat du contrôle</h2></div><div class="panel-body"><p><strong>Document contrôlé :</strong> {{ analysis.document_name }}</p>{% if analysis.mode == 'duplicate' and result.rag_analysis %}{% if result.rag_analysis.engine_version %}{% include "_rag_result.html" with rag=result.rag_analysis %}{% else %}{% include "_rag_result_legacy.html" %}{% endif %}{% endif %}{% if result.contextual_analysis and not result.plagiarism_explanation %}<div class="contextual-verdict" style="margin:14px 0;padding:12px;border:1px solid #ddd;border-radius:8px"><p style="margin:0 0 8px"><strong>Verdict final IA :</strong> {{ result.contextual_analysis.verdict }} · <strong>Confiance :</strong> {{ result.contextual_analysis.confidence }}</p><p class="muted" style="margin:0">{{ result.contextual_explanation }}</p></div>{% endif %}{% if analysis.mode != 'duplicate' and result.plagiarism_explanation %}<p><strong>{% if analysis.decision == 'DIFFERENT' %}Aucun plagiat détecté.{% else %}Pourquoi ce rapport est signalé :{% endif %}</strong> {{ result.plagiarism_explanation }}</p>{% if result.plagiarism_summary %}{% include "_plagiarism_result.html" %}{% endif %}{% elif analysis.mode != 'duplicate' %}{% if analysis.decision == 'SIMILAIRE' %}<p>Le rapport présente des éléments suffisamment proches du corpus existant. L’analyse contextuelle IA complète cette comparaison. Consultez les sources et passages signalés ci-dessous.</p>{% elif analysis.decision == 'DIFFERENT' %}<p>Aucune similarité suffisante n'a été détectée ou l’analyse contextuelle IA identifie une différence importante.</p>{% elif analysis.decision == 'À EXAMINER' %}<p>La similarité documentaire est élevée, mais le contexte de l’étude reste ambigu. Une vérification humaine est recommandée.</p>{% endif %}{% endif %}</div></section>
-{% if analysis.mode != 'duplicate' and result.sources and analysis.decision != 'DIFFERENT' and not result.plagiarism_summary %}<section class="panel national-bar-red"><div class="panel-head"><div><h2>Document similaire</h2><div class="muted" style="font-size:12px;margin-top:4px">Rapport du registre le plus proche et passages repris.</div></div></div><div class="panel-body source-evidence-list">
+<section class="panel">
+  <div class="panel-body" style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
+    <div>
+      <div class="section-title" style="margin-bottom:4px">{% if analysis.mode == 'plagiarism' %}Contrôle de plagiat d'un rapport{% else %}Vérification de doublon d'un TDR{% endif %}</div>
+      <div style="font-size:1.05rem;font-weight:650">{{ analysis.document_name }}</div>
+      <div class="muted" style="font-size:.85rem">{% if analysis.mode == 'plagiarism' %}Comparé à tous les rapports du registre · seuil de décision {{ result.threshold_percent|floatformat:0|default:'—' }} %{% else %}Comparé aux études enregistrées dans la base documentaire{% endif %}{% if duration_seconds %} · durée {{ duration_seconds }}{% endif %}</div>
+    </div>
+    <div style="font-size:1rem">{% include "includes/decision_badge.html" with item=analysis %}</div>
+  </div>
+</section>
+
+{% if analysis.mode == 'plagiarism' and not result.plagiarism_summary %}
+<div class="pulse">
+  <div class="pulse-cell"><b>{{ analysis.tfidf_score|floatformat:3|default:'—' }}</b><span>Analyse lexicale (TF-IDF)</span></div>
+  <div class="pulse-cell"><b>{{ analysis.semantic_score|floatformat:3|default:'—' }}</b><span>Analyse sémantique</span></div>
+  <div class="pulse-cell"><b>{{ analysis.hybrid_score|floatformat:3|default:'—' }}</b><span>Score hybride</span></div>
+  <div class="pulse-cell"><b>{{ analysis.novelty_score|floatformat:3|default:'—' }}</b><span>Nouveauté</span></div>
+</div>
+{% endif %}
+
+<section class="panel">
+  <div class="panel-head"><h2>Résultat du contrôle</h2></div>
+  <div class="panel-body">
+    {% if analysis.mode == 'duplicate' and result.rag_analysis %}{% if result.rag_analysis.engine_version %}{% include "_rag_result.html" with rag=result.rag_analysis %}{% else %}{% include "_rag_result_legacy.html" %}{% endif %}{% endif %}
+    {% if result.contextual_analysis and not result.plagiarism_explanation %}<div class="contextual-verdict" style="margin:14px 0;padding:12px;border:1px solid;border-radius:8px"><p style="margin:0 0 8px"><strong>Verdict final IA :</strong> {{ result.contextual_analysis.verdict }} · <strong>Confiance :</strong> {{ result.contextual_analysis.confidence }}</p><p class="muted" style="margin:0">{{ result.contextual_explanation }}</p></div>{% endif %}
+    {% if analysis.mode != 'duplicate' and result.plagiarism_explanation %}
+      <div class="{% if analysis.decision == 'DIFFERENT' %}alert alert-success{% elif analysis.decision == 'SIMILAIRE' %}alert{% else %}alert alert-warning{% endif %}" style="display:block"><strong>{% if analysis.decision == 'DIFFERENT' %}Aucun plagiat détecté.{% else %}Pourquoi ce rapport est signalé :{% endif %}</strong> {{ result.plagiarism_explanation }}</div>
+      {% if result.plagiarism_summary %}{% include "_plagiarism_result.html" %}{% endif %}
+    {% elif analysis.mode != 'duplicate' %}
+      {% if analysis.decision == 'SIMILAIRE' %}<p>Le rapport présente des éléments suffisamment proches du corpus existant. Consultez les sources et passages signalés ci-dessous.</p>{% elif analysis.decision == 'DIFFERENT' %}<p>Aucune similarité suffisante n'a été détectée.</p>{% elif analysis.decision == 'À EXAMINER' %}<p>La similarité documentaire est élevée, mais le contexte de l'étude reste ambigu. Une vérification humaine est recommandée.</p>{% endif %}
+    {% endif %}
+  </div>
+</section>
+{% if analysis.mode != 'duplicate' and result.sources and analysis.decision != 'DIFFERENT' and not result.plagiarism_summary %}<section class="panel "><div class="panel-head"><div><h2>Document similaire</h2><div class="muted" style="font-size:12px;margin-top:4px">Rapport du registre le plus proche et passages repris.</div></div></div><div class="panel-body source-evidence-list">
 {% for source in result.sources|slice:':1' %}
 <details class="source-card" {% if forloop.first %}open{% endif %}>
 <summary><span><strong>{{ source.source }}</strong><small>Similarité {% widthratio source.hybrid_score 1 100 %} %</small></span><span class="source-chevron">⌄</span></summary>
@@ -104,7 +101,7 @@
 </div></details>
 {% endfor %}
 </div></section>{% endif %}
-{% if analysis.mode == "duplicate" and result.rag_analysis.correspondence_level == "nulle" or analysis.mode == "duplicate" and analysis.decision == "DIFFERENT" %}<section class="panel national-bar-green"><div class="panel-head"><h2>Étape suivante</h2></div><div class="panel-body"><p class="muted">Ce TDR a été jugé différent. Vous pouvez maintenant déposer le rapport d’étude correspondant afin de lancer son contrôle de plagiat.</p><a class="btn btn-primary" href="{% url 'detector:upload_report_for_tdr' analysis.id %}">Déposer le rapport lié à ce TDR</a></div></section>{% endif %}
-</section>
+{% if analysis.mode == "duplicate" and result.rag_analysis.correspondence_level == "nulle" or analysis.mode == "duplicate" and analysis.decision == "DIFFERENT" %}<section class="panel "><div class="panel-head"><h2>Étape suivante</h2></div><div class="panel-body"><p class="muted">Ce TDR a été jugé différent. Vous pouvez maintenant déposer le rapport d’étude correspondant afin de lancer son contrôle de plagiat.</p><a class="btn btn-primary" href="{% url 'detector:upload_report_for_tdr' analysis.id %}">Déposer le rapport lié à ce TDR</a></div></section>{% endif %}
+
 {% endif %}
-</div></main></div></body></html>
+{% endblock %}

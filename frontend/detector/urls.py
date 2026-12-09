@@ -12,7 +12,8 @@ urlpatterns = [
     path("deconnexion/", views.logout_view, name="logout"),
     path("mon-compte/", views.account_settings, name="account_settings"),
     path("", views.dashboard, name="dashboard"),
-    path("reception/", views.reception, name="reception"),
+    # Ancienne page « Vérifier un TDR » : les deux contrôles se lancent depuis « Nouvelle analyse ».
+    path("reception/", RedirectView.as_view(pattern_name="detector:analyser", permanent=False), name="reception"),
     # Ancienne page « Analyse TDR — RAG complet » : redirigée vers la page d'analyse.
     path("analyse-tdr-rag/", RedirectView.as_view(pattern_name="detector:analyser", permanent=False), name="tdr_rag_independent"),
     path("analyser/", views.analyser, name="analyser"),

@@ -457,9 +457,11 @@ def dashboard(request):
     page_obj = paginator.get_page(request.GET.get("page", 1))
 
     total = Analysis.objects.filter(user=request.user).count()
-    similar = Analysis.objects.filter(user=request.user, decision="SIMILAIRE").count()
+    similar = Analysis.objects.filter(user=request.user).filter(
+        Q(decision="SIMILAIRE") | Q(decision__startswith="CAS_1")).count()
     different = Analysis.objects.filter(user=request.user, decision="DIFFERENT").count()
-    to_review = Analysis.objects.filter(user=request.user, decision="À EXAMINER").count()
+    to_review = Analysis.objects.filter(user=request.user).filter(
+        Q(decision="À EXAMINER") | Q(decision="SIMILARITÉ PARTIELLE") | Q(decision__startswith="CAS_2")).count()
     tdr_checks = Analysis.objects.filter(user=request.user, mode="duplicate").count()
     report_checks = Analysis.objects.filter(user=request.user, mode="plagiarism").count()
     registry_total = StudyDocument.objects.count()
@@ -891,112 +893,6 @@ def _tdr_without_match(analysis) -> bool:
     return decision == "DIFFERENT" or decision.startswith("CAS_3")
 
 
-def reception(request):
-    if not _require_permission(request, "can_verify_tdr", "Votre profil ne dispose pas de l'accès à la vérification des TDR."):
-        return redirect("detector:dashboard")
-
-    if request.method == "POST":
-        mode = request.POST.get("mode", "tdr")
-        if mode == "report" and not _require_permission(request, "can_analyze_report", "Votre profil ne dispose pas de l'accès à l'analyse des rapports."):
-            return JsonResponse({"error": "Accès refusé à l'analyse des rapports."}, status=403) if request.headers.get("x-requested-with") == "XMLHttpRequest" else redirect("detector:dashboard")
-        uploaded = _get_uploaded_docx(request)
-        if mode not in ("tdr", "report"):
-            message = "Type de contrôle invalide."
-            return JsonResponse({"error": message}, status=400) if request.headers.get("x-requested-with") == "XMLHttpRequest" else redirect("detector:reception")
-        if not _validate_document(uploaded) or getattr(uploaded, "size", 0) <= 0:
-            message = "Veuillez sélectionner un document Word (.docx) ou PDF (.pdf) valide."
-            if request.headers.get("x-requested-with") == "XMLHttpRequest":
-                return JsonResponse({"error": message}, status=400)
-            messages.error(request, message)
-        else:
-            threshold = None
-            if mode == "report":
-                try:
-                    threshold = float(request.POST.get("threshold", "")) / 100.0
-                    if not 0.01 <= threshold <= 1.0:
-                        raise ValueError
-                except (TypeError, ValueError):
-                    message = "Le seuil du rapport doit être compris entre 1 % et 100 %."
-                    return JsonResponse({"error": message}, status=400) if request.headers.get("x-requested-with") == "XMLHttpRequest" else redirect("detector:reception")
-
-            uploaded_path = _save_uploaded_document(uploaded)
-            workflow = "reception_tdr" if mode == "tdr" else "reception_report"
-            analysis = Analysis.objects.create(
-                user=request.user,
-                document_name=uploaded.name,
-                mode="duplicate" if mode == "tdr" else "plagiarism",
-                status="running",
-                result_json={"uploaded_path": uploaded_path, "workflow": workflow},
-            )
-            session_key = "reception_tdr_analysis_id" if mode == "tdr" else "reception_report_analysis_id"
-            request.session[session_key] = analysis.pk
-            _start_reception_analysis(
-                analysis, uploaded_path, uploaded.name,
-                uploaded.content_type or _document_content_type(uploaded),
-                mode, threshold,
-            )
-            if request.headers.get("x-requested-with") == "XMLHttpRequest":
-                return JsonResponse({
-                    "id": analysis.pk,
-                    "status": "running",
-                    "status_url": reverse("detector:analysis_status", kwargs={"pk": analysis.pk}),
-                    "workflow": workflow,
-                }, status=202)
-            return redirect("detector:reception")
-
-    def get_workflow_analysis(session_key, workflow):
-        analysis_id = request.session.get(session_key)
-        analysis = None
-        if analysis_id:
-            analysis = Analysis.objects.filter(
-                pk=analysis_id, user=request.user, result_json__workflow=workflow
-            ).first()
-        if analysis is None:
-            analysis = Analysis.objects.filter(
-                user=request.user, result_json__workflow=workflow
-            ).order_by("-created_at").first()
-            if analysis:
-                request.session[session_key] = analysis.pk
-        return analysis
-
-    tdr_analysis = get_workflow_analysis("reception_tdr_analysis_id", "reception_tdr")
-    report_analysis = get_workflow_analysis("reception_report_analysis_id", "reception_report")
-    validated_tdr = (
-        tdr_analysis
-        if tdr_analysis and tdr_analysis.status == "success" and _tdr_without_match(tdr_analysis)
-        else None
-    )
-
-    # Un résultat terminé est affiché une seule fois sur la page de réception.
-    # Il reste consultable dans l'historique, mais disparaît de cette page après actualisation.
-    show_tdr_analysis = bool(tdr_analysis and (
-        tdr_analysis.status != "success"
-        or request.session.get("reception_tdr_result_seen_id") != tdr_analysis.pk
-    ))
-    show_report_analysis = bool(report_analysis and (
-        report_analysis.status != "success"
-        or request.session.get("reception_report_result_seen_id") != report_analysis.pk
-    ))
-    if tdr_analysis and tdr_analysis.status == "success" and show_tdr_analysis:
-        request.session["reception_tdr_result_seen_id"] = tdr_analysis.pk
-    if report_analysis and report_analysis.status == "success" and show_report_analysis:
-        request.session["reception_report_result_seen_id"] = report_analysis.pk
-
-    return render(request, "reception.html", {
-        "tdr_analysis": tdr_analysis,
-        "report_analysis": report_analysis,
-        "show_tdr_analysis": show_tdr_analysis,
-        "show_report_analysis": show_report_analysis,
-        "validated_tdr_analysis": validated_tdr,
-        "tdr_duration_display": _format_duration_ms(tdr_analysis.duration_ms) if tdr_analysis else "—",
-        "report_duration_display": _format_duration_ms(report_analysis.duration_ms) if report_analysis else "—",
-        "tdr_status_url": reverse("detector:analysis_status", kwargs={"pk": tdr_analysis.pk}) if tdr_analysis else "",
-        "report_status_url": reverse("detector:analysis_status", kwargs={"pk": report_analysis.pk}) if report_analysis else "",
-        "tdr_detail_url": reverse("detector:analysis_detail", kwargs={"pk": tdr_analysis.pk}) if tdr_analysis else "",
-        "report_detail_url": reverse("detector:analysis_detail", kwargs={"pk": report_analysis.pk}) if report_analysis else "",
-        "tdr_result": (tdr_analysis.result_json or {}) if tdr_analysis else {},
-        "report_result": (report_analysis.result_json or {}) if report_analysis else {},
-    })
 
 
 
@@ -1189,13 +1085,24 @@ def resultats(request):
     mode = request.GET.get("mode", "all")
     if q:
         analyses = analyses.filter(Q(document_name__icontains=q) | Q(result_json__best_source__icontains=q))
-    if decision in ("SIMILAIRE", "SIMILARITÉ PARTIELLE", "DIFFERENT", "À EXAMINER"):
+    decision_filters = {
+        # Catégories communes aux deux contrôles (TDR : CAS_1/2/3 ; rapports : SIMILAIRE/À EXAMINER/DIFFERENT).
+        "alerte": Q(decision="SIMILAIRE") | Q(decision__startswith="CAS_1"),
+        "examiner": Q(decision="À EXAMINER") | Q(decision="SIMILARITÉ PARTIELLE") | Q(decision__startswith="CAS_2"),
+        "aucune": Q(decision="DIFFERENT") | Q(decision__startswith="CAS_3"),
+    }
+    if decision in decision_filters:
+        analyses = analyses.filter(decision_filters[decision], status="success")
+    elif decision == "echec":
+        analyses = analyses.filter(status="error")
+    elif decision in ("SIMILAIRE", "SIMILARITÉ PARTIELLE", "DIFFERENT", "À EXAMINER"):
         analyses = analyses.filter(decision=decision)
     if mode in ("duplicate", "plagiarism"):
         analyses = analyses.filter(mode=mode)
-    paginator = Paginator(analyses, 10)
+    paginator = Paginator(analyses, 15)
     page_obj = paginator.get_page(request.GET.get("page", 1))
     return render(request, "resultats.html", {
+        "can_export": _has_permission(request.user, "can_export_results"),
         "analyses": page_obj.object_list,
         "page_obj": page_obj,
         "total_filtered": paginator.count,
@@ -1394,64 +1301,3 @@ def administration_utilisateur(request, pk):
 
 
 
-@login_required
-def tdr_rag_independent(request):
-    """Lance et conserve le suivi de l'analyse sur sa propre page."""
-    if not _require_permission(request, "can_verify_tdr", "Votre profil ne dispose pas de l'accès à la vérification des TDR."):
-        return redirect("detector:dashboard")
-
-    if request.method == "POST":
-        uploaded = _get_uploaded_docx(request)
-        if not uploaded or not _validate_document(uploaded) or getattr(uploaded, "size", 0) <= 0:
-            message = "Sélectionnez un document DOCX ou PDF non vide."
-            if request.headers.get("x-requested-with") == "XMLHttpRequest":
-                return JsonResponse({"error": message}, status=400)
-            messages.error(request, message)
-        else:
-            uploaded_path = _save_uploaded_document(uploaded)
-            analysis = Analysis.objects.create(
-                user=request.user,
-                document_name=uploaded.name,
-                mode="duplicate",
-                status="running",
-                result_json={"uploaded_path": uploaded_path},
-            )
-            request.session["tdr_rag_active_analysis_id"] = analysis.pk
-            _start_tdr_analysis(
-                analysis,
-                uploaded_path,
-                uploaded.name,
-                uploaded.content_type or _document_content_type(uploaded),
-            )
-            if request.headers.get("x-requested-with") == "XMLHttpRequest":
-                return JsonResponse({
-                    "id": analysis.pk,
-                    "status": analysis.status,
-                    "status_url": reverse("detector:analysis_status", kwargs={"pk": analysis.pk}),
-                }, status=202)
-            return redirect("detector:tdr_rag_independent")
-
-    active_id = request.session.get("tdr_rag_active_analysis_id")
-    active_analysis = None
-    if active_id:
-        active_analysis = Analysis.objects.filter(
-            pk=active_id, user=request.user, mode="duplicate"
-        ).first()
-    if active_analysis is None:
-        active_analysis = Analysis.objects.filter(
-            user=request.user, mode="duplicate"
-        ).order_by("-created_at").first()
-        if active_analysis:
-            request.session["tdr_rag_active_analysis_id"] = active_analysis.pk
-
-    active_result = active_analysis.result_json or {} if active_analysis else {}
-    return render(request, "tdr_rag_independent.html", {
-        "active_analysis": active_analysis,
-        "active_result": active_result,
-        "analysis_status_url": reverse("detector:analysis_status", kwargs={"pk": active_analysis.pk}) if active_analysis else "",
-        "active_analysis_url": reverse("detector:analysis_detail", kwargs={"pk": active_analysis.pk}) if active_analysis else "",
-        "duration_seconds": (
-            f"{active_analysis.duration_ms / 1000:.1f}".replace(".", ",")
-            if active_analysis and active_analysis.duration_ms is not None else None
-        ),
-    })

@@ -1,39 +1,55 @@
-{% load static %}
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TDRDOC-SCAN — Tableau de bord</title><link rel="stylesheet" href="{% static 'css/app.css' %}" /><link rel="stylesheet" href="{% static 'css/institutional.css' %}"><script src="{% static 'js/theme.js' %}"></script></head>
-<body>
-<div class="console">
-<aside class="rail">
-  <div class="rail-brand"><div class="brand"><span class="brand-mark">TDRDOC-SCAN</span></div></div>
-  <nav class="rail-nav">
-    <a class="rail-link active" href="{% url 'detector:dashboard' %}"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"></rect><rect x="14" y="4" width="6" height="6" rx="1"></rect><rect x="4" y="14" width="6" height="6" rx="1"></rect><rect x="14" y="14" width="6" height="6" rx="1"></rect></svg></span><span>Tableau de bord</span></a>
-    <a class="rail-link" href="{% url 'detector:reception' %}"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"></path><path d="M14 3v5h5"></path><path d="m10 15 2 2 4-4"></path></svg></span><span>Vérifier un TDR</span></a>
-    <a class="rail-link" href="{% url 'detector:analyser' %}"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v8M8 12h8"></path></svg></span><span>Nouvelle analyse</span></a>
-    <a class="rail-link" href="{% url 'detector:resultats' %}"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v5l3 2"></path><path d="M5 5 3 7"></path></svg></span><span>Historique</span></a>
-    <a class="rail-link" href="{% url 'detector:account_settings' %}"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3"></circle><path d="M5 20a7 7 0 0 1 14 0"></path></svg></span><span>Mon compte</span></a>
-    {% if request.user.is_staff %}<a class="rail-link" href="{% url 'detector:administration' %}"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 6v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"></path><path d="M9 12l2 2 4-4"></path></svg></span><span>Administration</span></a>{% endif %}
-  </nav>
-  <div class="rail-foot"><div class="rail-user"><strong>{{ request.user.get_full_name|default:request.user.username }}</strong><small>Session active</small></div><a class="rail-logout" href="{% url 'detector:logout' %}">Déconnexion</a></div>
-</aside>
-<main class="main">
-  <div class="ctxbar"><div><h1>Tableau de bord</h1><div class="lede">Vue d'ensemble du registre et de vos vérifications récentes</div></div><div class="actions"><a class="btn" href="{% url 'detector:reception' %}">Vérifier un TDR</a><a class="btn btn-primary" href="{% url 'detector:analyser' %}">Nouvelle analyse</a></div></div>
-  {% if not has_admin %}
-  <section class="panel admin-recovery-banner">
-    <div class="panel-body">
-      <strong>Accès administrateur indisponible.</strong>
-      <span> Aucun administrateur actif n'est actuellement configuré.</span>
-      <a class="btn" href="{% url 'detector:administration_recovery' %}">Récupérer mon accès administrateur</a>
-    </div>
-  </section>
+{% extends "base.html" %}
+{% block title %}Tableau de bord{% endblock %}
+{% block page_title %}Bonjour {{ request.user.first_name|default:request.user.username }}{% endblock %}
+{% block page_subtitle %}Vue d'ensemble de la base documentaire et de vos contrôles{% endblock %}
+{% block actions %}<a class="btn btn-primary" href="{% url 'detector:analyser' %}"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Nouvelle analyse</a>{% endblock %}
+{% block content %}
+{% if not has_admin %}
+<div class="alert alert-warning">Aucun administrateur actif n'est configuré. <a href="{% url 'detector:administration_recovery' %}">Récupérer l'accès administrateur</a></div>
+{% endif %}
+
+<div class="grid grid-4" style="margin-bottom:22px">
+  <div class="stat"><div class="label">Documents dans la base</div><div class="value">{{ registry_total }}</div><div class="hint">TDR et rapports de référence</div></div>
+  <div class="stat"><div class="label">Contrôles effectués</div><div class="value">{{ total }}</div><div class="hint">{{ tdr_checks }} TDR · {{ report_checks }} rapport{{ report_checks|pluralize }}</div></div>
+  <div class="stat danger"><div class="label">Alertes</div><div class="value">{{ similar }}</div><div class="hint">doublons ou plagiats probables</div></div>
+  <div class="stat warning"><div class="label">À examiner</div><div class="value">{{ to_review }}</div><div class="hint">vérification humaine recommandée</div></div>
+</div>
+
+<div class="grid grid-2" style="margin-bottom:22px">
+  <a class="action-card" href="{% url 'detector:analyser' %}?mode=duplicate">
+    <span class="ico"><svg viewBox="0 0 24 24"><path d="M8 4h8l4 4v12H8z"/><path d="M4 8v12h10"/></svg></span>
+    <h2>Vérifier un TDR</h2>
+    <p>Avant programmation : le projet d'étude existe-t-il déjà dans la base ? Lecture partie par partie de ce qui existe et de ce qui est nouveau.</p>
+    <span class="meta">{{ tdr_checks }} TDR vérifié{{ tdr_checks|pluralize }}</span>
+    <span class="go">Lancer une vérification →</span>
+  </a>
+  <a class="action-card" href="{% url 'detector:analyser' %}?mode=plagiarism">
+    <span class="ico"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>
+    <h2>Contrôler un rapport</h2>
+    <p>À la réception d'un livrable : passages copiés ou reformulés à partir d'autres rapports, avec leurs sources.</p>
+    <span class="meta">{{ report_checks }} rapport{{ report_checks|pluralize }} contrôlé{{ report_checks|pluralize }}</span>
+    <span class="go">Lancer un contrôle →</span>
+  </a>
+</div>
+
+<section class="panel">
+  <div class="panel-head"><div><h2>Derniers contrôles</h2><div class="muted">Vos analyses les plus récentes</div></div><a class="btn btn-sm" href="{% url 'detector:resultats' %}">Tout l'historique</a></div>
+  {% if recent %}
+  <div class="table-wrap"><table class="ledger">
+    <thead><tr><th>Document</th><th>Contrôle</th><th>Résultat</th><th>Date</th></tr></thead>
+    <tbody>
+    {% for item in recent|slice:':6' %}
+      <tr>
+        <td class="doc-name"><a href="{% url 'detector:analysis_detail' item.id %}">{{ item.document_name }}</a></td>
+        <td class="muted">{% if item.mode == 'duplicate' %}TDR (doublon){% else %}Rapport (plagiat){% endif %}</td>
+        <td>{% include "includes/decision_badge.html" %}</td>
+        <td class="muted">{{ item.created_at|date:'d/m/Y H:i' }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}
+  <div class="empty">Aucun contrôle pour l'instant. <a href="{% url 'detector:analyser' %}">Lancer votre première analyse</a>.</div>
   {% endif %}
-  <div class="pulse">
-    <div class="pulse-cell"><b class="mono">{{ registry_total }}</b><span>Documents dans la base</span></div><div class="pulse-cell"><b class="mono">{{ total }}</b><span>Vérifications effectuées</span></div><div class="pulse-cell"><b class="mono">{{ similar }}</b><span>Alertes de similarité</span></div>
-  </div>
-  <div class="page-pad">
-    <div class="engines">
-      <section class="engine doublon"><div class="engine-kicker muted">Détection de doublon — à la programmation</div><h2>Doublon PTBA</h2><p>Compare l'objet, le périmètre et les résultats attendus d'un TDR au registre existant, avant tout financement, pour éviter de programmer deux fois la même étude.</p><div class="engine-stat"><b>{{ tdr_checks }}</b><span>TDR vérifiés</span></div><a class="btn" href="{% url 'detector:reception' %}">Vérifier un TDR</a></section>
-      <section class="engine plagiat"><div class="engine-kicker muted">Détection de plagiat — à la réception</div><h2>Plagiat des livrables</h2><p>Compare un rapport reçu au corpus déjà déposé et localise les passages recouvrant une source, copie littérale ou paraphrase.</p><div class="engine-stat"><b>{{ report_checks }}</b><span>rapports contrôlés</span></div><a class="btn" href="{% url 'detector:analyser' %}">Contrôler un rapport</a></section>
-    </div>
-    
-  </div>
-</main>
-</div></body></html>
+</section>
+{% endblock %}

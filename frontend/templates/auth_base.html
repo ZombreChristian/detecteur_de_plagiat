@@ -1,0 +1,36 @@
+{% load static %}<!doctype html>
+<html lang="fr">
+<head>
+{% include "includes/head.html" %}
+<title>{% block title %}Connexion{% endblock %} · TDRDOC-SCAN</title>
+</head>
+<body>
+<div class="auth">
+  <aside class="auth-aside">
+    <div class="flag-stripe" aria-hidden="true"></div>
+    <div class="auth-brand">
+      <img src="{% static 'images/drapeau_BF.png' %}" alt="Drapeau du Burkina Faso">
+      <div><strong>TDRDOC-SCAN</strong><small>Registre des études · Burkina Faso</small></div>
+    </div>
+    <div class="auth-pitch">
+      <h1>Détection des doublons et du plagiat d'études</h1>
+      <p>Vérifiez qu'un projet d'étude n'existe pas déjà et contrôlez l'originalité des rapports reçus, à partir de la base documentaire de l'administration.</p>
+      <ul class="auth-points">
+        <li><svg viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg>Termes de référence comparés au registre, partie par partie</li>
+        <li><svg viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg>Passages repris localisés et cités dans les deux documents</li>
+        <li><svg viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg>Synthèse claire pour la décision : ce qui existe déjà, ce qui est nouveau</li>
+      </ul>
+    </div>
+    <div class="auth-foot">Usage réservé aux agents habilités. Toute connexion est enregistrée.</div>
+  </aside>
+  <main class="auth-main">
+    <div class="auth-theme">{% include "includes/theme_toggle.html" %}</div>
+    <div class="auth-card{% block card_class %}{% endblock %}">
+      {% for message in messages %}<div class="alert{% if message.tags == 'success' %} alert-success{% endif %}" role="status">{{ message }}</div>{% endfor %}
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+</div>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

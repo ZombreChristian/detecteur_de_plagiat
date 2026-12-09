@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fr">
+<head>
+{% include "includes/head.html" %}
+<title>{% block title %}Espace de travail{% endblock %} · TDRDOC-SCAN</title>
+{% block extra_head %}{% endblock %}
+</head>
+<body>
+{% with url=request.resolver_match.url_name %}
+<div class="app">
+  <aside class="sidebar" aria-label="Navigation principale">
+    <a class="sidebar-brand" href="{% url 'detector:dashboard' %}" title="Tableau de bord">
+      <span class="brand-logo" aria-hidden="true">TS</span>
+      <span class="brand-name"><strong>TDRDOC-SCAN</strong><small>Doublons et plagiat d'études</small></span>
+    </a>
+    <nav class="nav">
+      <div class="nav-label">Contrôles</div>
+      <a class="nav-link{% if url == 'analyser' or url == 'upload_report_for_tdr' %} active{% endif %}" href="{% url 'detector:analyser' %}"{% if url == 'analyser' %} aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 12v6M9 15h6"/></svg>Nouvelle analyse</a>
+      <a class="nav-link{% if url == 'resultats' or url == 'analysis_detail' or url == 'delete_analysis' %} active{% endif %}" href="{% url 'detector:resultats' %}"{% if url == 'resultats' %} aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>Historique</a>
+      {% if request.user.is_staff %}
+      <div class="nav-label" style="margin-top:10px">Gestion</div>
+      <a class="nav-link{% if url and url|slice:':14' == 'administration' %} active{% endif %}" href="{% url 'detector:administration' %}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 6v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>Administration</a>
+      {% endif %}
+      <a class="nav-link{% if url == 'account_settings' %} active{% endif %}" href="{% url 'detector:account_settings' %}"{% if not request.user.is_staff %} style="margin-top:10px"{% endif %}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Paramètres</a>
+    </nav>
+    <div class="sidebar-foot">
+      {% with name=request.user.get_full_name|default:request.user.username %}
+      <div class="user-card">
+        <span class="avatar" aria-hidden="true">{{ request.user.first_name|slice:':1'|upper|default:'' }}{{ request.user.last_name|slice:':1'|upper|default:'' }}{% if not request.user.first_name and not request.user.last_name %}{{ request.user.username|slice:':2'|upper }}{% endif %}</span>
+        <span class="who"><strong>{{ name }}</strong><small>{% if request.user.is_staff %}Administrateur{% else %}{{ request.user.groups.first.name|default:"Utilisateur" }}{% endif %}</small></span>
+      </div>
+      {% endwith %}
+      <a class="logout" href="{% url 'detector:logout' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Se déconnecter</a>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="flag-stripe" aria-hidden="true"></div>
+    <header class="topbar">
+      <div style="display:flex;gap:12px;align-items:flex-start;min-width:0">
+        <button class="icon-btn menu-toggle" type="button" data-nav-toggle aria-label="Ouvrir le menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+        <div style="min-width:0">
+          <h1>{% block page_title %}{% endblock %}</h1>
+          {% block page_subtitle_wrap %}<div class="subtitle">{% block page_subtitle %}{% endblock %}</div>{% endblock %}
+        </div>
+      </div>
+      <div class="topbar-actions">{% block actions %}{% endblock %}{% include "includes/theme_toggle.html" %}</div>
+    </header>
+    <main class="page{% block page_class %}{% endblock %}" id="contenu">
+      {% for message in messages %}<div class="alert{% if message.tags == 'success' %} alert-success{% elif message.tags == 'info' %} alert-info{% elif message.tags == 'warning' %} alert-warning{% endif %}" role="status">{{ message }}</div>{% endfor %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endwith %}
+{% block extra_js %}{% endblock %}
+</body>
+</html>
