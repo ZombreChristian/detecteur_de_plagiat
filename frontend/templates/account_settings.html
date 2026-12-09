@@ -1,92 +1,54 @@
-{% load static %}
-<!doctype html>
-<html lang="fr">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>TDRDOC-SCAN — Mon compte</title>
-  <link rel="stylesheet" href="{% static 'css/app.css' %}">
-  <link rel="stylesheet" href="{% static 'css/institutional.css' %}">
-  <script src="{% static 'js/theme.js' %}"></script>
-</head>
-<body>
-<div class="console">
-  <aside class="rail">
-    <div class="rail-brand"><div class="brand"><span class="brand-mark">TDRDOC-SCAN</span></div></div>
-
-    <nav class="rail-nav">
-      <a class="rail-link" href="{% url 'detector:dashboard' %}">
-        <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"></rect><rect x="14" y="4" width="6" height="6" rx="1"></rect><rect x="4" y="14" width="6" height="6" rx="1"></rect><rect x="14" y="14" width="6" height="6" rx="1"></rect></svg></span>
-        <span>Tableau de bord</span>
-      </a>
-
-      <a class="rail-link" href="{% url 'detector:reception' %}">
-        <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"></path><path d="M14 3v5h5"></path><path d="m10 15 2 2 4-4"></path></svg></span>
-        <span>Vérifier un TDR</span>
-      </a>
-
-      <a class="rail-link" href="{% url 'detector:analyser' %}">
-        <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v8M8 12h8"></path></svg></span>
-        <span>Nouvelle analyse</span>
-      </a>
-
-      <a class="rail-link" href="{% url 'detector:resultats' %}">
-        <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v5l3 2"></path><path d="M5 5 3 7"></path></svg></span>
-        <span>Historique</span>
-      </a>
-
-      <a class="rail-link active" href="{% url 'detector:account_settings' %}">
-        <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3"></circle><path d="M5 20a7 7 0 0 1 14 0"></path></svg></span>
-        <span>Mon compte</span>
-      </a>
-
-      {% if request.user.is_staff %}
-      <a class="rail-link" href="{% url 'detector:administration' %}">
-        <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 6v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"></path><path d="M9 12l2 2 4-4"></path></svg></span>
-        <span>Administration</span>
-      </a>
-      {% endif %}
-    </nav>
-
-    <div class="rail-foot">
-      <div class="rail-user">
-        <strong>{{ request.user.get_full_name|default:request.user.username }}</strong>
-        <small>Session active</small>
-      </div>
-      <a class="rail-logout" href="{% url 'detector:logout' %}">Déconnexion</a>
-    </div>
-  </aside>
-
-  <main class="main">
-    <div class="ctxbar">
-      <div>
-        <h1>Mon compte</h1>
-        <div class="lede">Gérez vos informations de connexion.</div>
-      </div>
-    </div>
-
-    <div class="page-pad">
-      {% for message in messages %}<div class="alert">{{ message }}</div>{% endfor %}
-
-      <section class="panel admin-section national-bar-green" style="max-width:620px;">
-        <div class="panel-head">
-          <div>
-            <h2>Modifier mon mot de passe</h2>
-            <div class="muted admin-help">Saisissez votre ancien mot de passe, puis le nouveau et sa confirmation.</div>
-          </div>
+{% extends "base.html" %}
+{% block title %}Paramètres{% endblock %}
+{% block page_title %}Paramètres{% endblock %}
+{% block page_subtitle %}Votre profil, l'apparence de l'application et la sécurité de votre compte{% endblock %}
+{% block content %}
+<div class="settings">
+  <nav class="settings-nav" aria-label="Sections des paramètres">
+    <a href="#profil">Profil</a>
+    <a href="#apparence">Apparence</a>
+    <a href="#securite">Sécurité</a>
+  </nav>
+  <div>
+    <section class="panel" id="profil">
+      <div class="panel-head"><div><h2>Profil</h2><div class="muted">Informations de votre compte. Pour les modifier, contactez un administrateur.</div></div></div>
+      <div class="panel-body">
+        <div style="display:flex;gap:14px;align-items:center;margin-bottom:18px">
+          <span class="avatar" style="width:52px;height:52px;font-size:1.05rem">{{ request.user.first_name|slice:':1'|upper }}{{ request.user.last_name|slice:':1'|upper }}{% if not request.user.first_name and not request.user.last_name %}{{ request.user.username|slice:':2'|upper }}{% endif %}</span>
+          <div><div style="font-weight:650;font-size:1.05rem">{{ request.user.get_full_name|default:request.user.username }}</div><div class="muted" style="font-size:.88rem">{% if request.user.is_staff %}Administrateur{% else %}{{ request.user.groups.first.name|default:"Utilisateur" }}{% endif %}</div></div>
         </div>
+        <dl class="kv">
+          <dt>Nom d'utilisateur</dt><dd>{{ request.user.username }}</dd>
+          <dt>Adresse e-mail</dt><dd>{{ request.user.email|default:"Non renseignée" }}</dd>
+          <dt>Rôle</dt><dd>{% for g in request.user.groups.all %}<span class="badge">{{ g.name }}</span> {% empty %}{% if request.user.is_staff %}<span class="badge">Administrateur</span>{% else %}Aucun rôle attribué{% endif %}{% endfor %}</dd>
+          <dt>Membre depuis</dt><dd>{{ request.user.date_joined|date:'d F Y' }}</dd>
+          <dt>Dernière connexion</dt><dd>{{ request.user.last_login|date:'d/m/Y à H:i'|default:"—" }}</dd>
+        </dl>
+      </div>
+    </section>
 
-        <div class="panel-body">
-          <form method="post" class="admin-form">
-            {% csrf_token %}
-            {% if form.non_field_errors %}<div class="alert">{{ form.non_field_errors }}</div>{% endif %}
-            {{ form.as_p }}
-            <button class="btn btn-primary" type="submit">MODIFIER MON MOT DE PASSE</button>
-          </form>
+    <section class="panel" id="apparence">
+      <div class="panel-head"><div><h2>Apparence</h2><div class="muted">Le choix est enregistré sur cet appareil et appliqué immédiatement.</div></div></div>
+      <div class="panel-body">
+        <div class="choice-grid" role="radiogroup" aria-label="Thème" style="margin:0">
+          <label class="choice" style="flex-direction:column;gap:0"><span class="theme-preview light" aria-hidden="true"></span><span style="display:flex;gap:10px;align-items:flex-start"><input type="radio" name="theme-choice" value="light"><span><strong>Clair</strong><span>Fond blanc, idéal en journée et à l'impression.</span></span></span></label>
+          <label class="choice" style="flex-direction:column;gap:0"><span class="theme-preview dark" aria-hidden="true"></span><span style="display:flex;gap:10px;align-items:flex-start"><input type="radio" name="theme-choice" value="dark"><span><strong>Sombre</strong><span>Fond foncé à fort contraste, moins de fatigue visuelle.</span></span></span></label>
+          <label class="choice" style="flex-direction:column;gap:0"><span class="theme-preview system" aria-hidden="true"></span><span style="display:flex;gap:10px;align-items:flex-start"><input type="radio" name="theme-choice" value="system"><span><strong>Automatique</strong><span>Suit le réglage de votre ordinateur.</span></span></span></label>
         </div>
-      </section>
-    </div>
-  </main>
+      </div>
+    </section>
+
+    <section class="panel" id="securite">
+      <div class="panel-head"><div><h2>Sécurité — mot de passe</h2><div class="muted">Saisissez votre mot de passe actuel, puis le nouveau deux fois.</div></div></div>
+      <div class="panel-body">
+        <form method="post" novalidate style="max-width:460px">
+          {% csrf_token %}
+          {% if form.non_field_errors %}<div class="alert">{{ form.non_field_errors|striptags }}</div>{% endif %}
+          {% for field in form %}{% if forloop.counter == 2 %}{% include "includes/field.html" with show_help=True %}{% else %}{% include "includes/field.html" %}{% endif %}{% endfor %}
+          <button class="btn btn-primary" type="submit">Modifier le mot de passe</button>
+        </form>
+      </div>
+    </section>
+  </div>
 </div>
-</body>
-</html>
+{% endblock %}

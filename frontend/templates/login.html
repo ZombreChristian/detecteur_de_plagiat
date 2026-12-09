@@ -1,95 +1,29 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Connexion · TDRDOC-SCAN</title>
-  <link rel="stylesheet" href="{% static 'css/login-ptba.css' %}">
-  <style>
-    .institution-title{overflow:hidden;white-space:nowrap;position:relative;}
-    .institution-title h1{display:inline-block;min-width:max-content;animation:tdr-marquee 18s linear infinite;will-change:transform;}
-    @keyframes tdr-marquee{from{transform:translateX(-100%)}to{transform:translateX(100vw)}}
-    @media(prefers-reduced-motion:reduce){.institution-title h1{animation:none;transform:none;}}
-  </style>
-</head>
-<body>
-  <header class="institution-header">
-    <div class="header-logo crest" aria-hidden="true">
-      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/00/Armoiries%2C_coat_of_arms_Burkina_Faso.png/250px-Armoiries%2C_coat_of_arms_Burkina_Faso.png"
-           alt="Armoiries du Burkina Faso">
+{% extends "auth_base.html" %}
+{% block title %}Connexion{% endblock %}
+{% block content %}
+<h2>Connexion</h2>
+<p class="lede">Accédez à votre espace de travail.</p>
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert">{{ form.non_field_errors|striptags }}</div>{% endif %}
+  <div class="field">
+    <label for="{{ form.username.id_for_label }}">Nom d'utilisateur</label>
+    {{ form.username }}
+    {% if form.username.errors %}<span class="error">{{ form.username.errors|striptags }}</span>{% endif %}
+  </div>
+  <div class="field">
+    <label for="{{ form.password.id_for_label }}">Mot de passe</label>
+    <div class="input-group">
+      {{ form.password }}
+      <button type="button" class="reveal" data-reveal="{{ form.password.id_for_label }}" aria-label="Afficher le mot de passe" title="Afficher le mot de passe"><svg viewBox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg></button>
     </div>
-
-    <div class="institution-title">
-      <h1><strong>TDRDOC-SCAN:</strong> <span>détecteur de plagiat et de doublon d'études</span></h1>
-    </div>
-<div class="flag-burkina" style="width: 60px; height: 40px; display: inline-block; overflow: hidden;">
-    <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAN4AAACUCAMAAADLemePAAAAkFBMVEUAnknvKy380RZPkUXZQjLyJyzuAC/81BX4rB4AnEr/0hQAm0v/1Q/vJi381hUAmE393BP4pR7iyx3wPCv0fSX8zBfzaSfuFy70dSXwRCv6uhrzbSb2lCH5shz2jSL6vxnhqySiujFQpkTxzxmMtTfSxiMrokaXtjW7wCuAsjiuvS4un0lhrD51rTvzYyfxVCnaElxVAAACjklEQVR4nO3XW1fiMBSG4VpnCEnTUFpqpajIodAK4v//d9NyHKDqDdmsnfU9VyoXybu6m6D34DTv3huwC3mcIY8z5HGGPM6QxxnyOEMeZ8jjDHmcIY8z5HGGPM6QxxnyOEMeZ8jjDHmcIY8z5HGGPM6QxxnyOEMeZ8R5YUi7Hm1emCS0fcR5g4HTed2uw3lhkqa000mb9xRFT+7mdfrG9DuUK9LmRb4fOZuXjZq8TUa4JGVePZu+TzudpMOZCt8XKeWKhHnZs7/1TDidlHnNbDbT6WReOMxFkyfyId3VR5eXjfy9Ed3jIxzOF7OrMy90a5LlhcluNpvppPveaS2vc+nLHIbTfF19aGsX1vK6r91z+Skvv/jotWtrF9byhnlkxBn/6PzvJsqHtnZhLS/M3tL/ir4n0rfM2rto72gJs83Y/F5nxht7dVZPzmzY/7XP9Ic2b0GrF0OYDcSPgUYMHqxeEt5fqzrJWH9fp/OkY3d9749t70K1xynxbn1x79G6atbap2aV/bU9++QibhlQXSwkweIUepOr56cmvXvv6mbk9HI+1WzqyrOr8+ZX06nnDuUV18NZuJO3ajtaFvfe1a0Ey7a8eXDvfd1ILz7Opjr9FDtydMrF8R8jVZzeQuHIvRcs90lKL4N6UA+/Ld2YzsO5qeJ1PY+99X5UHTk75XTbo0S5m0a5KLdfslXsxM0eLHdnSrXa18hVtTth3JjOsm7RZ4+qfqD1VaHK++3pZprZVP6HPBtEKT/q5+nCdMpK67gKLkJkUMVaVw7klbqYtrxkwbTQJf+8lZ54rRXSm+gV9W5uTa4/v/3y1ftc8398P5z+TlwMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEDrHxVaZ1YYD8Y8AAAAAElFTkSuQmCC" alt="Drapeau du BF" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+    {% if form.password.errors %}<span class="error">{{ form.password.errors|striptags }}</span>{% endif %}
+  </div>
+  <button type="submit" class="btn btn-primary">Se connecter</button>
+</form>
+<div class="auth-links">
+  <a href="{% url 'detector:password_reset' %}">Mot de passe oublié ?</a>
+  <span class="muted">Pas de compte ? <a href="{% url 'detector:signup' %}">Créer un compte</a></span>
 </div>
-
-
-  </header>
-
-  <main class="login-page">
-    <section class="login-panel">
-      <div class="login-panel-content">
-        <div class="brand-mark">TDRDOC-SCAN</div>
-        <h2>Pour accéder à votre espace,<br>connectez-vous.</h2>
-      </div>
-    </section>
-
-    <section class="login-form-area" aria-label="Connexion">
-      <div class="login-card">
-        <h2>Connexion</h2>
-        <p class="lede">Accédez à votre espace de travail</p>
-
-        <form method="post" novalidate>
-          {% csrf_token %}
-          {% if form.non_field_errors %}
-            <div class="alert">{{ form.non_field_errors }}</div>
-          {% endif %}
-
-          <div class="field">
-            <label for="{{ form.username.id_for_label }}">Nom d'utilisateur</label>
-            <div class="input-wrap">
-              <span class="field-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0"/></svg>
-              </span>
-              {{ form.username }}
-            </div>
-            {% if form.username.errors %}<span class="error">{{ form.username.errors }}</span>{% endif %}
-          </div>
-
-          <div class="field">
-            <label for="{{ form.password.id_for_label }}">Mot de passe</label>
-            <div class="input-wrap">
-              <span class="field-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-              </span>
-              {{ form.password }}
-              <button type="button" class="password-toggle" aria-label="Afficher ou masquer le mot de passe" onclick="togglePassword()">
-                <svg id="eye-icon" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>
-              </button>
-            </div>
-            {% if form.password.errors %}<span class="error">{{ form.password.errors }}</span>{% endif %}
-          </div>
-
-          <button type="submit" class="btn-login">SE CONNECTER</button>
-        </form>
-
-        <a class="forgot-link" href="{% url 'detector:password_reset' %}">Mot de passe oublié ?</a>
-        <p class="create-account">Vous n'avez pas de compte ?</p>
-        <a class="create-account-action" href="{% url 'detector:signup' %}">Créer un compte</a>
-      </div>
-    </section>
-  </main>
-
-  <script>
-    function togglePassword() {
-      const input = document.getElementById('{{ form.password.id_for_label }}');
-      if (!input) return;
-      input.type = input.type === 'password' ? 'text' : 'password';
-    }
-  </script>
-</body>
-</html>
+{% endblock %}
+{% block extra_js %}{% include "includes/reveal_js.html" %}{% endblock %}

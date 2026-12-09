@@ -1,6 +1,16 @@
 from django.db import migrations
 
 def create_default_roles(apps, schema_editor):
+    # Sur une base neuve, les types de contenu et permissions ne sont créés
+    # qu'après toutes les migrations : on les crée ici avant de les utiliser.
+    from django.contrib.auth.management import create_permissions
+    from django.contrib.contenttypes.management import create_contenttypes
+
+    app_config = apps.get_app_config("detector")
+    app_config.models_module = True
+    create_contenttypes(app_config, apps=apps, verbosity=0)
+    create_permissions(app_config, apps=apps, verbosity=0)
+    app_config.models_module = None
     Group = apps.get_model("auth", "Group")
     Permission = apps.get_model("auth", "Permission")
     ct = apps.get_model("contenttypes", "ContentType").objects.get(app_label="detector", model="studydocument")
