@@ -23,14 +23,6 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware", "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
-# Fichiers statiques servis par Django lui-même (y compris avec DJANGO_DEBUG=False,
-# indispensable pour une mise en ligne) ; sans collectstatic grâce aux « finders ».
-try:
-    import whitenoise  # noqa: F401
-    MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
-    WHITENOISE_USE_FINDERS = True
-except ImportError:  # environnement local sans whitenoise : comportement inchangé
-    pass
 ROOT_URLCONF = "frontend.urls"
 TEMPLATES = [{
     "BACKEND": "django.template.backends.django.DjangoTemplates",
@@ -57,18 +49,6 @@ STATICFILES_DIRS = [BASE_DIR / "static"]
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 FASTAPI_URL = os.getenv("FASTAPI_URL", "http://127.0.0.1:8000")
 PUBLIC_APP_URL = os.getenv("PUBLIC_APP_URL", "").rstrip("/")
-
-# Accès depuis Internet (tunnel Cloudflare, Tailscale Funnel, reverse proxy HTTPS…).
-# Origines autorisées à envoyer des formulaires, ex. « https://tdrdoc.mondomaine.bf ».
-CSRF_TRUSTED_ORIGINS = [o.strip().rstrip("/") for o in os.getenv("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",") if o.strip()]
-if PUBLIC_APP_URL.startswith(("http://", "https://")) and PUBLIC_APP_URL not in CSRF_TRUSTED_ORIGINS:
-    CSRF_TRUSTED_ORIGINS.append(PUBLIC_APP_URL)
-# Derrière un proxy qui termine le HTTPS : faire confiance à X-Forwarded-Proto et
-# n'envoyer les cookies de session qu'en HTTPS.
-if os.getenv("DJANGO_BEHIND_HTTPS_PROXY", "False").lower() == "true":
-    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
-    SESSION_COOKIE_SECURE = True
-    CSRF_COOKIE_SECURE = True
 LOGIN_URL = "/connexion/"
 LOGIN_REDIRECT_URL = "/"
 LOGOUT_REDIRECT_URL = "/connexion/"
